@@ -1,0 +1,150 @@
+<p align="center">
+    <a href="https://docs.oracle.com/en/java/javase/25/"><img src="https://img.shields.io/badge/Java-Release%2025-green"/></a>
+    <span>&nbsp;</span>
+    <a href="https://jitpack.io/#io.github.teletha/danaan"><img src="https://img.shields.io/jitpack/version/io.github.teletha/danaan?label=Repository&color=green"></a>
+    <span>&nbsp;</span>
+    <a href="https://teletha.github.io/danaan"><img src="https://img.shields.io/website.svg?down_color=red&down_message=CLOSE&label=Official%20Site&up_color=green&up_message=OPEN&url=https%3A%2F%2Fteletha.github.io%2Fdanaan"></a>
+</p>
+
+## Summary
+Danaan (Tuatha de Danaan) — a fast, local-first photo library for the desktop.
+<p align="right"><a href="#top">back to top</a></p>
+
+
+
+
+
+
+## Prerequisites
+Danaan runs on all major operating systems and requires only [Java version 25](https://docs.oracle.com/en/java/javase/25/) or later to run.
+To check, please run `java -version` on your terminal.
+<p align="right"><a href="#top">back to top</a></p>
+
+## Install
+For any code snippet below, please substitute the version given with the version of Danaan you wish to use.
+#### [Maven](https://maven.apache.org/)
+Add JitPack repository at the end of repositories element in your build.xml:
+```xml
+<repository>
+    <id>jitpack.io</id>
+    <url>https://jitpack.io</url>
+</repository>
+```
+Add it into in the dependencies element like so:
+```xml
+<dependency>
+    <groupId>io.github.teletha</groupId>
+    <artifactId>danaan</artifactId>
+    <version>1.0</version>
+</dependency>
+```
+#### [Gradle](https://gradle.org/)
+Add JitPack repository at the end of repositories in your build.gradle:
+```gradle
+repositories {
+    maven { url "https://jitpack.io" }
+}
+```
+Add it into the dependencies section like so:
+```gradle
+dependencies {
+    implementation 'io.github.teletha:danaan:1.0'
+}
+```
+#### [SBT](https://www.scala-sbt.org/)
+Add JitPack repository at the end of resolvers in your build.sbt:
+```scala
+resolvers += "jitpack" at "https://jitpack.io"
+```
+Add it into the libraryDependencies section like so:
+```scala
+libraryDependencies += "io.github.teletha" % "danaan" % "1.0"
+```
+#### [Leiningen](https://leiningen.org/)
+Add JitPack repository at the end of repositories in your project().clj:
+```clj
+:repositories [["jitpack" "https://jitpack.io"]]
+```
+Add it into the dependencies section like so:
+```clj
+:dependencies [[io.github.teletha/danaan "1.0"]]
+```
+#### [Bee](https://teletha.github.io/bee)
+Add it into your project definition class like so:
+```java
+require("io.github.teletha", "danaan", "1.0");
+```
+<p align="right"><a href="#top">back to top</a></p>
+
+
+## Contributing
+Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
+If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also simply open an issue with the tag "enhancement".
+Don't forget to give the project a star! Thanks again!
+
+1. Fork the Project
+2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the Branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+The overwhelming majority of changes to this project don't add new features at all. Optimizations, tests, documentation, refactorings -- these are all part of making this product meet the highest standards of code quality and usability.
+Contributing improvements in these areas is much easier, and much less of a hassle, than contributing code for new features.
+
+### Bug Reports
+If you come across a bug, please file a bug report. Warning us of a bug is possibly the most valuable contribution you can make to Danaan.
+If you encounter a bug that hasn't already been filed, [please file a report](https://github.com/teletha/danaan/issues/new) with an [SSCCE](http://sscce.org/) demonstrating the bug.
+If you think something might be a bug, but you're not sure, ask on StackOverflow or on [danaan-discuss](https://github.com/teletha/danaan/discussions).
+<p align="right"><a href="#top">back to top</a></p>
+
+
+## Dependency
+Danaan depends on the following products on runtime.
+* [JavaEWAH-1.2.3](https://mvnrepository.com/artifact/com.googlecode.javaewah/JavaEWAH/1.2.3)
+* [annotations-26.1.0](https://mvnrepository.com/artifact/org.jetbrains/annotations/26.1.0)
+* [commons-codec-1.23.0](https://mvnrepository.com/artifact/commons-codec/commons-codec/1.23.0)
+* [conjure-1.2.2](https://mvnrepository.com/artifact/io.github.teletha/conjure/1.2.2)
+* [flatlaf-3.8](https://mvnrepository.com/artifact/com.formdev/flatlaf/3.8)
+* [flatlaf-extras-3.8](https://mvnrepository.com/artifact/com.formdev/flatlaf-extras/3.8)
+* [flatlaf-intellij-themes-3.8](https://mvnrepository.com/artifact/com.formdev/flatlaf-intellij-themes/3.8)
+* [imagify-1.3.1](https://mvnrepository.com/artifact/io.github.teletha/imagify/1.3.1)
+* [jna-5.19.1](https://mvnrepository.com/artifact/net.java.dev.jna/jna/5.19.1)
+* [jna-platform-5.19.1](https://mvnrepository.com/artifact/net.java.dev.jna/jna-platform/5.19.1)
+* [jsvg-2.2.0](https://mvnrepository.com/artifact/com.github.weisj/jsvg/2.2.0)
+* [kotlin-stdlib-2.4.20](https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-stdlib/2.4.20)
+* [miglayout-core-11.5.2](https://mvnrepository.com/artifact/com.miglayout/miglayout-core/11.5.2)
+* [miglayout-swing-11.5.2](https://mvnrepository.com/artifact/com.miglayout/miglayout-swing/11.5.2)
+* [org.eclipse.jgit-8.0.0.202612020050-r](https://mvnrepository.com/artifact/org.eclipse.jgit/org.eclipse.jgit/8.0.0.202612020050-r)
+* [psychopath-2.4.1](https://mvnrepository.com/artifact/io.github.teletha/psychopath/2.4.1)
+* [pty4j-0.14.0](https://mvnrepository.com/artifact/org.jetbrains.pty4j/pty4j/0.14.0)
+* [sevenzipjbinding-26.06-2.3](https://mvnrepository.com/artifact/net.sf.sevenzipjbinding/sevenzipjbinding/26.06-2.3)
+* [sinobu-4.16.0](https://mvnrepository.com/artifact/io.github.teletha/sinobu/4.16.0)
+* [slf4j-api-2.1.0-alpha1](https://mvnrepository.com/artifact/org.slf4j/slf4j-api/2.1.0-alpha1)
+* [sqlite-jdbc-3.55.0.0](https://mvnrepository.com/artifact/org.xerial/sqlite-jdbc/3.55.0.0)
+* [xz-1.12](https://mvnrepository.com/artifact/org.tukaani/xz/1.12)
+<p align="right"><a href="#top">back to top</a></p>
+
+
+## License
+Copyright (C) 2026 The DANAAN Development Team
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+<p align="right"><a href="#top">back to top</a></p>
