@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Danaan and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Danaan API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="f">
+		<header class="g" date="2026-12-12">
+			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="a"></nav>
+		<article class="Z" id="Article">
+			<section class="e"><code class="M">tuatha.de.danaan.media.ui</code>
+				<h2 class="Interface s"><code class="KB">Sidebar.Listener</code></h2>
+				<div class="b"></div><span class="A"><p>Callbacks for navigation actions.</p></span></section>
+			<section class="e" id="onSelect(tuatha.de.danaan.media.ui.Sidebar.Mode,long)">
+				<h2 class="r"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="KB">onSelect</code><code class="BB">(<code><a aria-label="tuatha.de.danaan.media.ui.Sidebar.Mode" href="api/tuatha.de.danaan.media.ui.Sidebar.Mode.html">Mode</a></code><code class="parameterName">mode</code>, <code>long</code><code class="parameterName">folderId</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="tuatha.de.danaan.media.ui.Sidebar.Mode" href="api/tuatha.de.danaan.media.ui.Sidebar.Mode.html">Mode</a></code><code class="parameterName">mode</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">folderId</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="onAddFolder()">
+				<h2 class="r"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="KB">onAddFolder</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2>
+			</section>
+			<section class="e" id="onRescanFolder(long)">
+				<h2 class="r"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="KB">onRescanFolder</code><code class="BB">(<code>long</code><code class="parameterName">folderId</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">folderId</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="onSortFolder(long,tuatha.de.danaan.media.PhotoFilter.SortOrder)">
+				<h2 class="r"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="KB">onSortFolder</code><code class="BB">(<code>long</code><code class="parameterName">folderId</code>, <code><a aria-label="tuatha.de.danaan.media.PhotoFilter.SortOrder" href="api/tuatha.de.danaan.media.PhotoFilter.SortOrder.html">SortOrder</a></code><code class="parameterName">sort</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">folderId</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="tuatha.de.danaan.media.PhotoFilter.SortOrder" href="api/tuatha.de.danaan.media.PhotoFilter.SortOrder.html">SortOrder</a></code><code class="parameterName">sort</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="onRenameFolder(long)">
+				<h2 class="r"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="KB">onRenameFolder</code><code class="BB">(<code>long</code><code class="parameterName">folderId</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">folderId</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="onRemoveFolder(long)">
+				<h2 class="r"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="KB">onRemoveFolder</code><code class="BB">(<code>long</code><code class="parameterName">folderId</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">folderId</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="onRemoveFolders(java.util.List)">
+				<h2 class="r"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="KB">onRemoveFolders</code><code class="BB">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.Long 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Long.html">Long</a></code></code></code><code class="parameterName">folderIds</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.Long 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Long.html">Long</a></code></code></code><code class="parameterName">folderIds</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="onDeleteFolderFromDisk(java.util.List)">
+				<h2 class="r"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="KB">onDeleteFolderFromDisk</code><code class="BB">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.Long 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Long.html">Long</a></code></code></code><code class="parameterName">folderIds</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.Long 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Long.html">Long</a></code></code></code><code class="parameterName">folderIds</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="onRevealFolder(long)">
+				<h2 class="r"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="KB">onRevealFolder</code><code class="BB">(<code>long</code><code class="parameterName">folderId</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">folderId</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="onEditFolderTags(long)">
+				<h2 class="r"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="KB">onEditFolderTags</code><code class="BB">(<code>long</code><code class="parameterName">folderId</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">folderId</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="onManageTags()">
+				<h2 class="r"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="KB">onManageTags</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2>
+			</section>
+		</article>
+		<aside class="P">
+			<div class="v">
+				<h5 class="N">Methods</h5>
+				<ul>
+					<li class="FB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.media.ui.Sidebar.Listener.html#onSelect(tuatha.de.danaan.media.ui.Sidebar.Mode,long)">onSelect</a></code><code class="BB">(<code><a aria-label="tuatha.de.danaan.media.ui.Sidebar.Mode" href="api/tuatha.de.danaan.media.ui.Sidebar.Mode.html">Mode</a></code><code class="parameterName">mode</code>, <code>long</code><code class="parameterName">folderId</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.media.ui.Sidebar.Listener.html#onAddFolder()">onAddFolder</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.media.ui.Sidebar.Listener.html#onRescanFolder(long)">onRescanFolder</a></code><code class="BB">(<code>long</code><code class="parameterName">folderId</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.media.ui.Sidebar.Listener.html#onSortFolder(long,tuatha.de.danaan.media.PhotoFilter.SortOrder)">onSortFolder</a></code><code class="BB">(<code>long</code><code class="parameterName">folderId</code>, <code><a aria-label="tuatha.de.danaan.media.PhotoFilter.SortOrder" href="api/tuatha.de.danaan.media.PhotoFilter.SortOrder.html">SortOrder</a></code><code class="parameterName">sort</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.media.ui.Sidebar.Listener.html#onRenameFolder(long)">onRenameFolder</a></code><code class="BB">(<code>long</code><code class="parameterName">folderId</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.media.ui.Sidebar.Listener.html#onRemoveFolder(long)">onRemoveFolder</a></code><code class="BB">(<code>long</code><code class="parameterName">folderId</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.media.ui.Sidebar.Listener.html#onRemoveFolders(java.util.List)">onRemoveFolders</a></code><code class="BB">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.Long 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Long.html">Long</a></code></code></code><code class="parameterName">folderIds</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.media.ui.Sidebar.Listener.html#onDeleteFolderFromDisk(java.util.List)">onDeleteFolderFromDisk</a></code><code class="BB">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.Long 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Long.html">Long</a></code></code></code><code class="parameterName">folderIds</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.media.ui.Sidebar.Listener.html#onRevealFolder(long)">onRevealFolder</a></code><code class="BB">(<code>long</code><code class="parameterName">folderId</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.media.ui.Sidebar.Listener.html#onEditFolderTags(long)">onEditFolderTags</a></code><code class="BB">(<code>long</code><code class="parameterName">folderId</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.media.ui.Sidebar.Listener.html#onManageTags()">onManageTags</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="h">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

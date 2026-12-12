@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Danaan and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Danaan API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="f">
+		<header class="g" date="2026-12-12">
+			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="a"></nav>
+		<article class="Z" id="Article">
+			<section class="e"><code class="M">laevatain.preference</code>
+				<h2 class="Class s"><code class="KB">Theme</code></h2>
+				<div class="b"></div><span class="A"><p>The visual language of the application.</p><p>
+The palette is expressed with dynamic colours, so every component which received a
+<code><a aria-label="laevatain.preference.Theme" href="api/laevatain.preference.Theme.html">Theme</a></code> colour is repainted with the new palette when the dark mode changes. FlatLaf
+updates the standard Swing components at the same time.
+</p></span></section>
+			<section class="e" id="THEME_LIGHT">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">THEME_LIGHT</code><i class="HB"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2><span class="A"><p>The hand tuned light palette, offered as a quick pick.</p></span></section>
+			<section class="e" id="THEME_DARK">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">THEME_DARK</code><i class="HB"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2><span class="A"><p>The hand tuned dark palette, offered as a quick pick.</p></span></section>
+			<section class="e" id="BASE_FILE_LIST_FONT_SIZE">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">BASE_FILE_LIST_FONT_SIZE</code><i class="HB"><code class="return">int</code></i></h2><span class="A"><p>Default size of the file manager&apos;s list, independent of the general font size.</p></span></section>
+			<section class="e" id="BASE_FILE_LIST_ROW_HEIGHT">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">BASE_FILE_LIST_ROW_HEIGHT</code><i class="HB"><code class="return">int</code></i></h2><span class="A"><p>Default height of one file manager list row, in points at the base font size.</p></span></section>
+			<section class="e" id="BACKGROUND">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">BACKGROUND</code><i class="HB"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2><span class="A"><p>The canvas behind page content and its toolbars and status bars.</p></span></section>
+			<section class="e" id="SURFACE">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">SURFACE</code><i class="HB"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2><span class="A"><p>The raised background of cards and inspectors.</p></span></section>
+			<section class="e" id="SIDEBAR">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">SIDEBAR</code><i class="HB"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2><span class="A"><p>The background reserved for navigation rails and sidebars.</p></span></section>
+			<section class="e" id="BORDER">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">BORDER</code><i class="HB"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2><span class="A"><p>Hairline borders.</p></span></section>
+			<section class="e" id="TEXT">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">TEXT</code><i class="HB"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2><span class="A"><p>Primary text.</p></span></section>
+			<section class="e" id="MUTED">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">MUTED</code><i class="HB"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2><span class="A"><p>Secondary text.</p></span></section>
+			<section class="e" id="FAINT">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">FAINT</code><i class="HB"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2><span class="A"><p>Faint decorative text and icons.</p></span></section>
+			<section class="e" id="ACCENT">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">ACCENT</code><i class="HB"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2><span class="A"><p>The interactive accent.</p></span></section>
+			<section class="e" id="ACCENT_SOFT">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">ACCENT_SOFT</code><i class="HB"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2><span class="A"><p>The soft accent background used by selected rows.</p></span></section>
+			<section class="e" id="ACCENT_DARK">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">ACCENT_DARK</code><i class="HB"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2><span class="A"><p>The accent used for selected text.</p></span></section>
+			<section class="e" id="GOLD">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">GOLD</code><i class="HB"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2><span class="A"><p>Stars and favorites.</p></span></section>
+			<section class="e" id="DANGER">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">DANGER</code><i class="HB"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2><span class="A"><p>Errors and destructive actions.</p></span></section>
+			<section class="e" id="HOVER">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">HOVER</code><i class="HB"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2><span class="A"><p>Hover background of neutral rows.</p></span></section>
+			<section class="e" id="SELECTION">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">SELECTION</code><i class="HB"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2><span class="A"><p>The accent wash which paints a selected navigation row.</p></span></section>
+			<section class="e" id="TINT_HOVER">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">TINT_HOVER</code><i class="HB"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2><span class="A"><p>The accent used for a tinted, secondary-emphasis button.</p></span></section>
+			<section class="e" id="VIEWER">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">VIEWER</code><i class="HB"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2><span class="A"><p>The full screen viewer background.</p></span></section>
+			<section class="e" id="VIEWER_PANEL">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">VIEWER_PANEL</code><i class="HB"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2><span class="A"><p>The full screen viewer&apos;s raised controls and help panel.</p></span></section>
+			<section class="e" id="autoFontFamily(java.lang.String)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">autoFontFamily</code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">family</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">family</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Supplies the family an automatic font selection installed, before <code><a aria-label="laevatain.preference.Theme" href="api/laevatain.preference.Theme.html#install()">#install()</a></code>.</p></span></section>
+			<section class="e" id="install()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">install</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2><span class="A"><p>Installs the persisted look and feel. An automatically selected font family is used only when
+the user has not saved one of their own.</p></span></section>
+			<section class="e" id="applySettings(laevatain.preference.ThemeSettings)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">applySettings</code><code class="BB">(<code><a aria-label="laevatain.preference.ThemeSettings" href="api/laevatain.preference.ThemeSettings.html">ThemeSettings</a></code><code class="parameterName">settings</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="laevatain.preference.ThemeSettings" href="api/laevatain.preference.ThemeSettings.html">ThemeSettings</a></code><code class="parameterName">settings</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Pushes the persisted values into the live theme, font scale and look and feel.</p></span></section>
+			<section class="e" id="isDark()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">isDark</code><code class="BB">()</code><i class="HB"><code>boolean</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>boolean</code></td>
+						<td><span><p>true when dark mode is active</p></span></td>
+					</tr>
+				</table><span class="A"><p>Tests whether dark mode is active.</p></span></section>
+			<section class="e" id="setDark(boolean)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">setDark</code><code class="BB">(<code>boolean</code><code class="parameterName">value</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">value</code></td>
+						<td><span><p>true for dark mode, false for light mode</p></span></td>
+					</tr>
+				</table><span class="A"><p>Changes the application theme.</p></span></section>
+			<section class="e" id="toggle()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">toggle</code><code class="BB">()</code><i class="HB"><code>boolean</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>boolean</code></td>
+						<td><span><p>true when dark mode is now active</p></span></td>
+					</tr>
+				</table><span class="A"><p>Switches between light and dark mode.</p></span></section>
+			<section class="e" id="themeId()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">themeId</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>The identifier of the active theme: a built-in id or an IntelliJ theme class name.</p></span></section>
+			<section class="e" id="onChange(java.lang.Runnable)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">onChange</code><code class="BB">(<code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">listener</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">listener</code></td>
+						<td><span><p>the observer, ignored when null</p></span></td>
+					</tr>
+				</table><span class="A"><p>Registers a callback which runs after a new palette and look and feel have been applied.
+Custom painted surfaces which cache colours, or push them into a native engine, need this
+because a dynamic <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code> only resolves when the component repaints itself.</p></span></section>
+			<section class="e" id="removeOnChange(java.lang.Runnable)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">removeOnChange</code><code class="BB">(<code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">listener</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">listener</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Removes an observer registered with <code><a aria-label="laevatain.preference.Theme" href="api/laevatain.preference.Theme.html#onChange(java.lang.Runnable)">#onChange(Runnable)</a></code>.</p></span></section>
+			<section class="e" id="setTheme(java.lang.String)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">setTheme</code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">id</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">id</code></td>
+						<td><span><p>an id from <code><a aria-label="laevatain.preference.Theme" href="api/laevatain.preference.Theme.html#availableThemes()">#availableThemes()</a></code></p></span></td>
+					</tr>
+				</table><span class="A"><p>Switches to the theme with the given id and persists the choice. The look and feel goes in
+first, so a custom theme&apos;s own defaults can supply the shades the application paints with.</p></span></section>
+			<section class="e" id="availableThemes()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">availableThemes</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.preference.Theme.ThemeInfo" href="api/laevatain.preference.Theme.ThemeInfo.html">ThemeInfo</a></code></code></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.preference.Theme.ThemeInfo" href="api/laevatain.preference.Theme.ThemeInfo.html">ThemeInfo</a></code></code></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>The themes on offer: the two hand tuned palettes plus every IntelliJ theme available.</p></span></section>
+			<section class="e" id="intellijThemes()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">intellijThemes</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.preference.Theme.ThemeInfo" href="api/laevatain.preference.Theme.ThemeInfo.html">ThemeInfo</a></code></code></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.preference.Theme.ThemeInfo" href="api/laevatain.preference.Theme.ThemeInfo.html">ThemeInfo</a></code></code></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>The IntelliJ themes found on the class path. Looked up reflectively, so the optional
+flatlaf-intellij-themes artifact stays optional at build and at run time.</p></span></section>
+			<section class="e" id="isDarkTheme(java.lang.String)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">isDarkTheme</code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">id</code>)</code><i class="HB"><code>boolean</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">id</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code>boolean</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Whether the theme behind an id is dark, which picks the fallback palette and icons.</p></span></section>
+			<section class="e" id="preview(laevatain.preference.Theme.ThemeInfo)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">preview</code><code class="BB">(<code><a aria-label="laevatain.preference.Theme.ThemeInfo" href="api/laevatain.preference.Theme.ThemeInfo.html">ThemeInfo</a></code><code class="parameterName">theme</code>)</code><i class="HB"><code><a aria-label="laevatain.preference.Theme.Preview" href="api/laevatain.preference.Theme.Preview.html">Preview</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="laevatain.preference.Theme.ThemeInfo" href="api/laevatain.preference.Theme.ThemeInfo.html">ThemeInfo</a></code><code class="parameterName">theme</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="laevatain.preference.Theme.Preview" href="api/laevatain.preference.Theme.Preview.html">Preview</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>The shades a theme would paint with, resolved without installing it: a look and feel hands
+over its defaults as soon as it is constructed, so the picker can preview every theme at
+once.</p></span></section>
+			<section class="e" id="font(int,int)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">font</code><code class="BB">(<code>int</code><code class="parameterName">style</code>, <code>int</code><code class="parameterName">size</code>)</code><i class="HB"><code><a aria-label="java.awt.Font 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Font.html">Font</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">style</code></td>
+						<td><span><p>the font style</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td><span><p>the point size</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.awt.Font 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Font.html">Font</a></code></td>
+						<td><span><p>a font which can render Japanese</p></span></td>
+					</tr>
+				</table><span class="A"><p>Returns the application font.</p></span></section>
+			<section class="e" id="buttonHeight(java.awt.Font)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">buttonHeight</code><code class="BB">(<code><a aria-label="java.awt.Font 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Font.html">Font</a></code><code class="parameterName">font</code>)</code><i class="HB"><code>int</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Font 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Font.html">Font</a></code><code class="parameterName">font</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>The height an ARX button with the given font prefers under the active theme. Sibling controls
+use this to share the button&apos;s vertical rhythm without pinning a pixel height that would
+break when the font or theme changes. The active theme must publish its padding under
+<code><a aria-label="laevatain.preference.Theme.Key" href="api/laevatain.preference.Theme.Key.html#BUTTON_PADDING">Key#BUTTON_PADDING</a></code>.</p></span></section>
+			<section class="e" id="withButtonHeight(java.awt.Dimension,boolean,java.awt.Font)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">withButtonHeight</code><code class="BB">(<code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code><code class="parameterName">size</code>, <code>boolean</code><code class="parameterName">explicit</code>, <code><a aria-label="java.awt.Font 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Font.html">Font</a></code><code class="parameterName">font</code>)</code><i class="HB"><code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code><code class="parameterName">size</code></td>
+						<td><span><p>the control&apos;s own preferred or minimum size</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">explicit</code></td>
+						<td><span><p>whether the caller set that size explicitly</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Font 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Font.html">Font</a></code><code class="parameterName">font</code></td>
+						<td><span><p>the font the control renders with</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Gives a control this button&apos;s height, unless the caller pinned an explicit size.</p></span></section>
+			<section class="e" id="fontFamily()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">fontFamily</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Returns the configured font family.</p></span></section>
+			<section class="e" id="fontSize()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">fontSize</code><code class="BB">()</code><i class="HB"><code>int</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Returns the configured base font size.</p></span></section>
+			<section class="e" id="fileListFontSize()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">fileListFontSize</code><code class="BB">()</code><i class="HB"><code>int</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Returns the configured file list font size.</p></span></section>
+			<section class="e" id="fileListFont()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">fileListFont</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.awt.Font 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Font.html">Font</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.awt.Font 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Font.html">Font</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Returns the file list font, scaled with the application&apos;s base size.</p></span></section>
+			<section class="e" id="setFileListFontSize(int)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">setFileListFontSize</code><code class="BB">(<code>int</code><code class="parameterName">size</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Changes the file list font size and persists the choice.</p></span></section>
+			<section class="e" id="fileListRowHeight()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">fileListRowHeight</code><code class="BB">()</code><i class="HB"><code>int</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Returns the configured file list row height.</p></span></section>
+			<section class="e" id="scaledFileListRowHeight()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">scaledFileListRowHeight</code><code class="BB">()</code><i class="HB"><code>int</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Returns the row height scaled with the application&apos;s base font size.</p></span></section>
+			<section class="e" id="setFileListRowHeight(int)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">setFileListRowHeight</code><code class="BB">(<code>int</code><code class="parameterName">height</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">height</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Changes the file list row height and persists the choice.</p></span></section>
+			<section class="e" id="availableFontFamilies()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">availableFontFamilies</code><code class="BB">()</code><i class="HB"><code array="fix"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code array="fix"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Lists font families available on this system.</p></span></section>
+			<section class="e" id="setFont(java.lang.String,int)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">setFont</code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">family</code>, <code>int</code><code class="parameterName">size</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">family</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Changes the font family and/or base size and persists the choice.</p></span></section>
+			<section class="e" id="scaleFonts(java.awt.Component,float)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">scaleFonts</code><code class="BB">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">component</code>, <code>float</code><code class="parameterName">ratio</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">component</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>float</code><code class="parameterName">ratio</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Rebuilds component fonts after a family/size change, preserving each component&apos;s scale.</p></span></section>
+			<section class="e" id="mix(java.awt.Color,java.awt.Color,double)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">mix</code><code class="BB">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">first</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">second</code>, <code>double</code><code class="parameterName">ratio</code>)</code><i class="HB"><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">first</code></td>
+						<td><span><p>the first colour</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">second</code></td>
+						<td><span><p>the second colour</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>double</code><code class="parameterName">ratio</code></td>
+						<td><span><p>0 for the first colour, 1 for the second</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></td>
+						<td><span><p>the mixed colour</p></span></td>
+					</tr>
+				</table><span class="A"><p>Blends two colours at call time.</p></span></section>
+			<section class="e" id="hoverShade(java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">hoverShade</code><code class="BB">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">base</code>)</code><i class="HB"><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">base</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Darkens a light base slightly and lightens a dark one, keeping its hue and saturation.</p></span></section>
+		</article>
+		<aside class="P">
+			<div class="v">
+				<h5 class="N">Static Fields</h5>
+				<ul>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#THEME_LIGHT">THEME_LIGHT</a></code><i class="o"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#THEME_DARK">THEME_DARK</a></code><i class="o"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#BASE_FILE_LIST_FONT_SIZE">BASE_FILE_LIST_FONT_SIZE</a></code><i class="o"><code class="return">int</code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#BASE_FILE_LIST_ROW_HEIGHT">BASE_FILE_LIST_ROW_HEIGHT</a></code><i class="o"><code class="return">int</code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#BACKGROUND">BACKGROUND</a></code><i class="o"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#SURFACE">SURFACE</a></code><i class="o"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#SIDEBAR">SIDEBAR</a></code><i class="o"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#BORDER">BORDER</a></code><i class="o"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#TEXT">TEXT</a></code><i class="o"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#MUTED">MUTED</a></code><i class="o"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#FAINT">FAINT</a></code><i class="o"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#ACCENT">ACCENT</a></code><i class="o"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#ACCENT_SOFT">ACCENT_SOFT</a></code><i class="o"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#ACCENT_DARK">ACCENT_DARK</a></code><i class="o"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#GOLD">GOLD</a></code><i class="o"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#DANGER">DANGER</a></code><i class="o"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#HOVER">HOVER</a></code><i class="o"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#SELECTION">SELECTION</a></code><i class="o"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#TINT_HOVER">TINT_HOVER</a></code><i class="o"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#VIEWER">VIEWER</a></code><i class="o"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.preference.Theme.html#VIEWER_PANEL">VIEWER_PANEL</a></code><i class="o"><code class="return"><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+				</ul>
+				<h5 class="N">Static Methods</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#autoFontFamily(java.lang.String)">autoFontFamily</a></code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">family</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#install()">install</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#applySettings(laevatain.preference.ThemeSettings)">applySettings</a></code><code class="BB">(<code><a aria-label="laevatain.preference.ThemeSettings" href="api/laevatain.preference.ThemeSettings.html">ThemeSettings</a></code><code class="parameterName">settings</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#isDark()">isDark</a></code><code class="BB">()</code><i class="o"><code>boolean</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#setDark(boolean)">setDark</a></code><code class="BB">(<code>boolean</code><code class="parameterName">value</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#toggle()">toggle</a></code><code class="BB">()</code><i class="o"><code>boolean</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#themeId()">themeId</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#onChange(java.lang.Runnable)">onChange</a></code><code class="BB">(<code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">listener</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#removeOnChange(java.lang.Runnable)">removeOnChange</a></code><code class="BB">(<code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">listener</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#setTheme(java.lang.String)">setTheme</a></code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">id</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#availableThemes()">availableThemes</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.preference.Theme.ThemeInfo" href="api/laevatain.preference.Theme.ThemeInfo.html">ThemeInfo</a></code></code></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#intellijThemes()">intellijThemes</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.preference.Theme.ThemeInfo" href="api/laevatain.preference.Theme.ThemeInfo.html">ThemeInfo</a></code></code></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#isDarkTheme(java.lang.String)">isDarkTheme</a></code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">id</code>)</code><i class="o"><code>boolean</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#preview(laevatain.preference.Theme.ThemeInfo)">preview</a></code><code class="BB">(<code><a aria-label="laevatain.preference.Theme.ThemeInfo" href="api/laevatain.preference.Theme.ThemeInfo.html">ThemeInfo</a></code><code class="parameterName">theme</code>)</code><i class="o"><code><a aria-label="laevatain.preference.Theme.Preview" href="api/laevatain.preference.Theme.Preview.html">Preview</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#font(int,int)">font</a></code><code class="BB">(<code>int</code><code class="parameterName">style</code>, <code>int</code><code class="parameterName">size</code>)</code><i class="o"><code><a aria-label="java.awt.Font 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Font.html">Font</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#buttonHeight(java.awt.Font)">buttonHeight</a></code><code class="BB">(<code><a aria-label="java.awt.Font 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Font.html">Font</a></code><code class="parameterName">font</code>)</code><i class="o"><code>int</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#withButtonHeight(java.awt.Dimension,boolean,java.awt.Font)">withButtonHeight</a></code><code class="BB">(<code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code><code class="parameterName">size</code>, <code>boolean</code><code class="parameterName">explicit</code>, <code><a aria-label="java.awt.Font 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Font.html">Font</a></code><code class="parameterName">font</code>)</code><i class="o"><code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#fontFamily()">fontFamily</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#fontSize()">fontSize</a></code><code class="BB">()</code><i class="o"><code>int</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#fileListFontSize()">fileListFontSize</a></code><code class="BB">()</code><i class="o"><code>int</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#fileListFont()">fileListFont</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.awt.Font 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Font.html">Font</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#setFileListFontSize(int)">setFileListFontSize</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#fileListRowHeight()">fileListRowHeight</a></code><code class="BB">()</code><i class="o"><code>int</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#scaledFileListRowHeight()">scaledFileListRowHeight</a></code><code class="BB">()</code><i class="o"><code>int</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#setFileListRowHeight(int)">setFileListRowHeight</a></code><code class="BB">(<code>int</code><code class="parameterName">height</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#availableFontFamilies()">availableFontFamilies</a></code><code class="BB">()</code><i class="o"><code array="fix"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#setFont(java.lang.String,int)">setFont</a></code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">family</code>, <code>int</code><code class="parameterName">size</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#scaleFonts(java.awt.Component,float)">scaleFonts</a></code><code class="BB">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">component</code>, <code>float</code><code class="parameterName">ratio</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#mix(java.awt.Color,java.awt.Color,double)">mix</a></code><code class="BB">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">first</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">second</code>, <code>double</code><code class="parameterName">ratio</code>)</code><i class="o"><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Theme.html#hoverShade(java.awt.Color)">hoverShade</a></code><code class="BB">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">base</code>)</code><i class="o"><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="h">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

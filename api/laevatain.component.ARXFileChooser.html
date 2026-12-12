@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Danaan and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Danaan API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="f">
+		<header class="g" date="2026-12-12">
+			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="a"></nav>
+		<article class="Z" id="Article">
+			<section class="e"><code class="M">laevatain.component</code>
+				<h2 class="Class s"><code class="KB">ARXFileChooser</code></h2>
+				<div class="b">
+					<ul class="E G">
+						<li><code>com.formdev.flatlaf.util.SystemFileChooser</code></li>
+					</ul>
+				</div><span class="A"><p>A FlatLaf system chooser which opens where its owner last left it and stores the new location when
+it closes. Each dialog passes its own key so the positions do not mix.</p></span></section>
+			<section class="e" id="ARXFileChooser(java.lang.String)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">ARXFileChooser</code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">key</code>)</code></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">key</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="ARXFileChooser(java.lang.String,java.io.File)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">ARXFileChooser</code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">key</code>, <code><a aria-label="java.io.File 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/File.html">File</a></code><code class="parameterName">fallback</code>)</code></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">key</code></td>
+						<td><span><p>an identifier unique to the dialog using this chooser</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.io.File 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/File.html">File</a></code><code class="parameterName">fallback</code></td>
+						<td><span><p>where to open when the dialog has never been used</p></span></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="showOpenDialog(java.awt.Component)">
+				<h2 class="r"><i class="OVERRIDE PUBLIC"></i><code class="KB">showOpenDialog</code><code class="BB">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">parent</code>)</code><i class="HB"><code>int</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">parent</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="showSaveDialog(java.awt.Component)">
+				<h2 class="r"><i class="OVERRIDE PUBLIC"></i><code class="KB">showSaveDialog</code><code class="BB">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">parent</code>)</code><i class="HB"><code>int</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">parent</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="showDialog(java.awt.Component,java.lang.String)">
+				<h2 class="r"><i class="OVERRIDE PUBLIC"></i><code class="KB">showDialog</code><code class="BB">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">parent</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">approveButtonText</code>)</code><i class="HB"><code>int</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">parent</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">approveButtonText</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+		</article>
+		<aside class="P">
+			<div class="v">
+				<h5 class="N">Constructors</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXFileChooser.html#ARXFileChooser(java.lang.String)">ARXFileChooser</a></code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">key</code>)</code></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXFileChooser.html#ARXFileChooser(java.lang.String,java.io.File)">ARXFileChooser</a></code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">key</code>, <code><a aria-label="java.io.File 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/File.html">File</a></code><code class="parameterName">fallback</code>)</code></li>
+				</ul>
+				<h5 class="N">Methods</h5>
+				<ul>
+					<li class="FB"><i class="OVERRIDE PUBLIC"></i><code><a href="api/laevatain.component.ARXFileChooser.html#showOpenDialog(java.awt.Component)">showOpenDialog</a></code><code class="BB">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">parent</code>)</code><i class="o"><code>int</code></i></li>
+					<li class="FB"><i class="OVERRIDE PUBLIC"></i><code><a href="api/laevatain.component.ARXFileChooser.html#showSaveDialog(java.awt.Component)">showSaveDialog</a></code><code class="BB">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">parent</code>)</code><i class="o"><code>int</code></i></li>
+					<li class="FB"><i class="OVERRIDE PUBLIC"></i><code><a href="api/laevatain.component.ARXFileChooser.html#showDialog(java.awt.Component,java.lang.String)">showDialog</a></code><code class="BB">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">parent</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">approveButtonText</code>)</code><i class="o"><code>int</code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="h">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

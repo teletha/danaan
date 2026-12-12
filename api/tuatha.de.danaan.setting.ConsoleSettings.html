@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Danaan and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Danaan API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="f">
+		<header class="g" date="2026-12-12">
+			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="a"></nav>
+		<article class="Z" id="Article">
+			<section class="e"><code class="M">tuatha.de.danaan.setting</code>
+				<h2 class="Class s"><code class="KB">ConsoleSettings</code></h2>
+				<div class="b">
+					<ul class="E G">
+						<li><code><a aria-label="laevatain.preference.Preferences" href="api/laevatain.preference.Preferences.html">Preferences</a></code></li>
+					</ul>
+					<ul class="E H">
+						<li><code>kiss.Storable<code class="parameters"><code><a aria-label="laevatain.preference.Preferences" href="api/laevatain.preference.Preferences.html">Preferences</a></code></code></code></li>
+					</ul>
+				</div><span class="A"><p>Persisted console tabs, fonts and the background picture.</p></span></section>
+			<section class="e" id="tabs">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">tabs</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></h2><span class="A"><p>One absolute working directory per line.</p></span></section>
+			<section class="e" id="selected">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">selected</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.IntPreference" href="api/laevatain.preference.Preferences.IntPreference.html">IntPreference</a></code></i></h2>
+			</section>
+			<section class="e" id="fontFamily">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">fontFamily</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></h2><span class="A"><p>Empty means the automatic monospace family.</p></span></section>
+			<section class="e" id="fontSize">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">fontSize</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.IntPreference" href="api/laevatain.preference.Preferences.IntPreference.html">IntPreference</a></code></i></h2>
+			</section>
+			<section class="e" id="backgroundImageLight">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">backgroundImageLight</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></h2><span class="A"><p>A classpath resource or file path for the terminal background in light themes; empty hides it.</p></span></section>
+			<section class="e" id="backgroundImageDark">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">backgroundImageDark</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></h2><span class="A"><p>A classpath resource or file path for the terminal background in dark themes; empty hides it.</p></span></section>
+			<section class="e" id="backgroundOpacityLight">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">backgroundOpacityLight</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.IntPreference" href="api/laevatain.preference.Preferences.IntPreference.html">IntPreference</a></code></i></h2><span class="A"><p>How opaque the picture behind the terminal text is in light themes, in percent. The cell
+backgrounds cover the remaining share, so 0 hides the picture and 100 leaves the text over
+the bare image.</p></span></section>
+			<section class="e" id="backgroundOpacityDark">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">backgroundOpacityDark</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.IntPreference" href="api/laevatain.preference.Preferences.IntPreference.html">IntPreference</a></code></i></h2><span class="A"><p>How opaque the picture behind the terminal text is in dark themes, in percent. The cell
+backgrounds cover the remaining share, so 0 hides the picture and 100 leaves the text over
+the bare image.</p></span></section>
+			<section class="e" id="backgroundFitLight">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">backgroundFitLight</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.setting.ConsoleSettings.Fit" href="api/tuatha.de.danaan.setting.ConsoleSettings.Fit.html">Fit</a></code></code></code></i></h2><span class="A"><p>How the terminal picture is fitted in light themes; cover is the historical behaviour.</p></span></section>
+			<section class="e" id="backgroundFitDark">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">backgroundFitDark</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.setting.ConsoleSettings.Fit" href="api/tuatha.de.danaan.setting.ConsoleSettings.Fit.html">Fit</a></code></code></code></i></h2><span class="A"><p>How the terminal picture is fitted in dark themes; cover is the historical behaviour.</p></span></section>
+			<section class="e" id="backgroundPositionLight">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">backgroundPositionLight</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.setting.ConsoleSettings.Position" href="api/tuatha.de.danaan.setting.ConsoleSettings.Position.html">Position</a></code></code></code></i></h2><span class="A"><p>Where the covered picture is anchored in light themes.</p></span></section>
+			<section class="e" id="backgroundPositionDark">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">backgroundPositionDark</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.setting.ConsoleSettings.Position" href="api/tuatha.de.danaan.setting.ConsoleSettings.Position.html">Position</a></code></code></code></i></h2><span class="A"><p>Where the covered picture is anchored in dark themes.</p></span></section>
+			<section class="e" id="initialized">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">initialized</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.Boolean 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Boolean.html">Boolean</a></code></code></code></i></h2><span class="A"><p>False only before the first console, so a fresh install still opens one tab.</p></span></section>
+			<section class="e" id="ConsoleSettings()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">ConsoleSettings</code><code class="BB">()</code></h2>
+			</section>
+			<section class="e" id="backgroundOpacity(boolean)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">backgroundOpacity</code><code class="BB">(<code>boolean</code><code class="parameterName">dark</code>)</code><i class="HB"><code>int</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">dark</code></td>
+						<td><span><p>true for dark themes, false for light themes</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code>int</code></td>
+						<td><span><p>the opacity in percent</p></span></td>
+					</tr>
+				</table><span class="A"><p>The opacity of the terminal picture for one colour scheme.</p></span></section>
+			<section class="e" id="backgroundFit(boolean)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">backgroundFit</code><code class="BB">(<code>boolean</code><code class="parameterName">dark</code>)</code><i class="HB"><code><a aria-label="tuatha.de.danaan.setting.ConsoleSettings.Fit" href="api/tuatha.de.danaan.setting.ConsoleSettings.Fit.html">Fit</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">dark</code></td>
+						<td><span><p>true for dark themes, false for light themes</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="tuatha.de.danaan.setting.ConsoleSettings.Fit" href="api/tuatha.de.danaan.setting.ConsoleSettings.Fit.html">Fit</a></code></td>
+						<td><span><p>how the picture is fitted</p></span></td>
+					</tr>
+				</table><span class="A"><p>The fitting of the terminal picture for one colour scheme.</p></span></section>
+			<section class="e" id="backgroundPosition(boolean)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">backgroundPosition</code><code class="BB">(<code>boolean</code><code class="parameterName">dark</code>)</code><i class="HB"><code><a aria-label="tuatha.de.danaan.setting.ConsoleSettings.Position" href="api/tuatha.de.danaan.setting.ConsoleSettings.Position.html">Position</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">dark</code></td>
+						<td><span><p>true for dark themes, false for light themes</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="tuatha.de.danaan.setting.ConsoleSettings.Position" href="api/tuatha.de.danaan.setting.ConsoleSettings.Position.html">Position</a></code></td>
+						<td><span><p>the anchor of the overflow</p></span></td>
+					</tr>
+				</table><span class="A"><p>The cover anchor of the terminal picture for one colour scheme.</p></span></section>
+			<section class="e" id="get()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">get</code><code class="BB">()</code><i class="HB"><code><a aria-label="tuatha.de.danaan.setting.ConsoleSettings" href="api/tuatha.de.danaan.setting.ConsoleSettings.html">ConsoleSettings</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="tuatha.de.danaan.setting.ConsoleSettings" href="api/tuatha.de.danaan.setting.ConsoleSettings.html">ConsoleSettings</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+		</article>
+		<aside class="P">
+			<div class="v">
+				<h5 class="N">Constructors</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html#ConsoleSettings()">ConsoleSettings</a></code><code class="BB">()</code></li>
+				</ul>
+				<h5 class="N">Fields</h5>
+				<ul>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html#tabs">tabs</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html#selected">selected</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.IntPreference" href="api/laevatain.preference.Preferences.IntPreference.html">IntPreference</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html#fontFamily">fontFamily</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html#fontSize">fontSize</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.IntPreference" href="api/laevatain.preference.Preferences.IntPreference.html">IntPreference</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html#backgroundImageLight">backgroundImageLight</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html#backgroundImageDark">backgroundImageDark</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html#backgroundOpacityLight">backgroundOpacityLight</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.IntPreference" href="api/laevatain.preference.Preferences.IntPreference.html">IntPreference</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html#backgroundOpacityDark">backgroundOpacityDark</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.IntPreference" href="api/laevatain.preference.Preferences.IntPreference.html">IntPreference</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html#backgroundFitLight">backgroundFitLight</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.setting.ConsoleSettings.Fit" href="api/tuatha.de.danaan.setting.ConsoleSettings.Fit.html">Fit</a></code></code></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html#backgroundFitDark">backgroundFitDark</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.setting.ConsoleSettings.Fit" href="api/tuatha.de.danaan.setting.ConsoleSettings.Fit.html">Fit</a></code></code></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html#backgroundPositionLight">backgroundPositionLight</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.setting.ConsoleSettings.Position" href="api/tuatha.de.danaan.setting.ConsoleSettings.Position.html">Position</a></code></code></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html#backgroundPositionDark">backgroundPositionDark</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.setting.ConsoleSettings.Position" href="api/tuatha.de.danaan.setting.ConsoleSettings.Position.html">Position</a></code></code></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html#initialized">initialized</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.Boolean 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Boolean.html">Boolean</a></code></code></code></i></li>
+				</ul>
+				<h5 class="N">Static Methods</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html#get()">get</a></code><code class="BB">()</code><i class="o"><code><a aria-label="tuatha.de.danaan.setting.ConsoleSettings" href="api/tuatha.de.danaan.setting.ConsoleSettings.html">ConsoleSettings</a></code></i></li>
+				</ul>
+				<h5 class="N">Methods</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html#backgroundOpacity(boolean)">backgroundOpacity</a></code><code class="BB">(<code>boolean</code><code class="parameterName">dark</code>)</code><i class="o"><code>int</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html#backgroundFit(boolean)">backgroundFit</a></code><code class="BB">(<code>boolean</code><code class="parameterName">dark</code>)</code><i class="o"><code><a aria-label="tuatha.de.danaan.setting.ConsoleSettings.Fit" href="api/tuatha.de.danaan.setting.ConsoleSettings.Fit.html">Fit</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html#backgroundPosition(boolean)">backgroundPosition</a></code><code class="BB">(<code>boolean</code><code class="parameterName">dark</code>)</code><i class="o"><code><a aria-label="tuatha.de.danaan.setting.ConsoleSettings.Position" href="api/tuatha.de.danaan.setting.ConsoleSettings.Position.html">Position</a></code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="h">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

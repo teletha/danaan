@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Danaan and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Danaan API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="f">
+		<header class="g" date="2026-12-12">
+			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="a"></nav>
+		<article class="Z" id="Article">
+			<section class="e"><code class="M">tuatha.de.danaan.file</code>
+				<h2 class="Class s"><code class="KB">FileBrowser</code></h2>
+				<div class="b"></div><span class="A"><p>Lists a directory lazily with psychopath and delivers the result on the EDT.</p></span></section>
+			<section class="e" id="FileBrowser()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">FileBrowser</code><code class="BB">()</code></h2>
+			</section>
+			<section class="e" id="archiveLocation(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">archiveLocation</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="HB"><code><a aria-label="tuatha.de.danaan.file.FileBrowser.ArchiveLocation" href="api/tuatha.de.danaan.file.FileBrowser.ArchiveLocation.html">ArchiveLocation</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="tuatha.de.danaan.file.FileBrowser.ArchiveLocation" href="api/tuatha.de.danaan.file.FileBrowser.ArchiveLocation.html">ArchiveLocation</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>The archive containing this path, or null for an ordinary path.</p></span></section>
+			<section class="e" id="up(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">up</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="HB"><code><a aria-label="tuatha.de.danaan.file.FileBrowser.Up" href="api/tuatha.de.danaan.file.FileBrowser.Up.html">Up</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="tuatha.de.danaan.file.FileBrowser.Up" href="api/tuatha.de.danaan.file.FileBrowser.Up.html">Up</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="displayPath(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">displayPath</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Stable, mount-independent identity for display and selection, not a filesystem path.</p></span></section>
+			<section class="e" id="list(java.nio.file.Path,tuatha.de.danaan.file.FileBrowser.Callback)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">list</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">directory</code>, <code><a aria-label="tuatha.de.danaan.file.FileBrowser.Callback" href="api/tuatha.de.danaan.file.FileBrowser.Callback.html">Callback</a></code><code class="parameterName">callback</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">directory</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="tuatha.de.danaan.file.FileBrowser.Callback" href="api/tuatha.de.danaan.file.FileBrowser.Callback.html">Callback</a></code><code class="parameterName">callback</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="listHome(tuatha.de.danaan.file.FileBrowser.Callback)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">listHome</code><code class="BB">(<code><a aria-label="tuatha.de.danaan.file.FileBrowser.Callback" href="api/tuatha.de.danaan.file.FileBrowser.Callback.html">Callback</a></code><code class="parameterName">callback</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="tuatha.de.danaan.file.FileBrowser.Callback" href="api/tuatha.de.danaan.file.FileBrowser.Callback.html">Callback</a></code><code class="parameterName">callback</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Lists drives and mapped network locations for the virtual home, off the EDT.</p></span></section>
+		</article>
+		<aside class="P">
+			<div class="v">
+				<h5 class="N">Constructors</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.file.FileBrowser.html#FileBrowser()">FileBrowser</a></code><code class="BB">()</code></li>
+				</ul>
+				<h5 class="N">Static Methods</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.file.FileBrowser.html#archiveLocation(java.nio.file.Path)">archiveLocation</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="o"><code><a aria-label="tuatha.de.danaan.file.FileBrowser.ArchiveLocation" href="api/tuatha.de.danaan.file.FileBrowser.ArchiveLocation.html">ArchiveLocation</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.file.FileBrowser.html#up(java.nio.file.Path)">up</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="o"><code><a aria-label="tuatha.de.danaan.file.FileBrowser.Up" href="api/tuatha.de.danaan.file.FileBrowser.Up.html">Up</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.file.FileBrowser.html#displayPath(java.nio.file.Path)">displayPath</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+				</ul>
+				<h5 class="N">Methods</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.file.FileBrowser.html#list(java.nio.file.Path,tuatha.de.danaan.file.FileBrowser.Callback)">list</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">directory</code>, <code><a aria-label="tuatha.de.danaan.file.FileBrowser.Callback" href="api/tuatha.de.danaan.file.FileBrowser.Callback.html">Callback</a></code><code class="parameterName">callback</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.file.FileBrowser.html#listHome(tuatha.de.danaan.file.FileBrowser.Callback)">listHome</a></code><code class="BB">(<code><a aria-label="tuatha.de.danaan.file.FileBrowser.Callback" href="api/tuatha.de.danaan.file.FileBrowser.Callback.html">Callback</a></code><code class="parameterName">callback</code>)</code><i class="o"><code>void</code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="h">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

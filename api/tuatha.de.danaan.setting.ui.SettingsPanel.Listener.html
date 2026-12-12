@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Danaan and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Danaan API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="f">
+		<header class="g" date="2026-12-12">
+			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="a"></nav>
+		<article class="Z" id="Article">
+			<section class="e"><code class="M">tuatha.de.danaan.setting.ui</code>
+				<h2 class="Interface s"><code class="KB">SettingsPanel.Listener</code></h2>
+				<div class="b"></div><span class="A"><p>Notifications sent back to the owner after a setting changed.</p></span></section>
+			<section class="e" id="onFontChanged(float)">
+				<h2 class="r"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="KB">onFontChanged</code><code class="BB">(<code>float</code><code class="parameterName">ratio</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>float</code><code class="parameterName">ratio</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="onFileListFontChanged()">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">onFileListFontChanged</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2><span class="A"><p>Called when the file manager&apos;s list font size changes on its own.</p></span></section>
+			<section class="e" id="onFileListRowHeightChanged()">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">onFileListRowHeightChanged</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2><span class="A"><p>Called when the file manager&apos;s row height changes on its own.</p></span></section>
+			<section class="e" id="onThemeChanged()">
+				<h2 class="r"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="KB">onThemeChanged</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2>
+			</section>
+			<section class="e" id="onAppIconChanged()">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">onAppIconChanged</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2><span class="A"><p>Called when the selected window icon changes; windows can refresh their icon here.</p></span></section>
+			<section class="e" id="onManageFolders()">
+				<h2 class="r"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="KB">onManageFolders</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2>
+			</section>
+			<section class="e" id="onGitManagement()">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">onGitManagement</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2><span class="A"><p>Called when the user asks to inspect the Git synchronization history.</p></span></section>
+			<section class="e" id="onUiInspectorChanged(boolean)">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">onUiInspectorChanged</code><code class="BB">(<code>boolean</code><code class="parameterName">enabled</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">enabled</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Called when the development UI inspectors are switched on or off.</p></span></section>
+			<section class="e" id="onHiddenFilesChanged()">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">onHiddenFilesChanged</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2><span class="A"><p>Called when the file manager&apos;s hidden-file filter changes.</p></span></section>
+			<section class="e" id="onSizeUnitsChanged()">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">onSizeUnitsChanged</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2><span class="A"><p>Called when the file size unit step changes.</p></span></section>
+		</article>
+		<aside class="P">
+			<div class="v">
+				<h5 class="N">Methods</h5>
+				<ul>
+					<li class="FB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ui.SettingsPanel.Listener.html#onFontChanged(float)">onFontChanged</a></code><code class="BB">(<code>float</code><code class="parameterName">ratio</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ui.SettingsPanel.Listener.html#onFileListFontChanged()">onFileListFontChanged</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ui.SettingsPanel.Listener.html#onFileListRowHeightChanged()">onFileListRowHeightChanged</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ui.SettingsPanel.Listener.html#onThemeChanged()">onThemeChanged</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ui.SettingsPanel.Listener.html#onAppIconChanged()">onAppIconChanged</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ui.SettingsPanel.Listener.html#onManageFolders()">onManageFolders</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ui.SettingsPanel.Listener.html#onGitManagement()">onGitManagement</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ui.SettingsPanel.Listener.html#onUiInspectorChanged(boolean)">onUiInspectorChanged</a></code><code class="BB">(<code>boolean</code><code class="parameterName">enabled</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ui.SettingsPanel.Listener.html#onHiddenFilesChanged()">onHiddenFilesChanged</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.ui.SettingsPanel.Listener.html#onSizeUnitsChanged()">onSizeUnitsChanged</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="h">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Danaan and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Danaan API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="f">
+		<header class="g" date="2026-12-12">
+			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="a"></nav>
+		<article class="Z" id="Article">
+			<section class="e"><code class="M">tuatha.de.danaan.media.store</code>
+				<h2 class="Class s"><code class="KB">ImageHashes</code></h2>
+				<div class="b"></div><span class="A"><p>Perceptual hashes used to find visually similar pictures without decoding originals.</p></span></section>
+			<section class="e" id="DEFAULT_MAX_DISTANCE">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">DEFAULT_MAX_DISTANCE</code><i class="HB"><code class="return">int</code></i></h2><span class="A"><p>Similarity threshold for perceptual-hash comparisons.</p></span></section>
+			<section class="e" id="DUPLICATE_DISTANCE">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">DUPLICATE_DISTANCE</code><i class="HB"><code class="return">int</code></i></h2><span class="A"><p>Threshold used for near-duplicates during collection and folder cleanup.</p></span></section>
+			<section class="e" id="dHash(java.awt.image.BufferedImage)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">dHash</code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>)</code><i class="HB"><code>long</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code>long</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Computes the hash of an already decoded image.</p></span></section>
+			<section class="e" id="dHash(byte[])">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">dHash</code><code class="BB">(<code array="fix">byte</code><code class="parameterName">encoded</code>)</code><i class="HB"><code>long</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code array="fix">byte</code><code class="parameterName">encoded</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code>long</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Computes the hash of an encoded thumbnail or collected picture.</p></span></section>
+			<section class="e" id="dHash(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">dHash</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="HB"><code>long</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code>long</code></td>
+						<td></td>
+					</tr>
+					<tr class="l">
+						<td><code><a aria-label="java.io.IOException 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/IOException.html">IOException</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Computes the hash of a file, decoding only a small scaled frame.</p></span></section>
+			<section class="e" id="distance(long,long)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">distance</code><code class="BB">(<code>long</code><code class="parameterName">first</code>, <code>long</code><code class="parameterName">second</code>)</code><i class="HB"><code>int</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">first</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">second</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Hamming distance between two hashes; 0 means the same picture.</p></span></section>
+			<section class="e" id="isNearDuplicate(long,java.util.Collection,int)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">isNearDuplicate</code><code class="BB">(<code>long</code><code class="parameterName">hash</code>, <code><a aria-label="java.util.Collection 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Collection.html">Collection</a><code class="parameters"><code><a aria-label="java.lang.Long 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Long.html">Long</a></code></code></code><code class="parameterName">earlier</code>, <code>int</code><code class="parameterName">maxDistance</code>)</code><i class="HB"><code>boolean</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">hash</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.util.Collection 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Collection.html">Collection</a><code class="parameters"><code><a aria-label="java.lang.Long 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Long.html">Long</a></code></code></code><code class="parameterName">earlier</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">maxDistance</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code>boolean</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Tests a hash against hashes collected earlier in the same batch.</p></span></section>
+		</article>
+		<aside class="P">
+			<div class="v">
+				<h5 class="N">Static Fields</h5>
+				<ul>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/tuatha.de.danaan.media.store.ImageHashes.html#DEFAULT_MAX_DISTANCE">DEFAULT_MAX_DISTANCE</a></code><i class="o"><code class="return">int</code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/tuatha.de.danaan.media.store.ImageHashes.html#DUPLICATE_DISTANCE">DUPLICATE_DISTANCE</a></code><i class="o"><code class="return">int</code></i></li>
+				</ul>
+				<h5 class="N">Static Methods</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.store.ImageHashes.html#dHash(java.awt.image.BufferedImage)">dHash</a></code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>)</code><i class="o"><code>long</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.store.ImageHashes.html#dHash(byte[])">dHash</a></code><code class="BB">(<code array="fix">byte</code><code class="parameterName">encoded</code>)</code><i class="o"><code>long</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.store.ImageHashes.html#dHash(java.nio.file.Path)">dHash</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="o"><code>long</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.store.ImageHashes.html#distance(long,long)">distance</a></code><code class="BB">(<code>long</code><code class="parameterName">first</code>, <code>long</code><code class="parameterName">second</code>)</code><i class="o"><code>int</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.store.ImageHashes.html#isNearDuplicate(long,java.util.Collection,int)">isNearDuplicate</a></code><code class="BB">(<code>long</code><code class="parameterName">hash</code>, <code><a aria-label="java.util.Collection 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Collection.html">Collection</a><code class="parameters"><code><a aria-label="java.lang.Long 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Long.html">Long</a></code></code></code><code class="parameterName">earlier</code>, <code>int</code><code class="parameterName">maxDistance</code>)</code><i class="o"><code>boolean</code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="h">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

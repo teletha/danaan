@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Danaan and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Danaan API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="f">
+		<header class="g" date="2026-12-12">
+			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="a"></nav>
+		<article class="Z" id="Article">
+			<section class="e"><code class="M">tuatha.de.danaan.media.store</code>
+				<h2 class="Class s"><code class="KB">Archives</code></h2>
+				<div class="b"></div><span class="A"><p>Reads images inside every archive the file manager can browse, through psychopath&apos;s archive file
+system. No entry is extracted to a permanent location: a virtual photo keeps a synthetic path
+below the archive and all reads of the original bytes go through <code><a aria-label="tuatha.de.danaan.media.store.Archives" href="api/tuatha.de.danaan.media.store.Archives.html#read(tuatha.de.danaan.media.Photo)">#read(Photo)</a></code>.</p><p>
+The identity of an entry is its cleaned name, which keeps the catalog stable even when the
+archive was created on a machine with a different path separator.
+</p></span></section>
+			<section class="e" id="PSYCHO">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">PSYCHO</code><i class="HB"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2><span class="A"><p>The type marker stored for archives.</p></span></section>
+			<section class="e" id="ZIP">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">ZIP</code><i class="HB"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2><span class="A"><p>Legacy markers which can still appear in an existing catalog.</p></span></section>
+			<section class="e" id="SEVEN_Z">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">SEVEN_Z</code><i class="HB"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2><span class="A"><p>Legacy 7z marker which can still appear in an existing catalog.</p></span></section>
+			<section class="e" id="type(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">type</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code></td>
+						<td><span><p>a file</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td><span><code><a aria-label="tuatha.de.danaan.media.store.Archives" href="api/tuatha.de.danaan.media.store.Archives.html#PSYCHO">#PSYCHO</a></code>, or null</span></td>
+					</tr>
+				</table><span class="A"><p>Returns the marker for an archive file, or null for any other path.</p></span></section>
+			<section class="e" id="isArchive(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">isArchive</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="HB"><code>boolean</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code></td>
+						<td><span><p>a file</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code>boolean</code></td>
+						<td><span><p>true when the file manager can browse the format</p></span></td>
+					</tr>
+				</table><span class="A"><p>Tests whether a path is an archive this application can read.</p></span></section>
+			<section class="e" id="displayName(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">displayName</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code></td>
+						<td><span><p>a directory or archive file</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td><span><p>the last path element, without the archive extension</p></span></td>
+					</tr>
+				</table><span class="A"><p>Returns the name under which a folder path should be shown. An archive is registered as a
+folder of its own, but the container suffix is a format detail rather than part of the name.</p></span></section>
+			<section class="e" id="entries(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">entries</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">archive</code>)</code><i class="HB"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.media.store.Archives.Entry" href="api/tuatha.de.danaan.media.store.Archives.Entry.html">Entry</a></code></code></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">archive</code></td>
+						<td><span><p>the archive file</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.media.store.Archives.Entry" href="api/tuatha.de.danaan.media.store.Archives.Entry.html">Entry</a></code></code></code></td>
+						<td><span><p>the image entries, in archive order</p></span></td>
+					</tr>
+					<tr class="l">
+						<td><code><a aria-label="java.io.IOException 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/IOException.html">IOException</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Lists the image entries of an archive. Directories, hidden metadata entries and entries whose
+name does not carry a supported image extension are skipped.</p></span></section>
+			<section class="e" id="read(java.nio.file.Path,java.lang.String,java.lang.String)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">read</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">archive</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">type</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">entryName</code>)</code><i class="HB"><code array="fix">byte</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">archive</code></td>
+						<td><span><p>the archive file</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">type</code></td>
+						<td><span><p>the marker stored with the catalog row, ignored for dispatch</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">entryName</code></td>
+						<td><span><p>the cleaned entry name</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code array="fix">byte</code></td>
+						<td><span><p>the uncompressed bytes</p></span></td>
+					</tr>
+					<tr class="l">
+						<td><code><a aria-label="java.io.IOException 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/IOException.html">IOException</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Reads one entry as bytes. The type marker is kept for callers reading it from the catalog;
+legacy ZIP/7Z markers use the same psychopath path as new archives.</p></span></section>
+			<section class="e" id="read(tuatha.de.danaan.media.Photo)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">read</code><code class="BB">(<code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code><code class="parameterName">photo</code>)</code><i class="HB"><code array="fix">byte</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code><code class="parameterName">photo</code></td>
+						<td><span><p>a photo, possibly an archive entry</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code array="fix">byte</code></td>
+						<td><span><p>the original bytes</p></span></td>
+					</tr>
+					<tr class="l">
+						<td><code><a aria-label="java.io.IOException 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/IOException.html">IOException</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Reads the entry a virtual photo was indexed from.</p></span></section>
+			<section class="e" id="read(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">read</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">synthetic</code>)</code><i class="HB"><code array="fix">byte</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">synthetic</code></td>
+						<td><span><p>a path below an archive file</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code array="fix">byte</code></td>
+						<td><span><p>the uncompressed bytes</p></span></td>
+					</tr>
+					<tr class="l">
+						<td><code><a aria-label="java.io.IOException 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/IOException.html">IOException</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Reads a synthetic entry path such as <code>album.zip/folder/image.jpg</code> when the entry is not
+in the catalog. The nearest existing ancestor is the archive itself.</p></span></section>
+			<section class="e" id="materialize(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">materialize</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">synthetic</code>)</code><i class="HB"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">synthetic</code></td>
+						<td><span><p>a path below an archive file</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></td>
+						<td><span><p>the temporary file</p></span></td>
+					</tr>
+					<tr class="l">
+						<td><code><a aria-label="java.io.IOException 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/IOException.html">IOException</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Copies a synthetic archive entry into a temporary file so it can be handed to the desktop.
+The file is marked for deletion on exit.</p></span></section>
+			<section class="e" id="entryPath(java.nio.file.Path,java.lang.String)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">entryPath</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">archive</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">entryName</code>)</code><i class="HB"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">archive</code></td>
+						<td><span><p>the archive file</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">entryName</code></td>
+						<td><span><p>the cleaned entry name</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></td>
+						<td><span><p>the synthetic path</p></span></td>
+					</tr>
+				</table><span class="A"><p>Builds the synthetic path stored for an entry. The path is never opened on the file system;
+its only jobs are to give the row a stable unique key and a readable name.</p></span></section>
+		</article>
+		<aside class="P">
+			<div class="v">
+				<h5 class="N">Static Fields</h5>
+				<ul>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/tuatha.de.danaan.media.store.Archives.html#PSYCHO">PSYCHO</a></code><i class="o"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/tuatha.de.danaan.media.store.Archives.html#ZIP">ZIP</a></code><i class="o"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/tuatha.de.danaan.media.store.Archives.html#SEVEN_Z">SEVEN_Z</a></code><i class="o"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+				</ul>
+				<h5 class="N">Static Methods</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.store.Archives.html#type(java.nio.file.Path)">type</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.store.Archives.html#isArchive(java.nio.file.Path)">isArchive</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="o"><code>boolean</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.store.Archives.html#displayName(java.nio.file.Path)">displayName</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.store.Archives.html#entries(java.nio.file.Path)">entries</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">archive</code>)</code><i class="o"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.media.store.Archives.Entry" href="api/tuatha.de.danaan.media.store.Archives.Entry.html">Entry</a></code></code></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.store.Archives.html#read(java.nio.file.Path,java.lang.String,java.lang.String)">read</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">archive</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">type</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">entryName</code>)</code><i class="o"><code array="fix">byte</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.store.Archives.html#read(tuatha.de.danaan.media.Photo)">read</a></code><code class="BB">(<code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code><code class="parameterName">photo</code>)</code><i class="o"><code array="fix">byte</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.store.Archives.html#read(java.nio.file.Path)">read</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">synthetic</code>)</code><i class="o"><code array="fix">byte</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.store.Archives.html#materialize(java.nio.file.Path)">materialize</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">synthetic</code>)</code><i class="o"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.store.Archives.html#entryPath(java.nio.file.Path,java.lang.String)">entryPath</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">archive</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">entryName</code>)</code><i class="o"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="h">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Danaan and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Danaan API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="f">
+		<header class="g" date="2026-12-12">
+			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="a"></nav>
+		<article class="Z" id="Article">
+			<section class="e"><code class="M">tuatha.de.danaan.util</code>
+				<h2 class="Class s"><code class="KB">ImageTransforms</code></h2>
+				<div class="b"></div><span class="A"><p>Pixel operations shared by thumbnail generation and the full screen viewer.</p></span></section>
+			<section class="e" id="orient(java.awt.image.BufferedImage,int)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">orient</code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code>, <code>int</code><code class="parameterName">orientation</code>)</code><i class="HB"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code></td>
+						<td><span><p>the decoded image</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">orientation</code></td>
+						<td><span><p>the EXIF orientation, from 1 to 8</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></td>
+						<td><span><p>a correctly oriented image, or the source itself when no rotation is needed</p></span></td>
+					</tr>
+				</table><span class="A"><p>Applies an EXIF orientation to an image.</p><p>
+The mapping is the one described by the EXIF specification. Orientations outside the known
+range leave the image untouched.
+</p></span></section>
+			<section class="e" id="rotate(java.awt.image.BufferedImage,int)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">rotate</code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code>, <code>int</code><code class="parameterName">degrees</code>)</code><i class="HB"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code></td>
+						<td><span><p>the source image</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">degrees</code></td>
+						<td><span><p>90, 180 or 270</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></td>
+						<td><span><p>the rotated image</p></span></td>
+					</tr>
+				</table><span class="A"><p>Rotates an image clockwise.</p></span></section>
+			<section class="e" id="flipHorizontal(java.awt.image.BufferedImage)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">flipHorizontal</code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code>)</code><i class="HB"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code></td>
+						<td><span><p>the source image</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></td>
+						<td><span><p>the mirrored image</p></span></td>
+					</tr>
+				</table><span class="A"><p>Mirrors an image left to right.</p></span></section>
+			<section class="e" id="flipVertical(java.awt.image.BufferedImage)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">flipVertical</code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code>)</code><i class="HB"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code></td>
+						<td><span><p>the source image</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></td>
+						<td><span><p>the mirrored image</p></span></td>
+					</tr>
+				</table><span class="A"><p>Mirrors an image top to bottom.</p></span></section>
+			<section class="e" id="scale(java.awt.image.BufferedImage,int)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">scale</code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code>, <code>int</code><code class="parameterName">maxSize</code>)</code><i class="HB"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code></td>
+						<td><span><p>the source image</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">maxSize</code></td>
+						<td><span><p>the maximum length of either edge</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></td>
+						<td><span><p>the scaled image</p></span></td>
+					</tr>
+				</table><span class="A"><p>Scales an image down while keeping its alpha channel intact.</p><p>
+The resampling is done by imagify&apos;s Catmull-Rom filter. Catmull-Rom is sharper than Java2D&apos;s
+default bicubic interpolation and is the algorithm imagify uses as its own default.
+</p></span></section>
+			<section class="e" id="scale(java.awt.image.BufferedImage,int,int)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">scale</code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="HB"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code></td>
+						<td><span><p>the source image</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">width</code></td>
+						<td><span><p>the target width</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">height</code></td>
+						<td><span><p>the target height</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></td>
+						<td><span><p>the scaled image, or the source when it already has the requested size</p></span></td>
+					</tr>
+				</table><span class="A"><p>Scales an image to exactly the requested size with Catmull-Rom resampling.</p><p><code><a aria-label="tuatha.de.danaan.util.ImageTransforms" href="api/tuatha.de.danaan.util.ImageTransforms.html#scale(java.awt.image.BufferedImage,int)">#scale(BufferedImage, int)</a></code> derives the second edge from the aspect ratio. Callers
+which have already rounded both edges - for example a thumbnail that must fit a fixed tile -
+use this overload so the result is exactly the requested size.
+</p></span></section>
+			<section class="e" id="downscale(java.awt.image.BufferedImage,int)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">downscale</code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code>, <code>int</code><code class="parameterName">maxSize</code>)</code><i class="HB"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code></td>
+						<td><span><p>the decoded image</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">maxSize</code></td>
+						<td><span><p>the longest edge after this pass</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></td>
+						<td><span><p>the reduced image, or the source when it is already small enough</p></span></td>
+					</tr>
+				</table><span class="A"><p>Reduces an image to at most <code>maxSize</code> pixels on the longest edge with a cheap,
+progressive Java2D pass.</p><p>
+This is intended as a pre-pass before a high quality resampler. Running CATROM directly on a
+12 MP photo allocates several large full-resolution arrays, while halving the image a few
+times first leaves only a few hundred pixels for the final filter. The aspect ratio and any
+real transparency are preserved.
+</p></span></section>
+			<section class="e" id="hasTransparency(java.awt.image.BufferedImage)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">hasTransparency</code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>)</code><i class="HB"><code>boolean</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code></td>
+						<td><span><p>the image</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code>boolean</code></td>
+						<td><span><p>true when the alpha channel actually carries transparency</p></span></td>
+					</tr>
+				</table><span class="A"><p>Tests whether an image contains at least one pixel which is not fully opaque.</p><p>
+Decoders frequently return an ARGB image for an opaque source, so the presence of an alpha
+channel alone is not enough.
+</p></span></section>
+			<section class="e" id="toOpaque(java.awt.image.BufferedImage)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">toOpaque</code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code>)</code><i class="HB"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code></td>
+						<td><span><p>an image whose pixels are all opaque</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></td>
+						<td><span><p>an opaque RGB image</p></span></td>
+					</tr>
+				</table><span class="A"><p>Converts an image to an opaque RGB one with a straight blit.</p><p>
+Decoders such as jpegli always return an image whose alpha channel is fully opaque. For those
+images <code><a aria-label="tuatha.de.danaan.util.ImageTransforms" href="api/tuatha.de.danaan.util.ImageTransforms.html#flatten(java.awt.image.BufferedImage,int,java.awt.Color)">#flatten(BufferedImage, int, Color)</a></code> only pays for bicubic interpolation and
+anti-aliasing setup that cannot change a single pixel. A source copy with <code><a aria-label="java.awt.AlphaComposite 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/AlphaComposite.html#Src">AlphaComposite#Src</a></code>
+is the same blit without those hints. <code><a aria-label="tuatha.de.danaan.util.ImageTransforms" href="api/tuatha.de.danaan.util.ImageTransforms.html#hasTransparency(java.awt.image.BufferedImage)">#hasTransparency(BufferedImage)</a></code> does not have to
+be called first when the caller already knows the pixels are opaque.
+</p></span></section>
+			<section class="e" id="flatten(java.awt.image.BufferedImage,int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">flatten</code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code>, <code>int</code><code class="parameterName">maxSize</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">background</code>)</code><i class="HB"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code></td>
+						<td><span><p>the source image</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">maxSize</code></td>
+						<td><span><p>the maximum length of either edge, or 0 to keep the original size</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">background</code></td>
+						<td><span><p>the colour behind transparent pixels</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></td>
+						<td><span><p>an opaque RGB image</p></span></td>
+					</tr>
+				</table><span class="A"><p>Flattens an image onto an opaque background and optionally scales it down.</p></span></section>
+		</article>
+		<aside class="P">
+			<div class="v">
+				<h5 class="N">Static Methods</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.util.ImageTransforms.html#orient(java.awt.image.BufferedImage,int)">orient</a></code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code>, <code>int</code><code class="parameterName">orientation</code>)</code><i class="o"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.util.ImageTransforms.html#rotate(java.awt.image.BufferedImage,int)">rotate</a></code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code>, <code>int</code><code class="parameterName">degrees</code>)</code><i class="o"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.util.ImageTransforms.html#flipHorizontal(java.awt.image.BufferedImage)">flipHorizontal</a></code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code>)</code><i class="o"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.util.ImageTransforms.html#flipVertical(java.awt.image.BufferedImage)">flipVertical</a></code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code>)</code><i class="o"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.util.ImageTransforms.html#scale(java.awt.image.BufferedImage,int)">scale</a></code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code>, <code>int</code><code class="parameterName">maxSize</code>)</code><i class="o"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.util.ImageTransforms.html#scale(java.awt.image.BufferedImage,int,int)">scale</a></code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="o"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.util.ImageTransforms.html#downscale(java.awt.image.BufferedImage,int)">downscale</a></code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code>, <code>int</code><code class="parameterName">maxSize</code>)</code><i class="o"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.util.ImageTransforms.html#hasTransparency(java.awt.image.BufferedImage)">hasTransparency</a></code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>)</code><i class="o"><code>boolean</code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.util.ImageTransforms.html#toOpaque(java.awt.image.BufferedImage)">toOpaque</a></code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code>)</code><i class="o"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.util.ImageTransforms.html#flatten(java.awt.image.BufferedImage,int,java.awt.Color)">flatten</a></code><code class="BB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">source</code>, <code>int</code><code class="parameterName">maxSize</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">background</code>)</code><i class="o"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="h">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Danaan and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Danaan API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="f">
+		<header class="g" date="2026-12-12">
+			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="a"></nav>
+		<article class="Z" id="Article">
+			<section class="e"><code class="M">tuatha.de.danaan.setting</code>
+				<h2 class="Class s"><code class="KB">NotificationSettings</code></h2>
+				<div class="b">
+					<ul class="E G">
+						<li><code><a aria-label="laevatain.preference.Preferences" href="api/laevatain.preference.Preferences.html">Preferences</a></code></li>
+					</ul>
+					<ul class="E H">
+						<li><code>kiss.Storable<code class="parameters"><code><a aria-label="laevatain.preference.Preferences" href="api/laevatain.preference.Preferences.html">Preferences</a></code></code></code></li>
+					</ul>
+				</div><span class="A"><p>Observable defaults for toast notifications, persisted by <code><a aria-label="laevatain.preference.Preferences" href="api/laevatain.preference.Preferences.html">Preferences</a></code>.</p></span></section>
+			<section class="e" id="timeoutSeconds">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">timeoutSeconds</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.IntPreference" href="api/laevatain.preference.Preferences.IntPreference.html">IntPreference</a></code></i></h2><span class="A"><p>Seconds before a notice closes itself; zero keeps it open.</p></span></section>
+			<section class="e" id="max">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">max</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.IntPreference" href="api/laevatain.preference.Preferences.IntPreference.html">IntPreference</a></code></i></h2><span class="A"><p>Maximum number of simultaneous notices.</p></span></section>
+			<section class="e" id="gap">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">gap</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.IntPreference" href="api/laevatain.preference.Preferences.IntPreference.html">IntPreference</a></code></i></h2><span class="A"><p>Vertical gap between stacked notices.</p></span></section>
+			<section class="e" id="corner">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">corner</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="laevatain.component.ARXToast.Corner" href="api/laevatain.component.ARXToast.Corner.html">Corner</a></code></code></code></i></h2><span class="A"><p>The corner new toasts are pinned to.</p></span></section>
+			<section class="e" id="location">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">location</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="laevatain.component.ARXToast.Display" href="api/laevatain.component.ARXToast.Display.html">Display</a></code></code></code></i></h2><span class="A"><p>Where notices appear: inside the app window, on its display or on the main display.</p></span></section>
+			<section class="e" id="terminal">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">terminal</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.Boolean 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Boolean.html">Boolean</a></code></code></code></i></h2><span class="A"><p>Whether programs such as OpenCode may raise a toast from the terminal.</p></span></section>
+			<section class="e" id="always">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">always</code><i class="HB"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.Boolean 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Boolean.html">Boolean</a></code></code></code></i></h2><span class="A"><p>Whether OpenCode should notify even while its terminal is focused.</p></span></section>
+			<section class="e" id="get()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">get</code><code class="BB">()</code><i class="HB"><code><a aria-label="tuatha.de.danaan.setting.NotificationSettings" href="api/tuatha.de.danaan.setting.NotificationSettings.html">NotificationSettings</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="tuatha.de.danaan.setting.NotificationSettings" href="api/tuatha.de.danaan.setting.NotificationSettings.html">NotificationSettings</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Returns the shared, restored settings instance.</p></span></section>
+			<section class="e" id="apply()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">apply</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2><span class="A"><p>Publishes the current settings to the toast component.</p></span></section>
+		</article>
+		<aside class="P">
+			<div class="v">
+				<h5 class="N">Fields</h5>
+				<ul>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.NotificationSettings.html#timeoutSeconds">timeoutSeconds</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.IntPreference" href="api/laevatain.preference.Preferences.IntPreference.html">IntPreference</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.NotificationSettings.html#max">max</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.IntPreference" href="api/laevatain.preference.Preferences.IntPreference.html">IntPreference</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.NotificationSettings.html#gap">gap</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.IntPreference" href="api/laevatain.preference.Preferences.IntPreference.html">IntPreference</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.NotificationSettings.html#corner">corner</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="laevatain.component.ARXToast.Corner" href="api/laevatain.component.ARXToast.Corner.html">Corner</a></code></code></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.NotificationSettings.html#location">location</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="laevatain.component.ARXToast.Display" href="api/laevatain.component.ARXToast.Display.html">Display</a></code></code></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.NotificationSettings.html#terminal">terminal</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.Boolean 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Boolean.html">Boolean</a></code></code></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.setting.NotificationSettings.html#always">always</a></code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.Boolean 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Boolean.html">Boolean</a></code></code></code></i></li>
+				</ul>
+				<h5 class="N">Static Methods</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.setting.NotificationSettings.html#get()">get</a></code><code class="BB">()</code><i class="o"><code><a aria-label="tuatha.de.danaan.setting.NotificationSettings" href="api/tuatha.de.danaan.setting.NotificationSettings.html">NotificationSettings</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.setting.NotificationSettings.html#apply()">apply</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="h">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

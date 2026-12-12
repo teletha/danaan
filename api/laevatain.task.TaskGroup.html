@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Danaan and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Danaan API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="f">
+		<header class="g" date="2026-12-12">
+			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="a"></nav>
+		<article class="Z" id="Article">
+			<section class="e"><code class="M">laevatain.task</code>
+				<h2 class="Class s"><code class="KB">TaskGroup</code></h2>
+				<div class="b">
+					<ul class="E G">
+						<li><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code><a aria-label="java.lang.Void 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Void.html">Void</a></code></code></code></li>
+					</ul>
+				</div><span class="A"><p>A task which owns a set of child tasks and displays their combined progress as one row.</p><p>
+The plan adds children with <code><a aria-label="laevatain.task.TaskGroup" href="api/laevatain.task.TaskGroup.html#submit(Task)">#submit(Task)</a></code>; the group waits for all of them, aggregates
+their progress and propagates cancellation. Children run on the pool without occupying the
+group&apos;s own worker slot, so a group can safely wait even with a parallelism of one.
+</p></span></section>
+			<section class="e" id="of(java.lang.String,java.util.function.Consumer)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">of</code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">title</code>, <code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="laevatain.task.TaskGroup" href="api/laevatain.task.TaskGroup.html">TaskGroup</a></code></code></code><code class="parameterName">plan</code>)</code><i class="HB"><code><a aria-label="laevatain.task.TaskGroup" href="api/laevatain.task.TaskGroup.html">TaskGroup</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">title</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="laevatain.task.TaskGroup" href="api/laevatain.task.TaskGroup.html">TaskGroup</a></code></code></code><code class="parameterName">plan</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="laevatain.task.TaskGroup" href="api/laevatain.task.TaskGroup.html">TaskGroup</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Creates a group whose plan submits its children.</p></span></section>
+			<section class="e" id="of(java.lang.String)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">of</code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">title</code>)</code><i class="HB"><code><a aria-label="laevatain.task.TaskGroup" href="api/laevatain.task.TaskGroup.html">TaskGroup</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">title</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="laevatain.task.TaskGroup" href="api/laevatain.task.TaskGroup.html">TaskGroup</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Creates an empty group; children can be added later with <code><a aria-label="laevatain.task.TaskGroup" href="api/laevatain.task.TaskGroup.html#submit(Task)">#submit(Task)</a></code>.</p></span></section>
+			<section class="e" id="children()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">children</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code></code></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code></code></code></td>
+						<td><span><p>an immutable snapshot of the children</p></span></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="pool()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">pool</code><code class="BB">()</code><i class="HB"><code><a aria-label="laevatain.task.VirtualThreadPool" href="api/laevatain.task.VirtualThreadPool.html">VirtualThreadPool</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="laevatain.task.VirtualThreadPool" href="api/laevatain.task.VirtualThreadPool.html">VirtualThreadPool</a></code></td>
+						<td><span><p>the pool used for children of this group</p></span></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="pool(laevatain.task.VirtualThreadPool)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">pool</code><code class="BB">(<code><a aria-label="laevatain.task.VirtualThreadPool" href="api/laevatain.task.VirtualThreadPool.html">VirtualThreadPool</a></code><code class="parameterName">value</code>)</code><i class="HB"><code><a aria-label="laevatain.task.TaskGroup" href="api/laevatain.task.TaskGroup.html">TaskGroup</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="laevatain.task.VirtualThreadPool" href="api/laevatain.task.VirtualThreadPool.html">VirtualThreadPool</a></code><code class="parameterName">value</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="laevatain.task.TaskGroup" href="api/laevatain.task.TaskGroup.html">TaskGroup</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Changes the pool used for children of this group.</p></span></section>
+			<section class="e" id="add(laevatain.task.Task)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">add</code><code class="BB">(<code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code><code class="parameterName">child</code>)</code><i class="HB"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code></i></h2>
+				<table class="Y">
+					<tr class="CB">
+						<td><code>V</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code><code class="parameterName">child</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Registers a child without submitting it, useful when the caller manages execution.</p></span></section>
+			<section class="e" id="submit(laevatain.task.Task)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">submit</code><code class="BB">(<code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code><code class="parameterName">child</code>)</code><i class="HB"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code></i></h2>
+				<table class="Y">
+					<tr class="CB">
+						<td><code>V</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code><code class="parameterName">child</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Registers a child and submits it to the group&apos;s pool.</p></span></section>
+			<section class="e" id="then(laevatain.task.Task)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">then</code><code class="BB">(<code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code><code class="parameterName">child</code>)</code><i class="HB"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code></i></h2>
+				<table class="Y">
+					<tr class="CB">
+						<td><code>V</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code><code class="parameterName">child</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Adds a phase which starts after the previous phase succeeded. Failed or cancelled phases
+cancel the phases behind them, so a group never performs later work with stale input.</p></span></section>
+			<section class="e" id="cancel()">
+				<h2 class="r"><i class="OVERRIDE PUBLIC"></i><code class="KB">cancel</code><code class="BB">()</code><i class="HB"><code>boolean</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>boolean</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="execute(laevatain.task.TaskContext)">
+				<h2 class="r"><i class="OVERRIDE PROTECTED"></i><code class="KB">execute</code><code class="BB">(<code><a aria-label="laevatain.task.TaskContext" href="api/laevatain.task.TaskContext.html">TaskContext</a></code><code class="parameterName">context</code>)</code><i class="HB"><code><a aria-label="java.lang.Void 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Void.html">Void</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="laevatain.task.TaskContext" href="api/laevatain.task.TaskContext.html">TaskContext</a></code><code class="parameterName">context</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.lang.Void 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Void.html">Void</a></code></td>
+						<td></td>
+					</tr>
+					<tr class="l">
+						<td><code><a aria-label="java.lang.Exception 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Exception.html">Exception</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+		</article>
+		<aside class="P">
+			<div class="v">
+				<h5 class="N">Static Methods</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.task.TaskGroup.html#of(java.lang.String,java.util.function.Consumer)">of</a></code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">title</code>, <code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="laevatain.task.TaskGroup" href="api/laevatain.task.TaskGroup.html">TaskGroup</a></code></code></code><code class="parameterName">plan</code>)</code><i class="o"><code><a aria-label="laevatain.task.TaskGroup" href="api/laevatain.task.TaskGroup.html">TaskGroup</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.task.TaskGroup.html#of(java.lang.String)">of</a></code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">title</code>)</code><i class="o"><code><a aria-label="laevatain.task.TaskGroup" href="api/laevatain.task.TaskGroup.html">TaskGroup</a></code></i></li>
+				</ul>
+				<h5 class="N">Methods</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskGroup.html#children()">children</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code></code></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskGroup.html#pool()">pool</a></code><code class="BB">()</code><i class="o"><code><a aria-label="laevatain.task.VirtualThreadPool" href="api/laevatain.task.VirtualThreadPool.html">VirtualThreadPool</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskGroup.html#pool(laevatain.task.VirtualThreadPool)">pool</a></code><code class="BB">(<code><a aria-label="laevatain.task.VirtualThreadPool" href="api/laevatain.task.VirtualThreadPool.html">VirtualThreadPool</a></code><code class="parameterName">value</code>)</code><i class="o"><code><a aria-label="laevatain.task.TaskGroup" href="api/laevatain.task.TaskGroup.html">TaskGroup</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskGroup.html#add(laevatain.task.Task)">add</a></code><code class="BB">(<code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code><code class="parameterName">child</code>)</code><i class="o"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskGroup.html#submit(laevatain.task.Task)">submit</a></code><code class="BB">(<code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code><code class="parameterName">child</code>)</code><i class="o"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskGroup.html#then(laevatain.task.Task)">then</a></code><code class="BB">(<code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code><code class="parameterName">child</code>)</code><i class="o"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code></i></li>
+					<li class="FB"><i class="OVERRIDE PUBLIC"></i><code><a href="api/laevatain.task.TaskGroup.html#cancel()">cancel</a></code><code class="BB">()</code><i class="o"><code>boolean</code></i></li>
+					<li class="FB"><i class="OVERRIDE PROTECTED"></i><code><a href="api/laevatain.task.TaskGroup.html#execute(laevatain.task.TaskContext)">execute</a></code><code class="BB">(<code><a aria-label="laevatain.task.TaskContext" href="api/laevatain.task.TaskContext.html">TaskContext</a></code><code class="parameterName">context</code>)</code><i class="o"><code><a aria-label="java.lang.Void 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Void.html">Void</a></code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="h">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Danaan and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Danaan API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="f">
+		<header class="g" date="2026-12-12">
+			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="a"></nav>
+		<article class="Z" id="Article">
+			<section class="e"><code class="M">tuatha.de.danaan.media</code>
+				<h2 class="Record s"><code class="KB">Photo</code></h2>
+				<div class="b">
+					<ul class="E G">
+						<li><code><a aria-label="java.lang.Record 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Record.html">Record</a></code></li>
+					</ul>
+				</div><span class="A"><p>One photo managed by the library.</p><p>
+The record contains metadata only. The thumbnail bytes are loaded separately so that a view of
+ten thousand photos does not carry ten thousand images in memory.
+</p></span></section>
+			<section class="e" id="Photo(long,long,java.lang.String,java.nio.file.Path,java.lang.String,java.lang.String,long,long,int,int,long,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.Double,java.lang.Integer,java.lang.Double,int,boolean,int,java.lang.String,long,java.lang.String,java.lang.String,java.lang.String)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">Photo</code><code class="BB">(<code>long</code><code class="parameterName">id</code>, <code>long</code><code class="parameterName">folderId</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">folderPath</code>, <code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">fileName</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">extension</code>, <code>long</code><code class="parameterName">byteSize</code>, <code>long</code><code class="parameterName">modifiedAt</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>, <code>long</code><code class="parameterName">capturedAt</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">cameraMake</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">cameraModel</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">lens</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">exposure</code>, <code><a aria-label="java.lang.Double 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Double.html">Double</a></code><code class="parameterName">aperture</code>, <code><a aria-label="java.lang.Integer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Integer.html">Integer</a></code><code class="parameterName">iso</code>, <code><a aria-label="java.lang.Double 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Double.html">Double</a></code><code class="parameterName">focalLength</code>, <code>int</code><code class="parameterName">orientation</code>, <code>boolean</code><code class="parameterName">favorite</code>, <code>int</code><code class="parameterName">rating</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">caption</code>, <code>long</code><code class="parameterName">importedAt</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">archivePath</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">archiveType</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">entryName</code>)</code></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">id</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">folderId</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">folderPath</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">fileName</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">extension</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">byteSize</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">modifiedAt</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">width</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">height</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">capturedAt</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">cameraMake</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">cameraModel</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">lens</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">exposure</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.Double 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Double.html">Double</a></code><code class="parameterName">aperture</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.Integer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Integer.html">Integer</a></code><code class="parameterName">iso</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.Double 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Double.html">Double</a></code><code class="parameterName">focalLength</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">orientation</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">favorite</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">rating</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">caption</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">importedAt</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">archivePath</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">archiveType</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">entryName</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Rows created before video support have no duration.</p></span></section>
+			<section class="e" id="Photo(long,long,java.lang.String,java.nio.file.Path,java.lang.String,java.lang.String,long,long,int,int,long,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.Double,java.lang.Integer,java.lang.Double,int,boolean,int,java.lang.String,long,java.lang.String,java.lang.String,java.lang.String,long)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">Photo</code><code class="BB">(<code>long</code><code class="parameterName">id</code>, <code>long</code><code class="parameterName">folderId</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">folderPath</code>, <code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">fileName</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">extension</code>, <code>long</code><code class="parameterName">byteSize</code>, <code>long</code><code class="parameterName">modifiedAt</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>, <code>long</code><code class="parameterName">capturedAt</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">cameraMake</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">cameraModel</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">lens</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">exposure</code>, <code><a aria-label="java.lang.Double 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Double.html">Double</a></code><code class="parameterName">aperture</code>, <code><a aria-label="java.lang.Integer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Integer.html">Integer</a></code><code class="parameterName">iso</code>, <code><a aria-label="java.lang.Double 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Double.html">Double</a></code><code class="parameterName">focalLength</code>, <code>int</code><code class="parameterName">orientation</code>, <code>boolean</code><code class="parameterName">favorite</code>, <code>int</code><code class="parameterName">rating</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">caption</code>, <code>long</code><code class="parameterName">importedAt</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">archivePath</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">archiveType</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">entryName</code>, <code>long</code><code class="parameterName">durationMillis</code>)</code></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">id</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">folderId</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">folderPath</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">fileName</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">extension</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">byteSize</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">modifiedAt</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">width</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">height</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">capturedAt</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">cameraMake</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">cameraModel</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">lens</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">exposure</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.Double 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Double.html">Double</a></code><code class="parameterName">aperture</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.Integer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Integer.html">Integer</a></code><code class="parameterName">iso</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.Double 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Double.html">Double</a></code><code class="parameterName">focalLength</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">orientation</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">favorite</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">rating</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">caption</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">importedAt</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">archivePath</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">archiveType</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">entryName</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">durationMillis</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="displayWidth()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">displayWidth</code><code class="BB">()</code><i class="HB"><code>int</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>int</code></td>
+						<td><span><p>the visible width in pixels</p></span></td>
+					</tr>
+				</table><span class="A"><p>The width as displayed, after applying the EXIF orientation.</p></span></section>
+			<section class="e" id="displayHeight()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">displayHeight</code><code class="BB">()</code><i class="HB"><code>int</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>int</code></td>
+						<td><span><p>the visible height in pixels</p></span></td>
+					</tr>
+				</table><span class="A"><p>The height as displayed, after applying the EXIF orientation.</p></span></section>
+			<section class="e" id="isUnreadable()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">isUnreadable</code><code class="BB">()</code><i class="HB"><code>boolean</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>boolean</code></td>
+						<td><span><p>true when the original cannot be decoded</p></span></td>
+					</tr>
+				</table><span class="A"><p>Whether the pixels of this photo could not be decoded when it was imported.</p><p>
+Such a file is still a catalog row: it has a generated placeholder thumbnail, and every
+operation except opening the original works on it. Unknown dimensions are the marker,
+because <code><a aria-label="tuatha.de.danaan.media.store.Library" href="api/tuatha.de.danaan.media.store.Library.html">tuatha.de.danaan.media.store.Library</a></code> records zero width and height for these rows.
+</p></span></section>
+			<section class="e" id="folderLabel()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">folderLabel</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td><span><p>the last element of the folder path</p></span></td>
+					</tr>
+				</table><span class="A"><p>Returns the display name of the folder which directly contains this photo.</p></span></section>
+			<section class="e" id="capturedLocal()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">capturedLocal</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.time.LocalDateTime 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/time/LocalDateTime.html">LocalDateTime</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.time.LocalDateTime 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/time/LocalDateTime.html">LocalDateTime</a></code></td>
+						<td><span><p>the capture date and time</p></span></td>
+					</tr>
+				</table><span class="A"><p>Returns the capture time in the local zone.</p></span></section>
+			<section class="e" id="modifiedLocal()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">modifiedLocal</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.time.LocalDateTime 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/time/LocalDateTime.html">LocalDateTime</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.time.LocalDateTime 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/time/LocalDateTime.html">LocalDateTime</a></code></td>
+						<td><span><p>the file modification date and time</p></span></td>
+					</tr>
+				</table><span class="A"><p>Returns the modification time in the local zone.</p></span></section>
+			<section class="e" id="capturedLabel()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">capturedLabel</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td><span><p>for example &quot;2026年7月23日 09:44&quot;</p></span></td>
+					</tr>
+				</table><span class="A"><p>Returns a short capture date for the inspector.</p></span></section>
+			<section class="e" id="dateLabel()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">dateLabel</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td><span><p>for example &quot;2026年7月23日&quot;</p></span></td>
+					</tr>
+				</table><span class="A"><p>Returns a short date used by timeline headers.</p></span></section>
+			<section class="e" id="sizeLabel()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">sizeLabel</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td><span><p>for example &quot;1.2 MB&quot;</p></span></td>
+					</tr>
+				</table><span class="A"><p>Returns a file size label.</p></span></section>
+			<section class="e" id="dimensionsLabel()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">dimensionsLabel</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td><span><p>for example &quot;4032 × 3024&quot;</p></span></td>
+					</tr>
+				</table><span class="A"><p>Returns a dimensions label. Photos whose pixels could not be decoded have no known size, so
+they get a label instead of reporting &quot;0 × 0&quot;.</p></span></section>
+			<section class="e" id="cameraLabel()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">cameraLabel</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td><span><p>for example &quot;SONY ILCE-7M3&quot;</p></span></td>
+					</tr>
+				</table><span class="A"><p>Returns the camera name, if any.</p></span></section>
+			<section class="e" id="formatLabel()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">formatLabel</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td><span><p>for example &quot;JPG&quot;</p></span></td>
+					</tr>
+				</table><span class="A"><p>Returns the extension in upper case for badges.</p></span></section>
+			<section class="e" id="formatSize(long)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">formatSize</code><code class="BB">(<code>long</code><code class="parameterName">bytes</code>)</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">bytes</code></td>
+						<td><span><p>a byte count</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td><span><p>a compact label</p></span></td>
+					</tr>
+				</table><span class="A"><p>Formats a byte count for humans.</p></span></section>
+			<section class="e" id="isVideo()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">isVideo</code><code class="BB">()</code><i class="HB"><code>boolean</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>boolean</code></td>
+						<td><span><p>true for a supported video extension</p></span></td>
+					</tr>
+				</table><span class="A"><p>Whether this row is a playable video file rather than a still image.</p></span></section>
+			<section class="e" id="catalogued()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">catalogued</code><code class="BB">()</code><i class="HB"><code>boolean</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>boolean</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Whether this row can be used when reading or writing catalog metadata.</p></span></section>
+			<section class="e" id="uncataloguedVideo(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">uncataloguedVideo</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="HB"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Builds a catalog-free row for a video opened directly from a file path.</p></span></section>
+			<section class="e" id="uncatalogued(java.nio.file.Path,java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">uncatalogued</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">original</code>, <code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">readable</code>)</code><i class="HB"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">original</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">readable</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Builds a standalone viewer row, keeping the original name when a player needs a temporary file.</p></span></section>
+			<section class="e" id="durationLabel()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">durationLabel</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td><span><p>the formatted duration, or an empty string for still images</p></span></td>
+					</tr>
+				</table><span class="A"><p>Returns the playback duration as <code>m:ss</code>.</p></span></section>
+			<section class="e" id="archived()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">archived</code><code class="BB">()</code><i class="HB"><code>boolean</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>boolean</code></td>
+						<td><span><p>true for an archive entry</p></span></td>
+					</tr>
+				</table><span class="A"><p>Whether this row is an image inside a ZIP or 7z archive rather than a file on disk.
+Such a row has a synthetic <code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html#path()">#path()</a></code> and cannot be revealed or deleted on its own.</p></span></section>
+			<section class="e" id="origin()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">origin</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></td>
+						<td><span><p>an existing file, or the synthetic path for regular photos</p></span></td>
+					</tr>
+				</table><span class="A"><p>The real file behind this row: an archive for indexed entries, the photo file otherwise.
+Use this for &quot;reveal in Explorer&quot; and similar operations which need an existing path.</p></span></section>
+			<section class="e" id="withFavorite(boolean)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">withFavorite</code><code class="BB">(<code>boolean</code><code class="parameterName">value</code>)</code><i class="HB"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">value</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="withRating(int)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">withRating</code><code class="BB">(<code>int</code><code class="parameterName">value</code>)</code><i class="HB"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">value</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="withCaption(java.lang.String)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">withCaption</code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">value</code>)</code><i class="HB"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">value</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="toString()">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">toString</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="hashCode()">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">hashCode</code><code class="BB">()</code><i class="HB"><code>int</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="equals(java.lang.Object)">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC"></i></i><code class="KB">equals</code><code class="BB">(<code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">o</code>)</code><i class="HB"><code>boolean</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">o</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code>boolean</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="id()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">id</code><code class="BB">()</code><i class="HB"><code>long</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>long</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="folderId()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">folderId</code><code class="BB">()</code><i class="HB"><code>long</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>long</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="folderPath()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">folderPath</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="path()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">path</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="fileName()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">fileName</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="extension()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">extension</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="byteSize()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">byteSize</code><code class="BB">()</code><i class="HB"><code>long</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>long</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="modifiedAt()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">modifiedAt</code><code class="BB">()</code><i class="HB"><code>long</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>long</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="width()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">width</code><code class="BB">()</code><i class="HB"><code>int</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="height()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">height</code><code class="BB">()</code><i class="HB"><code>int</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="capturedAt()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">capturedAt</code><code class="BB">()</code><i class="HB"><code>long</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>long</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="cameraMake()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">cameraMake</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="cameraModel()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">cameraModel</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="lens()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">lens</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="exposure()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">exposure</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="aperture()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">aperture</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.Double 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Double.html">Double</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.Double 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Double.html">Double</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="iso()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">iso</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.Integer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Integer.html">Integer</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.Integer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Integer.html">Integer</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="focalLength()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">focalLength</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.Double 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Double.html">Double</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.Double 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Double.html">Double</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="orientation()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">orientation</code><code class="BB">()</code><i class="HB"><code>int</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="favorite()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">favorite</code><code class="BB">()</code><i class="HB"><code>boolean</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>boolean</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="rating()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">rating</code><code class="BB">()</code><i class="HB"><code>int</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="caption()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">caption</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="importedAt()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">importedAt</code><code class="BB">()</code><i class="HB"><code>long</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>long</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="archivePath()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">archivePath</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="archiveType()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">archiveType</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="entryName()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">entryName</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="durationMillis()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">durationMillis</code><code class="BB">()</code><i class="HB"><code>long</code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code>long</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+		</article>
+		<aside class="P">
+			<div class="v">
+				<h5 class="N">Constructors</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#Photo(long,long,java.lang.String,java.nio.file.Path,java.lang.String,java.lang.String,long,long,int,int,long,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.Double,java.lang.Integer,java.lang.Double,int,boolean,int,java.lang.String,long,java.lang.String,java.lang.String,java.lang.String)">Photo</a></code><code class="BB">(<code>long</code><code class="parameterName">id</code>, <code>long</code><code class="parameterName">folderId</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">folderPath</code>, <code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">fileName</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">extension</code>, <code>long</code><code class="parameterName">byteSize</code>, <code>long</code><code class="parameterName">modifiedAt</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>, <code>long</code><code class="parameterName">capturedAt</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">cameraMake</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">cameraModel</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">lens</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">exposure</code>, <code><a aria-label="java.lang.Double 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Double.html">Double</a></code><code class="parameterName">aperture</code>, <code><a aria-label="java.lang.Integer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Integer.html">Integer</a></code><code class="parameterName">iso</code>, <code><a aria-label="java.lang.Double 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Double.html">Double</a></code><code class="parameterName">focalLength</code>, <code>int</code><code class="parameterName">orientation</code>, <code>boolean</code><code class="parameterName">favorite</code>, <code>int</code><code class="parameterName">rating</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">caption</code>, <code>long</code><code class="parameterName">importedAt</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">archivePath</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">archiveType</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">entryName</code>)</code></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#Photo(long,long,java.lang.String,java.nio.file.Path,java.lang.String,java.lang.String,long,long,int,int,long,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.Double,java.lang.Integer,java.lang.Double,int,boolean,int,java.lang.String,long,java.lang.String,java.lang.String,java.lang.String,long)">Photo</a></code><code class="BB">(<code>long</code><code class="parameterName">id</code>, <code>long</code><code class="parameterName">folderId</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">folderPath</code>, <code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">fileName</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">extension</code>, <code>long</code><code class="parameterName">byteSize</code>, <code>long</code><code class="parameterName">modifiedAt</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>, <code>long</code><code class="parameterName">capturedAt</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">cameraMake</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">cameraModel</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">lens</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">exposure</code>, <code><a aria-label="java.lang.Double 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Double.html">Double</a></code><code class="parameterName">aperture</code>, <code><a aria-label="java.lang.Integer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Integer.html">Integer</a></code><code class="parameterName">iso</code>, <code><a aria-label="java.lang.Double 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Double.html">Double</a></code><code class="parameterName">focalLength</code>, <code>int</code><code class="parameterName">orientation</code>, <code>boolean</code><code class="parameterName">favorite</code>, <code>int</code><code class="parameterName">rating</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">caption</code>, <code>long</code><code class="parameterName">importedAt</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">archivePath</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">archiveType</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">entryName</code>, <code>long</code><code class="parameterName">durationMillis</code>)</code></li>
+				</ul>
+				<h5 class="N">Static Methods</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#formatSize(long)">formatSize</a></code><code class="BB">(<code>long</code><code class="parameterName">bytes</code>)</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#uncataloguedVideo(java.nio.file.Path)">uncataloguedVideo</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="o"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#uncatalogued(java.nio.file.Path,java.nio.file.Path)">uncatalogued</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">original</code>, <code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">readable</code>)</code><i class="o"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></i></li>
+				</ul>
+				<h5 class="N">Methods</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#displayWidth()">displayWidth</a></code><code class="BB">()</code><i class="o"><code>int</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#displayHeight()">displayHeight</a></code><code class="BB">()</code><i class="o"><code>int</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#isUnreadable()">isUnreadable</a></code><code class="BB">()</code><i class="o"><code>boolean</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#folderLabel()">folderLabel</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#capturedLocal()">capturedLocal</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.time.LocalDateTime 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/time/LocalDateTime.html">LocalDateTime</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#modifiedLocal()">modifiedLocal</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.time.LocalDateTime 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/time/LocalDateTime.html">LocalDateTime</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#capturedLabel()">capturedLabel</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#dateLabel()">dateLabel</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#sizeLabel()">sizeLabel</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#dimensionsLabel()">dimensionsLabel</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#cameraLabel()">cameraLabel</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#formatLabel()">formatLabel</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#isVideo()">isVideo</a></code><code class="BB">()</code><i class="o"><code>boolean</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#catalogued()">catalogued</a></code><code class="BB">()</code><i class="o"><code>boolean</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#durationLabel()">durationLabel</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#archived()">archived</a></code><code class="BB">()</code><i class="o"><code>boolean</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#origin()">origin</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#withFavorite(boolean)">withFavorite</a></code><code class="BB">(<code>boolean</code><code class="parameterName">value</code>)</code><i class="o"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#withRating(int)">withRating</a></code><code class="BB">(<code>int</code><code class="parameterName">value</code>)</code><i class="o"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#withCaption(java.lang.String)">withCaption</a></code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">value</code>)</code><i class="o"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.media.Photo.html#toString()">toString</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.media.Photo.html#hashCode()">hashCode</a></code><code class="BB">()</code><i class="o"><code>int</code></i></li>
+					<li class="FB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.media.Photo.html#equals(java.lang.Object)">equals</a></code><code class="BB">(<code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">o</code>)</code><i class="o"><code>boolean</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#id()">id</a></code><code class="BB">()</code><i class="o"><code>long</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#folderId()">folderId</a></code><code class="BB">()</code><i class="o"><code>long</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#folderPath()">folderPath</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#path()">path</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#fileName()">fileName</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#extension()">extension</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#byteSize()">byteSize</a></code><code class="BB">()</code><i class="o"><code>long</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#modifiedAt()">modifiedAt</a></code><code class="BB">()</code><i class="o"><code>long</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#width()">width</a></code><code class="BB">()</code><i class="o"><code>int</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#height()">height</a></code><code class="BB">()</code><i class="o"><code>int</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#capturedAt()">capturedAt</a></code><code class="BB">()</code><i class="o"><code>long</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#cameraMake()">cameraMake</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#cameraModel()">cameraModel</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#lens()">lens</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#exposure()">exposure</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#aperture()">aperture</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.Double 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Double.html">Double</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#iso()">iso</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.Integer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Integer.html">Integer</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#focalLength()">focalLength</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.Double 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Double.html">Double</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#orientation()">orientation</a></code><code class="BB">()</code><i class="o"><code>int</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#favorite()">favorite</a></code><code class="BB">()</code><i class="o"><code>boolean</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#rating()">rating</a></code><code class="BB">()</code><i class="o"><code>int</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#caption()">caption</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#importedAt()">importedAt</a></code><code class="BB">()</code><i class="o"><code>long</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#archivePath()">archivePath</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#archiveType()">archiveType</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#entryName()">entryName</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.Photo.html#durationMillis()">durationMillis</a></code><code class="BB">()</code><i class="o"><code>long</code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="h">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

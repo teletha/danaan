@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Danaan and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Danaan API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="f">
+		<header class="g" date="2026-12-12">
+			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="a"></nav>
+		<article class="Z" id="Article">
+			<section class="e"><code class="M">laevatain.preference</code>
+				<h2 class="Class s"><code class="KB">Icons</code></h2>
+				<div class="b"></div><span class="A"><p>Bundled SVG icons loaded from the classpath. The application stays offline-capable because the
+assets are shipped under <code>src/main/resources/icons/mdi</code>. During development, missing icons
+are fetched once from Iconify and cached in the source resource tree and in the compiled class
+path, so the next build bundles them and a packaged application never needs the network.</p></span></section>
+			<section class="e" id="of(java.lang.String,int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">of</code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code></td>
+						<td><span><p>the icon name, with or without an <code>mdi:</code> prefix</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td><span><p>the display size in pixels</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td><span><p>the tint colour (may be a <code><a aria-label="laevatain.preference.Theme" href="api/laevatain.preference.Theme.html">Theme</a></code> dynamic colour)</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td><span><p>the loaded icon</p></span></td>
+					</tr>
+				</table><span class="A"><p>Loads any bundled Material Design Icons SVG by name. Accepts either <code>&quot;mdi:&lt;name&gt;&quot;</code> or
+just <code>&quot;&lt;name&gt;&quot;</code>.</p><p>
+If the SVG is not bundled, the behaviour depends on the mode:
+</p><ul>
+						<li><b>Packaged application:</b> returns a neutral fallback icon. No network call is made,
+even when the working directory happens to be the project root.</li>
+						<li><b>Development:</b> when running from an unpackaged class path that contains a
+<code>src/main/resources</code> tree, the icon is fetched once from Iconify, saved both into that
+tree (for the next build) and into the live class path (for this run), then used. The fetch
+runs on a background thread so the EDT is not frozen; a placeholder is shown until it
+completes. Invalid names or failed downloads also return the fallback.</li>
+					</ul>
+Set <code>-Ddanaan.icons.download=false</code> to force offline behaviour and
+<code>-Ddanaan.icons.endpoint=...</code> to override the Iconify base URL.
+</span></section>
+			<section class="e" id="of(java.lang.String)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">of</code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Loads an icon at the default size in <code><a aria-label="laevatain.preference.Theme" href="api/laevatain.preference.Theme.html#MUTED">Theme#MUTED</a></code>.</p></span></section>
+			<section class="e" id="raw(java.lang.String,int)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">raw</code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code>int</code><code class="parameterName">size</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Loads an icon without tinting it, preserving the colours of icon sets such as Material Icon Theme.</p></span></section>
+			<section class="e" id="foreground(java.lang.String,int)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">foreground</code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code>int</code><code class="parameterName">size</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Loads a monochrome icon that follows the foreground of the component painting it.</p></span></section>
+			<section class="e" id="nav(java.lang.String,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">nav</code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code></td>
+						<td><span><p>the icon name, with or without an <code>mdi:</code> prefix</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td><span><p>the tint colour</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td><span><p>the icon at the shared navigation size</p></span></td>
+					</tr>
+				</table><span class="A"><p>An icon for a navigation row, sized from the shared <code>ARX.navIconSize</code> UI default. All
+navigation lists use the same value, so their icons and text columns stay in step.</p></span></section>
+			<section class="e" id="navLetter(java.lang.String,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">navLetter</code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>A glyph icon at the shared navigation size, for captions which read better as a letter.</p></span></section>
+			<section class="e" id="plus(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">plus</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="plus()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">plus</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="close(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">close</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="close()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">close</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="trash(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">trash</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>A trash can, used for operations which remove files from disk.</p></span></section>
+			<section class="e" id="trash()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">trash</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="star(int,java.awt.Color,boolean)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">star</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>, <code>boolean</code><code class="parameterName">filled</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">filled</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="star(boolean)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">star</code><code class="BB">(<code>boolean</code><code class="parameterName">filled</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">filled</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="star()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">star</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>A filled star at the default size and colour.</p></span></section>
+			<section class="e" id="folder(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">folder</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="folder()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">folder</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="tag(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">tag</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="tag()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">tag</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="letter(java.lang.String)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">letter</code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="letter(java.lang.String,int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">letter</code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>, <code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>A glyph icon painted with the configured application font, for the cases where a letter reads
+better than an outline: the font row shows an &quot;A&quot; in the very typeface it configures.</p></span></section>
+			<section class="e" id="contrast(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">contrast</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>The theme glyph: an outlined circle with its right half filled, like the contrast symbol.</p></span></section>
+			<section class="e" id="contrast()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">contrast</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="settings(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">settings</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="settings()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">settings</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="exportSettings(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">exportSettings</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>An arrow leaving a box: write the whole user profile to a file.</p></span></section>
+			<section class="e" id="exportSettings()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">exportSettings</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="importSettings(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">importSettings</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>An arrow entering a box: restore the whole user profile from a file.</p></span></section>
+			<section class="e" id="importSettings()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">importSettings</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="grid(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">grid</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="grid()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">grid</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="clock(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">clock</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="clock()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">clock</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="image(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">image</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="image()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">image</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="search(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">search</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="search()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">search</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="refresh(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">refresh</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="refresh()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">refresh</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="play(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">play</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="play()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">play</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="sun(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">sun</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="sun()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">sun</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="moon(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">moon</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="moon()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">moon</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="pause(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">pause</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="pause()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">pause</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="chevron(int,java.awt.Color,boolean)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">chevron</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>, <code>boolean</code><code class="parameterName">left</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">left</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="chevron(boolean)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">chevron</code><code class="BB">(<code>boolean</code><code class="parameterName">left</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">left</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="chevron()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">chevron</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>A right-pointing chevron at the default size and colour.</p></span></section>
+			<section class="e" id="check(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">check</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="check()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">check</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="clipboard(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">clipboard</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>A clipboard page with a clip at the top, used for copying a file path.</p></span></section>
+			<section class="e" id="clipboard()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">clipboard</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="pencil(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">pencil</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>A pencil with an eraser, used for renaming.</p></span></section>
+			<section class="e" id="pencil()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">pencil</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="sortName(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">sortName</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>An &quot;A -&gt; Z&quot; glyph for sorting by name.</p></span></section>
+			<section class="e" id="sortName()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">sortName</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="sortNewestFirst(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">sortNewestFirst</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>A clock with an upward arrow: newest photos first.</p></span></section>
+			<section class="e" id="sortNewestFirst()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">sortNewestFirst</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="sortOldestFirst(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">sortOldestFirst</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>A clock with a downward arrow: oldest photos first.</p></span></section>
+			<section class="e" id="sortOldestFirst()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">sortOldestFirst</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="sortBySize(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">sortBySize</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Three vertical bars of increasing height for sorting by size.</p></span></section>
+			<section class="e" id="sortBySize()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">sortBySize</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="sortOrder(int,java.awt.Color)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">sortOrder</code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Two opposed arrows, used as the heading icon for sort-order submenus.</p></span></section>
+			<section class="e" id="sortOrder()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">sortOrder</code><code class="BB">()</code><i class="HB"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="markSelected(javax.swing.AbstractButton,boolean)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">markSelected</code><code class="BB">(<code><a aria-label="javax.swing.AbstractButton 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/AbstractButton.html">AbstractButton</a></code><code class="parameterName">item</code>, <code>boolean</code><code class="parameterName">selected</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="javax.swing.AbstractButton 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/AbstractButton.html">AbstractButton</a></code><code class="parameterName">item</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">selected</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Styles a menu item so the current selection is readable without overlapping the leading icon.
+FlatLaf suppresses the native check/radio mark when a custom icon is set, so the selected row
+is shown with a bold, accent-coloured label instead.</p></span></section>
+		</article>
+		<aside class="P">
+			<div class="v">
+				<h5 class="N">Static Methods</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#of(java.lang.String,int,java.awt.Color)">of</a></code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#of(java.lang.String)">of</a></code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#raw(java.lang.String,int)">raw</a></code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code>int</code><code class="parameterName">size</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#foreground(java.lang.String,int)">foreground</a></code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code>int</code><code class="parameterName">size</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#nav(java.lang.String,java.awt.Color)">nav</a></code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#navLetter(java.lang.String,java.awt.Color)">navLetter</a></code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#plus(int,java.awt.Color)">plus</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#plus()">plus</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#close(int,java.awt.Color)">close</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#close()">close</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#trash(int,java.awt.Color)">trash</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#trash()">trash</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#star(int,java.awt.Color,boolean)">star</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>, <code>boolean</code><code class="parameterName">filled</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#star(boolean)">star</a></code><code class="BB">(<code>boolean</code><code class="parameterName">filled</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#star()">star</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#folder(int,java.awt.Color)">folder</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#folder()">folder</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#tag(int,java.awt.Color)">tag</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#tag()">tag</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#letter(java.lang.String)">letter</a></code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#letter(java.lang.String,int,java.awt.Color)">letter</a></code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>, <code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#contrast(int,java.awt.Color)">contrast</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#contrast()">contrast</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#settings(int,java.awt.Color)">settings</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#settings()">settings</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#exportSettings(int,java.awt.Color)">exportSettings</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#exportSettings()">exportSettings</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#importSettings(int,java.awt.Color)">importSettings</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#importSettings()">importSettings</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#grid(int,java.awt.Color)">grid</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#grid()">grid</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#clock(int,java.awt.Color)">clock</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#clock()">clock</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#image(int,java.awt.Color)">image</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#image()">image</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#search(int,java.awt.Color)">search</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#search()">search</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#refresh(int,java.awt.Color)">refresh</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#refresh()">refresh</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#play(int,java.awt.Color)">play</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#play()">play</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#sun(int,java.awt.Color)">sun</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#sun()">sun</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#moon(int,java.awt.Color)">moon</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#moon()">moon</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#pause(int,java.awt.Color)">pause</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#pause()">pause</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#chevron(int,java.awt.Color,boolean)">chevron</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>, <code>boolean</code><code class="parameterName">left</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#chevron(boolean)">chevron</a></code><code class="BB">(<code>boolean</code><code class="parameterName">left</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#chevron()">chevron</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#check(int,java.awt.Color)">check</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#check()">check</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#clipboard(int,java.awt.Color)">clipboard</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#clipboard()">clipboard</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#pencil(int,java.awt.Color)">pencil</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#pencil()">pencil</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#sortName(int,java.awt.Color)">sortName</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#sortName()">sortName</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#sortNewestFirst(int,java.awt.Color)">sortNewestFirst</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#sortNewestFirst()">sortNewestFirst</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#sortOldestFirst(int,java.awt.Color)">sortOldestFirst</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#sortOldestFirst()">sortOldestFirst</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#sortBySize(int,java.awt.Color)">sortBySize</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#sortBySize()">sortBySize</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#sortOrder(int,java.awt.Color)">sortOrder</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#sortOrder()">sortOrder</a></code><code class="BB">()</code><i class="o"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#markSelected(javax.swing.AbstractButton,boolean)">markSelected</a></code><code class="BB">(<code><a aria-label="javax.swing.AbstractButton 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/AbstractButton.html">AbstractButton</a></code><code class="parameterName">item</code>, <code>boolean</code><code class="parameterName">selected</code>)</code><i class="o"><code>void</code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="h">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

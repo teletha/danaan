@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Danaan and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Danaan API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="f">
+		<header class="g" date="2026-12-12">
+			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="a"></nav>
+		<article class="Z" id="Article">
+			<section class="e"><code class="M">tuatha.de.danaan.sync</code>
+				<h2 class="Class s"><code class="KB">GitSyncLog</code></h2>
+				<div class="b"></div><span class="A"><p>Reads and writes the structured Git synchronization history.</p><p>
+The file is a small, append-only table with one run header (<code>R</code>) and one result
+(<code>D</code>) per repository. Tabs and newlines inside paths or error messages are escaped, so
+a line stays a line. The format is intentionally private to this application; the Git management
+activity is the reader.
+</p></span></section>
+			<section class="e" id="GitSyncLog(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">GitSyncLog</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="get()">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">get</code><code class="BB">()</code><i class="HB"><code><a aria-label="tuatha.de.danaan.sync.GitSyncLog" href="api/tuatha.de.danaan.sync.GitSyncLog.html">GitSyncLog</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="tuatha.de.danaan.sync.GitSyncLog" href="api/tuatha.de.danaan.sync.GitSyncLog.html">GitSyncLog</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="file()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">file</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="append(tuatha.de.danaan.sync.GitSyncService.Report)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">append</code><code class="BB">(<code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Report" href="api/tuatha.de.danaan.sync.GitSyncService.Report.html">Report</a></code><code class="parameterName">report</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Report" href="api/tuatha.de.danaan.sync.GitSyncService.Report.html">Report</a></code><code class="parameterName">report</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Appends one completed run. Failures are logged and do not break the synchronizer.</p></span></section>
+			<section class="e" id="note(java.lang.String)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">note</code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">message</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">message</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Appends a note which is not part of a run, such as a missed hourly window.</p></span></section>
+			<section class="e" id="read()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">read</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Report" href="api/tuatha.de.danaan.sync.GitSyncService.Report.html">Report</a></code></code></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Report" href="api/tuatha.de.danaan.sync.GitSyncService.Report.html">Report</a></code></code></code></td>
+						<td></td>
+					</tr>
+					<tr class="l">
+						<td><code><a aria-label="java.io.IOException 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/IOException.html">IOException</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Reads the runs, newest first. A legacy log or an unreadable file yields an empty list.</p></span></section>
+		</article>
+		<aside class="P">
+			<div class="v">
+				<h5 class="N">Constructors</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncLog.html#GitSyncLog(java.nio.file.Path)">GitSyncLog</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code></li>
+				</ul>
+				<h5 class="N">Static Methods</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncLog.html#get()">get</a></code><code class="BB">()</code><i class="o"><code><a aria-label="tuatha.de.danaan.sync.GitSyncLog" href="api/tuatha.de.danaan.sync.GitSyncLog.html">GitSyncLog</a></code></i></li>
+				</ul>
+				<h5 class="N">Methods</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncLog.html#file()">file</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncLog.html#append(tuatha.de.danaan.sync.GitSyncService.Report)">append</a></code><code class="BB">(<code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Report" href="api/tuatha.de.danaan.sync.GitSyncService.Report.html">Report</a></code><code class="parameterName">report</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncLog.html#note(java.lang.String)">note</a></code><code class="BB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">message</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncLog.html#read()">read</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Report" href="api/tuatha.de.danaan.sync.GitSyncService.Report.html">Report</a></code></code></code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="h">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

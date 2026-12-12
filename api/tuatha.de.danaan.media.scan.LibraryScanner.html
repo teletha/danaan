@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Danaan and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Danaan API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="f">
+		<header class="g" date="2026-12-12">
+			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="a"></nav>
+		<article class="Z" id="Article">
+			<section class="e"><code class="M">tuatha.de.danaan.media.scan</code>
+				<h2 class="Class s"><code class="KB">LibraryScanner</code></h2>
+				<div class="b">
+					<ul class="E H">
+						<li><code><a aria-label="java.lang.AutoCloseable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/AutoCloseable.html">AutoCloseable</a></code></li>
+					</ul>
+				</div><span class="A"><p>Keeps the catalog in sync with the folders on disk.</p><p>
+A scan walks the folder tree and only decodes files whose size or modification time changed.
+While the application is running, a <code><a aria-label="java.nio.file.WatchService 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/WatchService.html">WatchService</a></code> catches new, changed and deleted files,
+and a periodic sweep repairs anything the platform watcher missed. Scans and watch events share
+one path-level guard, so the same image is never imported twice at the same time.
+</p></span></section>
+			<section class="e" id="LibraryScanner(tuatha.de.danaan.media.store.Library)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">LibraryScanner</code><code class="BB">(<code><a aria-label="tuatha.de.danaan.media.store.Library" href="api/tuatha.de.danaan.media.store.Library.html">Library</a></code><code class="parameterName">library</code>)</code></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="tuatha.de.danaan.media.store.Library" href="api/tuatha.de.danaan.media.store.Library.html">Library</a></code><code class="parameterName">library</code></td>
+						<td><span><p>the catalog to maintain</p></span></td>
+					</tr>
+				</table><span class="A"><p>Creates a scanner for a library.</p></span></section>
+			<section class="e" id="addListener(tuatha.de.danaan.media.scan.LibraryScanner.Listener)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">addListener</code><code class="BB">(<code><a aria-label="tuatha.de.danaan.media.scan.LibraryScanner.Listener" href="api/tuatha.de.danaan.media.scan.LibraryScanner.Listener.html">Listener</a></code><code class="parameterName">listener</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="tuatha.de.danaan.media.scan.LibraryScanner.Listener" href="api/tuatha.de.danaan.media.scan.LibraryScanner.Listener.html">Listener</a></code><code class="parameterName">listener</code></td>
+						<td><span><p>a listener</p></span></td>
+					</tr>
+				</table><span class="A"><p>Adds a listener.</p></span></section>
+			<section class="e" id="removeListener(tuatha.de.danaan.media.scan.LibraryScanner.Listener)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">removeListener</code><code class="BB">(<code><a aria-label="tuatha.de.danaan.media.scan.LibraryScanner.Listener" href="api/tuatha.de.danaan.media.scan.LibraryScanner.Listener.html">Listener</a></code><code class="parameterName">listener</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="tuatha.de.danaan.media.scan.LibraryScanner.Listener" href="api/tuatha.de.danaan.media.scan.LibraryScanner.Listener.html">Listener</a></code><code class="parameterName">listener</code></td>
+						<td><span><p>a listener</p></span></td>
+					</tr>
+				</table><span class="A"><p>Removes a listener.</p></span></section>
+			<section class="e" id="start()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">start</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2><span class="A"><p>Starts the scanner, registers the file system watcher and schedules the initial scan.</p></span></section>
+			<section class="e" id="start(boolean)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">start</code><code class="BB">(<code>boolean</code><code class="parameterName">watch</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">watch</code></td>
+						<td><span><p>whether file system events should be observed continuously</p></span></td>
+					</tr>
+				</table><span class="A"><p>Starts the scanner.</p></span></section>
+			<section class="e" id="start(boolean,boolean)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">start</code><code class="BB">(<code>boolean</code><code class="parameterName">watch</code>, <code>boolean</code><code class="parameterName">initialScan</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">watch</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">initialScan</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Starts the scanner, optionally skipping the initial full scan and the periodic sweep.</p></span></section>
+			<section class="e" id="start(boolean,boolean,boolean)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">start</code><code class="BB">(<code>boolean</code><code class="parameterName">watch</code>, <code>boolean</code><code class="parameterName">initialScan</code>, <code>boolean</code><code class="parameterName">sweep</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">watch</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">initialScan</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">sweep</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="e" id="addFolder(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">addFolder</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">directory</code>)</code><i class="HB"><code><a aria-label="tuatha.de.danaan.media.Folder" href="api/tuatha.de.danaan.media.Folder.html">Folder</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">directory</code></td>
+						<td><span><p>a directory</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="tuatha.de.danaan.media.Folder" href="api/tuatha.de.danaan.media.Folder.html">Folder</a></code></td>
+						<td><span><p>the registered folder</p></span></td>
+					</tr>
+				</table><span class="A"><p>Registers a directory and scans it.</p></span></section>
+			<section class="e" id="addFolder(java.nio.file.Path,boolean)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">addFolder</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">directory</code>, <code>boolean</code><code class="parameterName">scan</code>)</code><i class="HB"><code><a aria-label="tuatha.de.danaan.media.Folder" href="api/tuatha.de.danaan.media.Folder.html">Folder</a></code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">directory</code></td>
+						<td></td>
+					</tr>
+					<tr class="IB">
+						<td><code>boolean</code><code class="parameterName">scan</code></td>
+						<td></td>
+					</tr>
+					<tr class="d">
+						<td><code><a aria-label="tuatha.de.danaan.media.Folder" href="api/tuatha.de.danaan.media.Folder.html">Folder</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Registers a folder and optionally scans it right away.</p></span></section>
+			<section class="e" id="clearFolders()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">clearFolders</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2><span class="A"><p>Removes every folder and its photos from the catalog, and stops watching all of them.</p></span></section>
+			<section class="e" id="removeFolder(long)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">removeFolder</code><code class="BB">(<code>long</code><code class="parameterName">folderId</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">folderId</code></td>
+						<td><span><p>the folder identifier</p></span></td>
+					</tr>
+				</table><span class="A"><p>Removes a folder from the catalog. Files on disk are not touched.</p></span></section>
+			<section class="e" id="removeFolders(java.util.Collection)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">removeFolders</code><code class="BB">(<code><a aria-label="java.util.Collection 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Collection.html">Collection</a><code class="parameters"><code><a aria-label="java.lang.Long 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Long.html">Long</a></code></code></code><code class="parameterName">folderIds</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.util.Collection 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Collection.html">Collection</a><code class="parameters"><code><a aria-label="java.lang.Long 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Long.html">Long</a></code></code></code><code class="parameterName">folderIds</code></td>
+						<td><span><p>folder identifiers</p></span></td>
+					</tr>
+				</table><span class="A"><p>Removes several folder trees from the catalog in one transaction and drops their watch
+registrations. Files on disk are not touched.</p></span></section>
+			<section class="e" id="scanAll()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">scanAll</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2><span class="A"><p>Scans every registered folder in the background.</p></span></section>
+			<section class="e" id="scanFolder(long)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">scanFolder</code><code class="BB">(<code>long</code><code class="parameterName">folderId</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>long</code><code class="parameterName">folderId</code></td>
+						<td><span><p>the folder identifier</p></span></td>
+					</tr>
+				</table><span class="A"><p>Scans one folder in the background.</p></span></section>
+			<section class="e" id="reimport(tuatha.de.danaan.media.Photo)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">reimport</code><code class="BB">(<code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code><code class="parameterName">photo</code>)</code><i class="HB"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code><code class="parameterName">photo</code></td>
+						<td><span><p>a photo</p></span></td>
+					</tr>
+				</table><span class="A"><p>Forces one photo to be decoded again and updates its catalog row.</p></span></section>
+			<section class="e" id="state()">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">state</code><code class="BB">()</code><i class="HB"><code><a aria-label="tuatha.de.danaan.media.scan.LibraryScanner.State" href="api/tuatha.de.danaan.media.scan.LibraryScanner.State.html">State</a></code></i></h2>
+				<table class="Y">
+					<tr class="d">
+						<td><code><a aria-label="tuatha.de.danaan.media.scan.LibraryScanner.State" href="api/tuatha.de.danaan.media.scan.LibraryScanner.State.html">State</a></code></td>
+						<td><span><p>the scanner state</p></span></td>
+					</tr>
+				</table><span class="A"><p>Returns the latest state.</p></span></section>
+			<section class="e" id="awaitIdle(java.time.Duration)">
+				<h2 class="r"><i class="PUBLIC"></i><code class="KB">awaitIdle</code><code class="BB">(<code><a aria-label="java.time.Duration 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/time/Duration.html">Duration</a></code><code class="parameterName">timeout</code>)</code><i class="HB"><code>boolean</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.time.Duration 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/time/Duration.html">Duration</a></code><code class="parameterName">timeout</code></td>
+						<td><span><p>the maximum wait</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code>boolean</code></td>
+						<td><span><p>true when the scanner became idle</p></span></td>
+					</tr>
+				</table><span class="A"><p>Waits until no scan or import is running.</p></span></section>
+			<section class="e" id="close()">
+				<h2 class="r"><i class="OVERRIDE PUBLIC"></i><code class="KB">close</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2>
+			</section>
+		</article>
+		<aside class="P">
+			<div class="v">
+				<h5 class="N">Constructors</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html#LibraryScanner(tuatha.de.danaan.media.store.Library)">LibraryScanner</a></code><code class="BB">(<code><a aria-label="tuatha.de.danaan.media.store.Library" href="api/tuatha.de.danaan.media.store.Library.html">Library</a></code><code class="parameterName">library</code>)</code></li>
+				</ul>
+				<h5 class="N">Methods</h5>
+				<ul>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html#addListener(tuatha.de.danaan.media.scan.LibraryScanner.Listener)">addListener</a></code><code class="BB">(<code><a aria-label="tuatha.de.danaan.media.scan.LibraryScanner.Listener" href="api/tuatha.de.danaan.media.scan.LibraryScanner.Listener.html">Listener</a></code><code class="parameterName">listener</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html#removeListener(tuatha.de.danaan.media.scan.LibraryScanner.Listener)">removeListener</a></code><code class="BB">(<code><a aria-label="tuatha.de.danaan.media.scan.LibraryScanner.Listener" href="api/tuatha.de.danaan.media.scan.LibraryScanner.Listener.html">Listener</a></code><code class="parameterName">listener</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html#start()">start</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html#start(boolean)">start</a></code><code class="BB">(<code>boolean</code><code class="parameterName">watch</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html#start(boolean,boolean)">start</a></code><code class="BB">(<code>boolean</code><code class="parameterName">watch</code>, <code>boolean</code><code class="parameterName">initialScan</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html#start(boolean,boolean,boolean)">start</a></code><code class="BB">(<code>boolean</code><code class="parameterName">watch</code>, <code>boolean</code><code class="parameterName">initialScan</code>, <code>boolean</code><code class="parameterName">sweep</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html#addFolder(java.nio.file.Path)">addFolder</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">directory</code>)</code><i class="o"><code><a aria-label="tuatha.de.danaan.media.Folder" href="api/tuatha.de.danaan.media.Folder.html">Folder</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html#addFolder(java.nio.file.Path,boolean)">addFolder</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">directory</code>, <code>boolean</code><code class="parameterName">scan</code>)</code><i class="o"><code><a aria-label="tuatha.de.danaan.media.Folder" href="api/tuatha.de.danaan.media.Folder.html">Folder</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html#clearFolders()">clearFolders</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html#removeFolder(long)">removeFolder</a></code><code class="BB">(<code>long</code><code class="parameterName">folderId</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html#removeFolders(java.util.Collection)">removeFolders</a></code><code class="BB">(<code><a aria-label="java.util.Collection 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Collection.html">Collection</a><code class="parameters"><code><a aria-label="java.lang.Long 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Long.html">Long</a></code></code></code><code class="parameterName">folderIds</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html#scanAll()">scanAll</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html#scanFolder(long)">scanFolder</a></code><code class="BB">(<code>long</code><code class="parameterName">folderId</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html#reimport(tuatha.de.danaan.media.Photo)">reimport</a></code><code class="BB">(<code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code><code class="parameterName">photo</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html#state()">state</a></code><code class="BB">()</code><i class="o"><code><a aria-label="tuatha.de.danaan.media.scan.LibraryScanner.State" href="api/tuatha.de.danaan.media.scan.LibraryScanner.State.html">State</a></code></i></li>
+					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html#awaitIdle(java.time.Duration)">awaitIdle</a></code><code class="BB">(<code><a aria-label="java.time.Duration 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/time/Duration.html">Duration</a></code><code class="parameterName">timeout</code>)</code><i class="o"><code>boolean</code></i></li>
+					<li class="FB"><i class="OVERRIDE PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html#close()">close</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="h">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

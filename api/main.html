@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Danaan and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Danaan API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="f">
+		<header class="g" date="2026-12-12">
+			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="a"></nav>
+		<article class="Z" id="Article">
+			<div class="e">
+				<section class="A">
+					<h2>Danaan API Overview</h2>
+					<p>This page provides a concise overview of the available APIs, including their purpose, key functionalities, and usage patterns. It serves as a starting point for developers to understand how to integrate and interact with the system effectively.</p>
+					<section class="A">
+						<h4>🛠️ Interface</h4>
+						<table>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileLocation.html">FileLocation</a></code></td>
+								<td>Where a file tab is looking: a real folder or archive, or the virtual home which gathers drives
+and network locations. Keeping it separate from Path lets the home take part in the same
+history and persistence as ordinary folders.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileOperations.Listener.html">FileOperations.Listener</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.ui.SettingsPanel.Listener.html">SettingsPanel.Listener</a></code></td>
+								<td>Notifications sent back to the owner after a setting changed.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.Listener.html">LibraryScanner.Listener</a></code></td>
+								<td>Receives scanner events. Methods may be called from a background thread.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.PhotoInspector.Listener.html">PhotoInspector.Listener</a></code></td>
+								<td>User actions initiated from the inspector.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.ScanFoldersDialog.Listener.html">ScanFoldersDialog.Listener</a></code></td>
+								<td>Actions requested by this dialog.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.Sidebar.Listener.html">Sidebar.Listener</a></code></td>
+								<td>Callbacks for navigation actions.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncService.Listener.html">GitSyncService.Listener</a></code></td>
+								<td>Receives synchronization state on the event dispatch thread.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.action.ActionDefinition.html">ActionDefinition</a></code></td>
+								<td>Metadata supplied by the application for each action it registers.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.task.TaskContext.html">TaskContext</a></code></td>
+								<td>The handle a running task receives. Reporting progress through this context is thread safe;
+notifications are coalesced and delivered to the event dispatch thread.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.api.SizeHelper.html">SizeHelper</a></code></td>
+								<td>Fluent sizing helpers for the ARX components. They replace repeated setPreferredSize
+calls in constructor chains and make the intent of a fixed axis explicit.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.api.ContextMenuHelper.html">ContextMenuHelper</a></code></td>
+								<td>Attaches declarative context menus to any Swing component.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.api.TextHelper.html">TextHelper</a></code></td>
+								<td>Fluent helpers for text components: editing, the caret and the wrapping flags of a text area. The
+text-area-only settings check the component type and are no-ops on a plain text field, so every
+JTextComponent can share this interface.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.api.DisableHelper.html">DisableHelper</a></code></td>
+								<td>Fluent enabled-state helpers for the ARX components. They let a component take its initial state
+in the same chained expression which builds it, instead of exposing a mutable setter.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.api.ButtonHelper.html">ButtonHelper</a></code></td>
+								<td>Fluent helpers for the button-only flags which the general helpers do not cover: painted chrome,
+rollover feedback and alignment. A button implements this alongside ComponentHelper so its
+whole setup can stay in one constructor chain.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.api.ActionHelper.html">ActionHelper</a></code></td>
+								<td>Fluent listener registration. The addXxxListener methods are declared by
+Component and its subclasses and all return void, so a class method would win over an
+interface default with the same signature; the helpers therefore use onXxx names instead.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.api.LabelHelper.html">LabelHelper</a></code></td>
+								<td>Fluent helpers for the settings declared by JLabel. The interface is bounded to JLabel,
+the class which owns these methods, so it works on any label subclass; colours, fonts and borders
+stay in StyleHelper and LayoutHelper, which are shared by every component.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.api.ComponentHelper.html">ComponentHelper</a></code></td>
+								<td>A convenience bundle of every fluent component helper. A component which only needs a subset can
+implement the individual interfaces; this one is for controls built entirely in a constructor
+chain, where listing eight interfaces would bury the actual layout code.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.api.ContainerHelper.html">ContainerHelper</a></code></td>
+								<td>Fluent helpers for the child list every panel inherits from Container. The bound is
+Container, the class which actually implements add and remove, so panels and compound components
+can share these methods.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.api.LayoutHelper.html">LayoutHelper</a></code></td>
+								<td>Fluent border helpers for the ARX components. Implementing this interface lets a component
+describe its spacing in the same chained expression which builds it, instead of exposing a
+mutable setter.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.api.StyleHelper.html">StyleHelper</a></code></td>
+								<td>Fluent style helpers for the ARX components. A component implements this alongside
+LayoutHelper so its colours, text and visibility can be set in the same chained
+expression
+which builds it.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.api.InteractionHelper.html">InteractionHelper</a></code></td>
+								<td>Fluent helpers for the small interaction settings every control needs: pointer shape, tooltip,
+keyboard focus and a component name. Keeping them in one interface lets a constructor describe a
+control in a single expression instead of scattering setters through the body.</td>
+							</tr>
+						</table>
+					</section>
+					<section class="A">
+						<h4>🛠️ Functional Interface</h4>
+						<table>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileBrowser.Callback.html">FileBrowser.Callback</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileOperations.DeleteFailureHandler.html">FileOperations.DeleteFailureHandler</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.ui.FileManagerPanel.Listener.html">FileManagerPanel.Listener</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileTabs.Listener.html">FileTabs.Listener</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.ViewerWindow.PhotoLoader.html">ViewerWindow.PhotoLoader</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.PhotoGrid.SortOrderListener.html">PhotoGrid.SortOrderListener</a></code></td>
+								<td>Receives the folder and order picked from a header&apos;s sort label.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.ViewerListener.html">ViewerListener</a></code></td>
+								<td>Receives changes made while a viewer is open.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.action.ActionScope.html">ActionScope</a></code></td>
+								<td>Application-defined context in which a shortcut can be active.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.task.Task.Subscription.html">Task.Subscription</a></code></td>
+								<td>A listener registration which can be released when a view disappears.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.task.Task.VoidBody.html">Task.VoidBody</a></code></td>
+								<td>The work of a task without a result value.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.task.Task.Body.html">Task.Body</a></code></td>
+								<td>The work performed by a task.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.preference.Labeled.html">Labeled</a></code></td>
+								<td>An enum whose constants carry an English caption for display. UI components pass that caption to
+I.translate(...), so the visible wording follows the active language instead of exposing
+the raw name().</td>
+							</tr>
+						</table>
+					</section>
+					<section class="A">
+						<h4>🛠️ Class</h4>
+						<table>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.action.DanaanActions.html">DanaanActions</a></code></td>
+								<td>Registers Danaan&apos;s action definitions and connects them to the application&apos;s preferences.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.util.PicasaTags.html">PicasaTags</a></code></td>
+								<td>Reads the folder-level description Picasa keeps in its hidden .picasa.ini file. Each
+whitespace-separated word of that description becomes a tag, so an old Picasa album&apos;s keywords
+survive a move to Danaan.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.util.FileIcons.html">FileIcons</a></code></td>
+								<td>File-type icons from the Material Icon Theme set, keyed by extension.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.util.VideoThumbnailSettings.html">VideoThumbnailSettings</a></code></td>
+								<td>The user&apos;s preference for the position from which a video&apos;s catalog thumbnail is taken.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.util.SmartTags.html">SmartTags</a></code></td>
+								<td>Derives tags from folder names. A folder whose name starts with one or more bracketed strings is
+tagged with them, e.g. 【旅行】(２０２４) 写真 yields 旅行 and 2024.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.util.PathUtil.html">PathUtil</a></code></td>
+								<td>Path normalization helpers shared by the database and the scanner.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.util.SizeFormat.html">SizeFormat</a></code></td>
+								<td>Formats byte counts with the unit step chosen in the file settings.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.util.ArchiveSettings.html">ArchiveSettings</a></code></td>
+								<td>The user&apos;s preference for indexing images inside ZIP and 7z containers.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.util.ImageTransforms.html">ImageTransforms</a></code></td>
+								<td>Pixel operations shared by thumbnail generation and the full screen viewer.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.mpv.Mpv.html">Mpv</a></code></td>
+								<td>A small, synchronous wrapper around one libmpv instance.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.mpv.MpvNative.html">MpvNative</a></code></td>
+								<td>Downloads and loads the libmpv native library.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.ui.TerminalWindow.html">TerminalWindow</a></code></td>
+								<td>A single native terminal in its own modeless window.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.ui.ConsoleBackgrounds.html">ConsoleBackgrounds</a></code></td>
+								<td>Loads and scales the picture shown behind the terminal text.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.ui.ConsolePanel.html">ConsolePanel</a></code></td>
+								<td>The console activity: shell sessions managed as a vertical tab strip.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.ui.TerminalFonts.html">TerminalFonts</a></code></td>
+								<td>Resolves the console typeface and the families offered in the settings.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalSession.html">TerminalSession</a></code></td>
+								<td>A local shell in a PTY. All native terminal state belongs to one worker, never the Swing EDT.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.Danaan.html">Danaan</a></code></td>
+								<td>The application entry point.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.showcase.ShowcasePanel.html">ShowcasePanel</a></code></td>
+								<td>Interactive ARX demos grouped by use, with feedback in the status bar.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileBrowser.html">FileBrowser</a></code></td>
+								<td>Lists a directory lazily with psychopath and delivers the result on the EDT.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.WindowsShellExecute.html">WindowsShellExecute</a></code></td>
+								<td>Opens explicit files through the Windows shell.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileOperations.html">FileOperations</a></code></td>
+								<td>Thin adapter from the file manager UI to psychopath&apos;s copy/move/delete/rename operations.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileClipboard.html">FileClipboard</a></code></td>
+								<td>OS file-list clipboard bridge, compatible with Explorer.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.WindowsDirectory.html">WindowsDirectory</a></code></td>
+								<td>Batches a Windows directory&apos;s names and attributes in the same Win32 search.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileTab.html">FileTab</a></code></td>
+								<td>One vertical tab in the file manager: a pinned folder with its own navigation history.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.ui.FileManagerPanel.html">FileManagerPanel</a></code></td>
+								<td>A file manager with pinned folder tabs and a detailed file list, without a directory tree.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.html">FileRename</a></code></td>
+								<td>Builds and applies a rename plan for items selected in one directory.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileTabs.html">FileTabs</a></code></td>
+								<td>The pinned folders of the file manager, persisted as a vertical tab strip.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.MainWindow.html">MainWindow</a></code></td>
+								<td>The main application window.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.task.ui.TasksPanel.html">TasksPanel</a></code></td>
+								<td>A live list of every submitted task, opened from the activity bar.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.NotificationSettings.html">NotificationSettings</a></code></td>
+								<td>Observable defaults for toast notifications, persisted by Preferences.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.WindowSettings.html">WindowSettings</a></code></td>
+								<td>Window layout and view state shared by the library pane and the file manager.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.GitSyncSettings.html">GitSyncSettings</a></code></td>
+								<td>Persisted preferences for the background Git synchronizer.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.SettingsBackup.html">SettingsBackup</a></code></td>
+								<td>Bulk export and import of the application&apos;s settings. A backup is a zip holding one JSON file per
+Preferences class under preferences/, plus a format marker. Restoring replaces the
+whole preference directory so stale values from the current machine cannot survive an import.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.FileSettings.html">FileSettings</a></code></td>
+								<td>File manager preferences shared by the settings page and the browser.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.LauncherSettings.html">LauncherSettings</a></code></td>
+								<td>Preferences for the Windows application launcher, including its scan roots.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.FavoriteFolders.html">FavoriteFolders</a></code></td>
+								<td>Favourite paths, each optionally bound to a single number key on the home page.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.ui.SettingsPanel.html">SettingsPanel</a></code></td>
+								<td>Danaan&apos;s settings page: the reusable ARXSettingsPane scaffold - searchable rail, anchored
+sections, glide scrolling and cards - filled with the application&apos;s appearance, font, language
+and system settings. Captions are written in English and translated by
+I#translate(String, Object...),
+so both the page and its search follow the language picked on the language section.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html">ConsoleSettings</a></code></td>
+								<td>Persisted console tabs, fonts and the background picture.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.DanbooruSettings.html">DanbooruSettings</a></code></td>
+								<td>Where pictures collected from Danbooru are stored, and how far each collection has progressed.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.FileTabsSettings.html">FileTabsSettings</a></code></td>
+								<td>Persisted pinned folders of the file manager.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.AppIconSettings.html">AppIconSettings</a></code></td>
+								<td>The persisted window and taskbar icon design.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html">LibraryScanner</a></code></td>
+								<td>Keeps the catalog in sync with the folders on disk.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.PhotoInspector.html">PhotoInspector</a></code></td>
+								<td>The details panel shown next to the thumbnail grid.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.TagPicker.html">TagPicker</a></code></td>
+								<td>A GitHub-issue-style label picker shown as a popover instead of a modal dialog: a new-label field,
+a searchable list of coloured labels and the current selection in one compact dropdown.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.ViewerWindow.html">ViewerWindow</a></code></td>
+								<td>A full-screen viewer with a video-site style overlay.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.PhotoGrid.html">PhotoGrid</a></code></td>
+								<td>A virtualized, Picasa-like thumbnail grid.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.FolderList.html">FolderList</a></code></td>
+								<td>The folder rail of the library, built on JList so only the rows inside the viewport are
+painted. A library which discovers ten thousand directories builds no components for the rows
+which are scrolled away: the model keeps plain Folder records and the renderer is one
+shared cell.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.ScanFoldersDialog.html">ScanFoldersDialog</a></code></td>
+								<td>Dialog for managing the folders the library watches and scans.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.TagManager.html">TagManager</a></code></td>
+								<td>A dialog for creating, renaming and removing tags. Tags are colour-coded and searchable, names
+can be edited in place, and selected rows can be renamed with a preview or removed together.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html">ThumbnailCache</a></code></td>
+								<td>A bounded in-memory cache of decoded thumbnails with background loading.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.DanbooruDialog.html">DanbooruDialog</a></code></td>
+								<td>Collects the single tag and rating used for one Danbooru download.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.Sidebar.html">Sidebar</a></code></td>
+								<td>The navigation sidebar: a library list built from the reusable ARXNavList and the
+registered folders, which use the virtualized FolderList so a library with tens of
+thousands of directories paints only what the viewport shows. Captions are bound to live
+translations from I#translate(String, Object...).</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.PhotoImporter.html">PhotoImporter</a></code></td>
+								<td>Decodes an image once and produces everything the library stores about it.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.ImageHashes.html">ImageHashes</a></code></td>
+								<td>Perceptual hashes used to find visually similar pictures without decoding originals.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.Exif.html">Exif</a></code></td>
+								<td>A small, dependency-free reader for the EXIF block of a JPEG file.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.VideoImporter.html">VideoImporter</a></code></td>
+								<td>Produces the catalog entry of a video: a still frame for the thumbnail plus the dimensions and
+duration reported by libmpv.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.Archives.html">Archives</a></code></td>
+								<td>Reads images inside every archive the file manager can browse, through psychopath&apos;s archive file
+system. No entry is extracted to a permanent location: a virtual photo keeps a synthetic path
+below the archive and all reads of the original bytes go through #read(Photo).</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.LibraryTasks.html">LibraryTasks</a></code></td>
+								<td>Runs catalog work on a dedicated background thread and returns results through a UI dispatcher.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.Library.html">Library</a></code></td>
+								<td>The SQLite-backed photo catalog.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.DanbooruImporter.html">DanbooruImporter</a></code></td>
+								<td>Reads post metadata and pictures from Danbooru&apos;s public JSON API.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html">GitSyncService</a></code></td>
+								<td>Runs automatic synchronization and publishes its results to the UI.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.ui.GitManagementPanel.html">GitManagementPanel</a></code></td>
+								<td>The Git management activity: repository workspace and sync history.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncLog.html">GitSyncLog</a></code></td>
+								<td>Reads and writes the structured Git synchronization history.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncEngine.html">GitSyncEngine</a></code></td>
+								<td>Synchronizes the repositories registered.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.launcher.LauncherWindow.html">LauncherWindow</a></code></td>
+								<td>Diana&apos;s keyboard-driven application launcher, owned by Danaan&apos;s application lifecycle.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.action.ActionBindings.html">ActionBindings</a></code></td>
+								<td>Installs catalogued shortcuts on a Swing component and refreshes them when preferences change.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.action.ActionPresentation.html">ActionPresentation</a></code></td>
+								<td>Shared labels and key captions for menus, settings and the viewer help.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.action.ActionRegistry.html">ActionRegistry</a></code></td>
+								<td>Connects an application&apos;s action catalog, shortcut settings and Swing registrations.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.action.ShortcutSettings.html">ShortcutSettings</a></code></td>
+								<td>User-defined keyboard shortcuts for actions. Unchanged actions use their catalog defaults.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.action.ui.ShortcutPanel.html">ShortcutPanel</a></code></td>
+								<td>The searchable list of keyboard shortcuts in Settings.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.util.AutoFont.html">AutoFont</a></code></td>
+								<td>Selects a Noto Sans face for the active interface language when the user has not chosen a font.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.util.InspectorSupport.html">InspectorSupport</a></code></td>
+								<td>Records where a component was declared so FlatInspector can show it while hovering the UI. Call
+#register(Object) at the end of a constructor which owns component fields; the helper
+walks the fields of the owner and labels each component with DeclaringClass#fieldName.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.util.Ime.html">Ime</a></code></td>
+								<td>Turns the Windows IME off for controls which only take keyboard navigation.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.util.ThemedColor.html">ThemedColor</a></code></td>
+								<td>A colour which resolves a Swing UI-default key every time it is painted.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.util.Colors.html">Colors</a></code></td>
+								<td>Colour parsing shared by the ARX helpers and any host code which reads colours from settings or
+stylesheets. #parse(String) first looks up a Swing UI-default key and then treats the text
+as a CSS literal. A value which is neither is a programming mistake, so the method throws
+IllegalArgumentException instead of returning null.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.util.CheckThreadViolationRepaintManager.html">CheckThreadViolationRepaintManager</a></code></td>
+								<td>The RepaintManager used by every run: it reports components invalidated or dirtied from a
+thread other than the event dispatch thread. Swing tolerates such calls often enough to hide the
+bug until a repaint race corrupts the view, so the offending stack is printed the first time each
+call site is seen. Logging rather than throwing keeps an existing violation from stopping the
+application.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.util.Language.html">Language</a></code></td>
+								<td>The localisation bridge for ARX components.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.ARXTextBinding.html">ARXTextBinding</a></code></td>
+								<td>Keeps one live text subscription for a component. Rebinding disposes the previous observer, so a
+component can switch sources - for example when its language changes - without leaking or being
+written by two translations at once.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.task.Task.html">Task</a></code></td>
+								<td>A cancellable unit of background work with a title, a progress value and a small lifecycle.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.task.VirtualThreadPool.html">VirtualThreadPool</a></code></td>
+								<td>Runs Tasks on virtual threads with a bounded number of concurrent leaf tasks.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.task.TaskGroup.html">TaskGroup</a></code></td>
+								<td>A task which owns a set of child tasks and displays their combined progress as one row.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.task.TaskRegistry.html">TaskRegistry</a></code></td>
+								<td>The shared collection of submitted tasks which backs the progress view and status badges.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.composite.ARXSettingsPane.html">ARXSettingsPane</a></code></td>
+								<td>A Windows 11-style settings surface: an ARXNavList rail on the left and one continuous,
+scrollable document on the right. Every section registers a rail entry; choosing an entry glides
+the viewport to that section, scrolling keeps the rail in sync, and the search field in its own
+pane above the document narrows the whole page to the rows which answer to the query.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.composite.ARXSettingsPane.Section.html">ARXSettingsPane.Section</a></code></td>
+								<td>One anchored page of the document.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.composite.ARXSettingsPane.Block.html">ARXSettingsPane.Block</a></code></td>
+								<td>A block of a section which is not a card: a tile grid, a chart, anything with keywords.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.composite.ARXSettingsPane.Card.html">ARXSettingsPane.Card</a></code></td>
+								<td>A rounded card which re-lays itself around the rows a query leaves standing.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.composite.ARXSettingsPane.Row.html">ARXSettingsPane.Row</a></code></td>
+								<td>One searchable settings row.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.composite.PreferenceControls.html">PreferenceControls</a></code></td>
+								<td>Builds settings rows straight from annotated Preference fields. Each row gets a control
+matching the value type and a right-click menu which shows the default and resets that value. The
+whole page can be reset from the icon beside the section heading.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.composite.ARXSectionListPanel.html">ARXSectionListPanel</a></code></td>
+								<td>The shell around a sidebar list: a shared section heading above a caller-supplied scroll pane.
+The list itself stays specialised for each host (library folders or file manager tabs).</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.composite.ARXNavList.html">ARXNavList</a></code></td>
+								<td>A Windows 11-style navigation list: icon rows with a rounded selection wash, an optional
+trailing annotation, hover feedback, arrow-key navigation and an optional context menu.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.composite.ARXNavList.Row.html">ARXNavList.Row</a></code></td>
+								<td>One row of the list. Kept public so callers can annotate or extend it.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.composite.ARXSectionHeader.html">ARXSectionHeader</a></code></td>
+								<td>The section heading shared by the library sidebar and the file manager: a label on the left and
+flat icon actions on the right.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXCheckBox.html">ARXCheckBox</a></code></td>
+								<td>A check box whose caption can follow a Variable, so a translated option keeps its wording
+when the interface language changes.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXTabPanel.html">ARXTabPanel</a></code></td>
+								<td>A reusable tab panel whose selection indicator slides to the selected tab.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXFlexPanel.html">ARXFlexPanel</a></code></td>
+								<td>A JPanel which arranges its children along one axis with MigLayout, written in the same
+fluent chain which builds the panel.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXSearchField.html">ARXSearchField</a></code></td>
+								<td>A reusable search field with a leading icon, placeholder, clear button and a debounced text
+callback. Fonts and colours come from the active FlatLaf theme.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXPanel.html">ARXPanel</a></code></td>
+								<td>A JPanel with the fluent ARX helper API. It is a drop-in replacement: no look or layout
+default is changed, so callers keep full control and can describe the panel in one constructor
+chain, e.g. new ARXPanel(new MigLayout(&quot;insets 0&quot;)).opaque(false).background(color).</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXRadioButtonMenuItem.html">ARXRadioButtonMenuItem</a></code></td>
+								<td>A radio menu item whose caption can follow a Variable, mirroring ARXMenuItem.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXMenuItem.html">ARXMenuItem</a></code></td>
+								<td>A menu item whose caption can follow a Variable. Menus are built on demand, so a late
+translation still reaches an item which is already on screen.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXDivider.html">ARXDivider</a></code></td>
+								<td>A theme-aware divider, one pixel thick along its short axis.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXFileChooser.html">ARXFileChooser</a></code></td>
+								<td>A FlatLaf system chooser which opens where its owner last left it and stores the new location when
+it closes. Each dialog passes its own key so the positions do not mix.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXFileChooser.ChooserLocations.html">ARXFileChooser.ChooserLocations</a></code></td>
+								<td>Remembers the last directory used by each chooser, keyed by the dialog that owns it.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXComboBox.html">ARXComboBox</a></code></td>
+								<td>A combo box whose items can follow live translations. Each source string passed to
+#setSources(String...) is translated through I#translate(String, Object...) and the
+displayed item is replaced whenever that translation changes, while the selected index stays put.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXSpinner.html">ARXSpinner</a></code></td>
+								<td>A numeric spinner with a fluent range/step API. The wheel steps the value only while the spinner
+or its editor has focus; otherwise it scrolls the enclosing pane.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXCheckBoxUI.html">ARXCheckBoxUI</a></code></td>
+								<td>Nudges a check box caption up by one pixel.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXTable.html">ARXTable</a></code></td>
+								<td>A JTable with the fluent ARX helper API. Behaviour and painting are untouched, so a host
+can adopt it first and style the table through the helpers later.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXDialog.html">ARXDialog</a></code></td>
+								<td>A centred modal-style dialog drawn on the owning window&apos;s overlay layer.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXContextMenu.html">ARXContextMenu</a></code></td>
+								<td>A Swing context menu displayed through ARXPopup, with a declarative builder API.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXContextMenu.RadioEntry.html">ARXContextMenu.RadioEntry</a></code></td>
+								<td>Configuration of a radio item.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXContextMenu.CheckEntry.html">ARXContextMenu.CheckEntry</a></code></td>
+								<td>Configuration of a checkable item.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXContextMenu.MenuEntry.html">ARXContextMenu.MenuEntry</a></code></td>
+								<td>Configuration of a plain item.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXContextMenu.Entry.html">ARXContextMenu.Entry</a></code></td>
+								<td>Base of the per-item fluent configuration.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXTextField.html">ARXTextField</a></code></td>
+								<td>A text field whose contents can follow a Variable. Useful for values which are edited in
+place and also change elsewhere, such as the current name of a folder.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXCheckBoxMenuItem.html">ARXCheckBoxMenuItem</a></code></td>
+								<td>A checkable menu item whose caption can follow a Variable.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXList.html">ARXList</a></code></td>
+								<td>A JList with the fluent ARX helper API. It keeps every Swing default, so hosts which paint
+their own rows can replace a plain list without changing its behaviour.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXTextArea.html">ARXTextArea</a></code></td>
+								<td>A multiline text area with the same live text support as ARXTextField.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXMultiComboBox.html">ARXMultiComboBox</a></code></td>
+								<td>A combo box that lets the user select several items at once. Uses FlatLaf&apos;s combo styling (border,
+arrow button, hover/pressed) and an animated ARXPopup drop-down with click-to-toggle
+selection. Selected items are shown as removable pills inside the combo.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXToggleButton.html">ARXToggleButton</a></code></td>
+								<td>A segmented, single-choice toggle control. Every option shares one rounded frame; the selected
+segment is filled with the accent colour and the remaining segments stay on the surface colour.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXToggle.html">ARXToggle</a></code></td>
+								<td>A Windows-style on/off switch. The state is delegated to Swing&apos;s toggle button model, so
+pressing, releasing, keyboard focus and the active look and feel all drive it the way they do for
+any other button; the component only paints the Fluent pill and glides the knob between the two
+positions.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXToast.html">ARXToast</a></code></td>
+								<td>A transient notice or task progress indicator anchored to a corner of the owner&apos;s window.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXButton.html">ARXButton</a></code></td>
+								<td>A reusable FlatLaf button with rounded corners and fills adapted to the surrounding surface.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXWrapLabel.html">ARXWrapLabel</a></code></td>
+								<td>A label which breaks its text into lines instead of asking for as much width as the longest line
+needs. A plain JLabel never wraps, so a long sentence widens the whole column without
+limit.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXSplitPane.html">ARXSplitPane</a></code></td>
+								<td>A JSplitPane with the fluent ARX helper API. Drop-in like the other ARX wrappers: callers
+set the divider and border through the helpers instead of scattered setters.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></td>
+								<td>A reusable home for lightweight overlays such as popups, toasts and dialogs.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXMenu.html">ARXMenu</a></code></td>
+								<td>A menu whose caption can follow a Variable, mirroring ARXMenuItem.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
+								<td>An animated popup built on ARXLayer.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXScrollPane.html">ARXScrollPane</a></code></td>
+								<td>The ARX scroll container: a borderless JScrollPane whose viewport follows the pane&apos;s own
+background and opacity. Plain Swing scroll panes regain a hairline border and an opaque default
+viewport on every look and feel change, which breaks the flat ARX surfaces; this component keeps
+the chrome flat across theme changes.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXLabel.html">ARXLabel</a></code></td>
+								<td>A label whose caption can follow a Variable, e.g. the value returned by
+I#translate(String, Object...). Assigning a new variable replaces the previous
+subscription, so
+the caption stays in sync when the interface language changes.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.api.ContextMenuHelper.Definition.html">ContextMenuHelper.Definition</a></code></td>
+								<td>One contribution to a context menu.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.api.ContextMenuHelper.MenuSet.html">ContextMenuHelper.MenuSet</a></code></td>
+								<td>The menu definitions attached to one component.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.preference.Theme.html">Theme</a></code></td>
+								<td>The visual language of the application.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.preference.Theme.Key.html">Theme.Key</a></code></td>
+								<td>UIManager keys published by the ARX look and feel. The host writes these defaults and ARX
+components read them back; keeping the names here avoids
+string literals scattered across the UI code.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.preference.ThemeSettings.html">ThemeSettings</a></code></td>
+								<td>Persisted appearance values, read by Theme.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.preference.Icons.html">Icons</a></code></td>
+								<td>Bundled SVG icons loaded from the classpath. The application stays offline-capable because the
+assets are shipped under src/main/resources/icons/mdi. During development, missing icons
+are fetched once from Iconify and cached in the source resource tree and in the compiled class
+path, so the next build bundles them and a packaged application never needs the network.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.preference.Preferences.ComparablePreference.html">Preferences.ComparablePreference</a></code></td>
+								<td>A preference holding a comparable value, e.g. an enum.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.preference.Preferences.DoublePreference.html">Preferences.DoublePreference</a></code></td>
+								<td>A preference holding a double.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.preference.Preferences.LongPreference.html">Preferences.LongPreference</a></code></td>
+								<td>A preference holding a long.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.preference.Preferences.IntPreference.html">Preferences.IntPreference</a></code></td>
+								<td>A preference holding an int.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.preference.Preferences.Preference.html">Preferences.Preference</a></code></td>
+								<td>An observable value with a default and optional validation rules.</td>
+							</tr>
+						</table>
+					</section>
+					<section class="A">
+						<h4>🛠️ Enum</h4>
+						<table>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.action.ActionCategory.html">ActionCategory</a></code></td>
+								<td>The settings and help section an action belongs to.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></td>
+								<td>Stable identifiers and presentation defaults for Danaan&apos;s user-facing actions.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.action.ActionSurface.html">ActionSurface</a></code></td>
+								<td>A place where an action can be invoked and its shortcut can be active.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalFrame.Cursor.html">TerminalFrame.Cursor</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalSession.MouseAction.html">TerminalSession.MouseAction</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalSession.MouseButton.html">TerminalSession.MouseButton</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalSession.Key.html">TerminalSession.Key</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalSession.State.html">TerminalSession.State</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.AppIcon.html">AppIcon</a></code></td>
+								<td>The window icons Danaan can switch between in the settings page. Each design is an SVG in
+icons/app, rendered by FlatSVGIcon at the exact size the caller asks for. This
+keeps the same vector pipeline as the rest of the interface and lets FlatLaf produce crisp
+variants for small sizes and HiDPI screens instead of shrinking a single 128px bitmap.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.WindowsDisplayMode.html">WindowsDisplayMode</a></code></td>
+								<td>Windows projection modes used by the home panel and launcher.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileLocation.Home.html">FileLocation.Home</a></code></td>
+								<td>The Windows-style &quot;HOME&quot; view, with drives and network locations.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileOperations.DeleteAction.html">FileOperations.DeleteAction</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.Problem.html">FileRename.Problem</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.Width.html">FileRename.Width</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.LetterCase.html">FileRename.LetterCase</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.Scope.html">FileRename.Scope</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.FileSettings.SizeUnit.html">FileSettings.SizeUnit</a></code></td>
+								<td>Whether size units step up at 1024 (binary) or 1000 (decimal).</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.LauncherSettings.Modifier.html">LauncherSettings.Modifier</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.Position.html">ConsoleSettings.Position</a></code></td>
+								<td>Where the overflow is anchored when the picture is covered.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.Fit.html">ConsoleSettings.Fit</a></code></td>
+								<td>How the background picture is fitted to the terminal canvas.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.PhotoFilter.SortOrder.html">PhotoFilter.SortOrder</a></code></td>
+								<td>How a result set is ordered.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.PhotoGrid.GroupMode.html">PhotoGrid.GroupMode</a></code></td>
+								<td>How the visible photos are divided by headers.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.Sidebar.Mode.html">Sidebar.Mode</a></code></td>
+								<td>The selected library view.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.DanbooruImporter.Rating.html">DanbooruImporter.Rating</a></code></td>
+								<td>Rating metatag offered at download time; NONE omits the filter.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncService.Outcome.html">GitSyncService.Outcome</a></code></td>
+								<td>The outcome of one repository in a pass.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncEngine.Outcome.html">GitSyncEngine.Outcome</a></code></td>
+								<td>What one pass did for one repository.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncEngine.Side.html">GitSyncEngine.Side</a></code></td>
+								<td>Which side of a conflicting file to keep.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.task.TaskState.html">TaskState</a></code></td>
+								<td>The lifecycle of a Task.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXToast.Severity.html">ARXToast.Severity</a></code></td>
+								<td>The kind of notice; chooses its icon, accent colour and default title.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXToast.Display.html">ARXToast.Display</a></code></td>
+								<td>Where a notice is shown: inside the app window, or on one of the display edges.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXToast.Corner.html">ARXToast.Corner</a></code></td>
+								<td>The window corner a toast is pinned to.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXButton.Variant.html">ARXButton.Variant</a></code></td>
+								<td>Predefined button roles, each mapped to FlatLaf UI defaults.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXLayer.Easing.html">ARXLayer.Easing</a></code></td>
+								<td>Presets for the timing curve of the open/close animation.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXLayer.Shadow.html">ARXLayer.Shadow</a></code></td>
+								<td>Presets for the soft shadow around the panel; the number is its reach in pixels.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXPopup.Animation.html">ARXPopup.Animation</a></code></td>
+								<td>The motion used when the popup opens and closes; both patterns fade as they slide.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXPopup.Shadow.html">ARXPopup.Shadow</a></code></td>
+								<td>Presets for the soft shadow drawn around the popup.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXPopup.Side.html">ARXPopup.Side</a></code></td>
+								<td>The side of the anchor on which the popup appears.</td>
+							</tr>
+						</table>
+					</section>
+					<section class="A">
+						<h4>🛠️ Record</h4>
+						<table>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.mpv.Mpv.Chapter.html">Mpv.Chapter</a></code></td>
+								<td>One chapter of the loaded file: its starting second and its optional title.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalFrame.html">TerminalFrame</a></code></td>
+								<td>A copy of the visible terminal grid; safe to paint without holding any native resources.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalFrame.Mouse.html">TerminalFrame.Mouse</a></code></td>
+								<td>Which mouse protocols the running program enabled. A click is only reported when the program
+asked for it, so ordinary shells keep their text selection behaviour.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalFrame.Cell.html">TerminalFrame.Cell</a></code></td>
+								<td>Colors are packed RGB. Width is 0 for a spacer and 1 or 2 for a drawable grapheme.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalSession.Size.html">TerminalSession.Size</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileBrowser.Up.html">FileBrowser.Up</a></code></td>
+								<td>One step up in the UI, retaining the row to select in the destination.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileBrowser.ArchiveLocation.html">FileBrowser.ArchiveLocation</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileBrowser.Entry.html">FileBrowser.Entry</a></code></td>
+								<td>One row of the file list. Home entries carry a section and drive capacities.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileLocation.Folder.html">FileLocation.Folder</a></code></td>
+								<td>An ordinary directory, archive or archive entry.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileOperations.DeleteDecision.html">FileOperations.DeleteDecision</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.WindowsDirectory.Item.html">WindowsDirectory.Item</a></code></td>
+								<td>Attributes of the directory entry itself. Read its target explicitly when following links.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.Preview.html">FileRename.Preview</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.Row.html">FileRename.Row</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.Change.html">FileRename.Change</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.Rules.html">FileRename.Rules</a></code></td>
+								<td>A non-null newName allows direct editing of a single item.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.Item.html">FileRename.Item</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.LauncherSettings.ScanLocation.html">LauncherSettings.ScanLocation</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.DanbooruSettings.Queued.html">DanbooruSettings.Queued</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.State.html">LibraryScanner.State</a></code></td>
+								<td>A snapshot of the scanner state for the status bar.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.LibraryStats.html">LibraryStats</a></code></td>
+								<td>Aggregate counters shown by the sidebar and status bar.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.PhotoFilter.html">PhotoFilter</a></code></td>
+								<td>A query against the photo library.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.Folder.html">Folder</a></code></td>
+								<td>A directory registered with the library.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.Tag.html">Tag</a></code></td>
+								<td>A label that can be attached to folders.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.DanbooruDialog.Request.html">DanbooruDialog.Request</a></code></td>
+								<td>What the user chose; null when the dialog was cancelled.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></td>
+								<td>One photo managed by the library.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.PhotoImporter.AnalyzedPhoto.html">PhotoImporter.AnalyzedPhoto</a></code></td>
+								<td>The result of inspecting one image file.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.Exif.Data.html">Exif.Data</a></code></td>
+								<td>The parsed values. All fields are optional.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.Archives.Entry.html">Archives.Entry</a></code></td>
+								<td>One image entry of an archive.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.LibraryTasks.DeleteResult.html">LibraryTasks.DeleteResult</a></code></td>
+								<td>Outcome of a &quot;delete from disk&quot; request: successfully removed files and failures.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.Library.PhotoSave.html">Library.PhotoSave</a></code></td>
+								<td>One catalog write waiting to be committed.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.Library.FileStamp.html">Library.FileStamp</a></code></td>
+								<td>The file attributes a scan compares against the catalog.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.Library.Thumbnail.html">Library.Thumbnail</a></code></td>
+								<td>A thumbnail stored in the database.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.DanbooruImporter.Post.html">DanbooruImporter.Post</a></code></td>
+								<td>One usable post from a search result.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncService.RepositoryStatus.html">GitSyncService.RepositoryStatus</a></code></td>
+								<td>The current state of one repository, including pending conflicts.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncService.RemoteBranch.html">GitSyncService.RemoteBranch</a></code></td>
+								<td>The remote and full ref name of a tracking branch.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncService.Report.html">GitSyncService.Report</a></code></td>
+								<td>The complete outcome of one synchronization pass.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncService.Result.html">GitSyncService.Result</a></code></td>
+								<td>One result for a single repository.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncEngine.Pending.html">GitSyncEngine.Pending</a></code></td>
+								<td>A pending merge whose conflicting files need a side choice.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncEngine.Report.html">GitSyncEngine.Report</a></code></td>
+								<td>The complete result of one pass.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncEngine.Result.html">GitSyncEngine.Result</a></code></td>
+								<td>The result of one pass for one repository.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncEngine.Conflict.html">GitSyncEngine.Conflict</a></code></td>
+								<td>A file the automatic merge could not resolve. The text fields show only the changed lines.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.action.ShortcutSettings.Conflict.html">ShortcutSettings.Conflict</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.util.Language.Supported.html">Language.Supported</a></code></td>
+								<td>A language the interface can be shown in.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.task.TaskProgress.html">TaskProgress</a></code></td>
+								<td>A progress snapshot: done units of total, a human readable status, the entry
+currently being processed and an optional trailing figure. Keeping these apart lets every view
+lay them out independently.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.composite.ARXSettingsPane.Text.html">ARXSettingsPane.Text</a></code></td>
+								<td>A caption with its English origin kept for search. The displayed wording follows a live
+translation, while the origin stays stable so a query finds a row in every language.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.preference.Theme.Preview.html">Theme.Preview</a></code></td>
+								<td>The handful of shades that stand for a theme in the appearance picker.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.preference.Theme.ThemeInfo.html">Theme.ThemeInfo</a></code></td>
+								<td>A theme the user can pick: an identifier, a display name and whether it is dark. Built-ins
+carry a short id, IntelliJ themes their look and feel class name.</td>
+							</tr>
+						</table>
+					</section>
+				</section>
+			</div>
+		</article>
+		<aside class="P"></aside>
+		<footer class="h">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

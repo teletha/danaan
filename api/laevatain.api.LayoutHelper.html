@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Danaan and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Danaan API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="f">
+		<header class="g" date="2026-12-12">
+			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/danaan" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="a"></nav>
+		<article class="Z" id="Article">
+			<section class="e"><code class="M">laevatain.api</code>
+				<h2 class="Interface s"><code class="KB">LayoutHelper</code><code class="BB">&lt;<code>C</code>&gt;</code></h2>
+				<div class="b">
+					<ul class="E F">
+						<li><code>C</code><code class="extends"><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></code><span><p>the concrete component type returned by every helper, so chains keep the caller&apos;s type</p></span></li>
+					</ul>
+					<ul class="E I">
+						<li><code><a aria-label="laevatain.component.ARXButton" href="api/laevatain.component.ARXButton.html">ARXButton</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXCheckBox" href="api/laevatain.component.ARXCheckBox.html">ARXCheckBox</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXCheckBoxMenuItem" href="api/laevatain.component.ARXCheckBoxMenuItem.html">ARXCheckBoxMenuItem</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXComboBox" href="api/laevatain.component.ARXComboBox.html">ARXComboBox</a><code class="parameters"><code>E</code></code></code></li>
+						<li><code><a aria-label="laevatain.component.ARXDivider" href="api/laevatain.component.ARXDivider.html">ARXDivider</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXFlexPanel" href="api/laevatain.component.ARXFlexPanel.html">ARXFlexPanel</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXLabel" href="api/laevatain.component.ARXLabel.html">ARXLabel</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXList" href="api/laevatain.component.ARXList.html">ARXList</a><code class="parameters"><code>E</code></code></code></li>
+						<li><code><a aria-label="laevatain.component.ARXMenu" href="api/laevatain.component.ARXMenu.html">ARXMenu</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXMenuItem" href="api/laevatain.component.ARXMenuItem.html">ARXMenuItem</a></code></li>
+						<li><code><a aria-label="laevatain.composite.ARXNavList" href="api/laevatain.composite.ARXNavList.html">ARXNavList</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXPanel" href="api/laevatain.component.ARXPanel.html">ARXPanel</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXRadioButtonMenuItem" href="api/laevatain.component.ARXRadioButtonMenuItem.html">ARXRadioButtonMenuItem</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXScrollPane" href="api/laevatain.component.ARXScrollPane.html">ARXScrollPane</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXSearchField" href="api/laevatain.component.ARXSearchField.html">ARXSearchField</a></code></li>
+						<li><code><a aria-label="laevatain.composite.ARXSectionHeader" href="api/laevatain.composite.ARXSectionHeader.html">ARXSectionHeader</a></code></li>
+						<li><code><a aria-label="laevatain.composite.ARXSectionListPanel" href="api/laevatain.composite.ARXSectionListPanel.html">ARXSectionListPanel</a></code></li>
+						<li><code><a aria-label="laevatain.composite.ARXSettingsPane" href="api/laevatain.composite.ARXSettingsPane.html">ARXSettingsPane</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXSpinner" href="api/laevatain.component.ARXSpinner.html">ARXSpinner</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXSplitPane" href="api/laevatain.component.ARXSplitPane.html">ARXSplitPane</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXTable" href="api/laevatain.component.ARXTable.html">ARXTable</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXTextArea" href="api/laevatain.component.ARXTextArea.html">ARXTextArea</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXTextField" href="api/laevatain.component.ARXTextField.html">ARXTextField</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXToggle" href="api/laevatain.component.ARXToggle.html">ARXToggle</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXToggleButton" href="api/laevatain.component.ARXToggleButton.html">ARXToggleButton</a><code class="parameters"><code>T</code></code></code></li>
+						<li><code><a aria-label="laevatain.component.ARXWrapLabel" href="api/laevatain.component.ARXWrapLabel.html">ARXWrapLabel</a></code></li>
+						<li><code><a aria-label="laevatain.composite.ARXSettingsPane.Block" href="api/laevatain.composite.ARXSettingsPane.Block.html">Block</a></code></li>
+						<li><code><a aria-label="laevatain.composite.ARXSettingsPane.Card" href="api/laevatain.composite.ARXSettingsPane.Card.html">Card</a></code></li>
+						<li><code><a aria-label="laevatain.api.ComponentHelper" href="api/laevatain.api.ComponentHelper.html">ComponentHelper</a><code class="parameters"><code>C</code></code></code></li>
+						<li><code><a aria-label="tuatha.de.danaan.file.ui.FileManagerPanel" href="api/tuatha.de.danaan.file.ui.FileManagerPanel.html">FileManagerPanel</a></code></li>
+						<li><code><a aria-label="tuatha.de.danaan.media.ui.FolderList" href="api/tuatha.de.danaan.media.ui.FolderList.html">FolderList</a></code></li>
+						<li><code><a aria-label="tuatha.de.danaan.media.ui.PhotoGrid" href="api/tuatha.de.danaan.media.ui.PhotoGrid.html">PhotoGrid</a></code></li>
+						<li><code><a aria-label="tuatha.de.danaan.media.ui.PhotoInspector" href="api/tuatha.de.danaan.media.ui.PhotoInspector.html">PhotoInspector</a></code></li>
+						<li><code><a aria-label="laevatain.composite.ARXSettingsPane.Row" href="api/laevatain.composite.ARXSettingsPane.Row.html">Row</a></code></li>
+						<li><code><a aria-label="laevatain.composite.ARXSettingsPane.Section" href="api/laevatain.composite.ARXSettingsPane.Section.html">Section</a></code></li>
+						<li><code><a aria-label="tuatha.de.danaan.setting.ui.SettingsPanel" href="api/tuatha.de.danaan.setting.ui.SettingsPanel.html">SettingsPanel</a></code></li>
+						<li><code><a aria-label="tuatha.de.danaan.media.ui.Sidebar" href="api/tuatha.de.danaan.media.ui.Sidebar.html">Sidebar</a></code></li>
+						<li><code><a aria-label="tuatha.de.danaan.media.ui.TagPicker" href="api/tuatha.de.danaan.media.ui.TagPicker.html">TagPicker</a></code></li>
+					</ul>
+				</div><span class="A"><p>Fluent border helpers for the ARX components. Implementing this interface lets a component
+describe its spacing in the same chained expression which builds it, instead of exposing a
+mutable setter.</p><p>
+Swing gives a component a single border slot, so padding, the visible border and margin are
+composed into one border, from the outside in: margin, border, padding. All three reserve space
+inside the component; the background therefore reaches out behind them. Call
+<code><a aria-label="laevatain.api.LayoutHelper" href="api/laevatain.api.LayoutHelper.html#border(javax.swing.border.Border)">#border(Border)</a></code> first, then wrap it with <code><a aria-label="laevatain.api.LayoutHelper" href="api/laevatain.api.LayoutHelper.html#margin(int)">#margin(int)</a></code> and <code><a aria-label="laevatain.api.LayoutHelper" href="api/laevatain.api.LayoutHelper.html#padding(int)">#padding(int)</a></code>:
+those two keep whatever border is already installed. A later <code>border</code> call replaces the
+whole composition.
+</p></span></section>
+			<section class="e" id="layout(java.awt.LayoutManager)">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">layout</code><code class="BB">(<code><a aria-label="java.awt.LayoutManager 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/LayoutManager.html">LayoutManager</a></code><code class="parameterName">layout</code>)</code><i class="HB"><code>C</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.LayoutManager 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/LayoutManager.html">LayoutManager</a></code><code class="parameterName">layout</code></td>
+						<td><span><p>the layout manager, or null for the default</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code>C</code></td>
+						<td><span><p>this component</p></span></td>
+					</tr>
+				</table><span class="A"><p>Sets the layout manager. Included here because a constructor chain which sets spacing almost
+always sets the layout next; null restores the component&apos;s default manager.</p></span></section>
+			<section class="e" id="margin(int)">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">margin</code><code class="BB">(<code>int</code><code class="parameterName">size</code>)</code><i class="HB"><code>C</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td><span><p>the margin in pixels</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code>C</code></td>
+						<td><span><p>this component</p></span></td>
+					</tr>
+				</table><span class="A"><p>Applies the same margin on all four sides.</p></span></section>
+			<section class="e" id="margin(int,int)">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">margin</code><code class="BB">(<code>int</code><code class="parameterName">vertical</code>, <code>int</code><code class="parameterName">horizontal</code>)</code><i class="HB"><code>C</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">vertical</code></td>
+						<td><span><p>the top and bottom margin in pixels</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">horizontal</code></td>
+						<td><span><p>the left and right margin in pixels</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code>C</code></td>
+						<td><span><p>this component</p></span></td>
+					</tr>
+				</table><span class="A"><p>Applies one margin to the top and bottom and another to the left and right.</p></span></section>
+			<section class="e" id="margin(int,int,int)">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">margin</code><code class="BB">(<code>int</code><code class="parameterName">top</code>, <code>int</code><code class="parameterName">horizontal</code>, <code>int</code><code class="parameterName">bottom</code>)</code><i class="HB"><code>C</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">top</code></td>
+						<td><span><p>the top margin in pixels</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">horizontal</code></td>
+						<td><span><p>the left and right margin in pixels</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">bottom</code></td>
+						<td><span><p>the bottom margin in pixels</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code>C</code></td>
+						<td><span><p>this component</p></span></td>
+					</tr>
+				</table><span class="A"><p>Applies the side margins and lets the left and right share one value.</p></span></section>
+			<section class="e" id="margin(int,int,int,int)">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">margin</code><code class="BB">(<code>int</code><code class="parameterName">top</code>, <code>int</code><code class="parameterName">right</code>, <code>int</code><code class="parameterName">bottom</code>, <code>int</code><code class="parameterName">left</code>)</code><i class="HB"><code>C</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">top</code></td>
+						<td><span><p>the top margin in pixels</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">right</code></td>
+						<td><span><p>the right margin in pixels</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">bottom</code></td>
+						<td><span><p>the bottom margin in pixels</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">left</code></td>
+						<td><span><p>the left margin in pixels</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code>C</code></td>
+						<td><span><p>this component</p></span></td>
+					</tr>
+				</table><span class="A"><p>Applies an independent margin to each side. The empty border is placed outside the border
+already installed, so a visible border and the padding inside it survive the call.</p><p>
+The order matches <code><a aria-label="java.awt.Insets 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Insets.html">java.awt.Insets</a></code> (top, right, bottom, left), whereas
+<code><a aria-label="javax.swing.BorderFactory 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/BorderFactory.html#createEmptyBorder(int,int,int,int)">BorderFactory#createEmptyBorder(int, int, int, int)</a></code> takes top, left, bottom, right;
+the two middle values are swapped below.
+</p></span></section>
+			<section class="e" id="padding(int)">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">padding</code><code class="BB">(<code>int</code><code class="parameterName">size</code>)</code><i class="HB"><code>C</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">size</code></td>
+						<td><span><p>the padding in pixels</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code>C</code></td>
+						<td><span><p>this component</p></span></td>
+					</tr>
+				</table><span class="A"><p>Applies the same padding on all four sides.</p></span></section>
+			<section class="e" id="padding(int,int)">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">padding</code><code class="BB">(<code>int</code><code class="parameterName">vertical</code>, <code>int</code><code class="parameterName">horizontal</code>)</code><i class="HB"><code>C</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">vertical</code></td>
+						<td><span><p>the top and bottom padding in pixels</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">horizontal</code></td>
+						<td><span><p>the left and right padding in pixels</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code>C</code></td>
+						<td><span><p>this component</p></span></td>
+					</tr>
+				</table><span class="A"><p>Applies one padding to the top and bottom and another to the left and right.</p></span></section>
+			<section class="e" id="padding(int,int,int)">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">padding</code><code class="BB">(<code>int</code><code class="parameterName">top</code>, <code>int</code><code class="parameterName">horizontal</code>, <code>int</code><code class="parameterName">bottom</code>)</code><i class="HB"><code>C</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">top</code></td>
+						<td><span><p>the top padding in pixels</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">horizontal</code></td>
+						<td><span><p>the left and right padding in pixels</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">bottom</code></td>
+						<td><span><p>the bottom padding in pixels</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code>C</code></td>
+						<td><span><p>this component</p></span></td>
+					</tr>
+				</table><span class="A"><p>Applies the side padding and lets the left and right share one value.</p></span></section>
+			<section class="e" id="padding(int,int,int,int)">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">padding</code><code class="BB">(<code>int</code><code class="parameterName">top</code>, <code>int</code><code class="parameterName">right</code>, <code>int</code><code class="parameterName">bottom</code>, <code>int</code><code class="parameterName">left</code>)</code><i class="HB"><code>C</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">top</code></td>
+						<td><span><p>the top padding in pixels</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">right</code></td>
+						<td><span><p>the right padding in pixels</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">bottom</code></td>
+						<td><span><p>the bottom padding in pixels</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">left</code></td>
+						<td><span><p>the left padding in pixels</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code>C</code></td>
+						<td><span><p>this component</p></span></td>
+					</tr>
+				</table><span class="A"><p>Applies an independent padding to each side. The empty border is placed inside the border
+already installed, so a visible border is painted outside the space reserved here.</p></span></section>
+			<section class="e" id="border(javax.swing.border.Border)">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">border</code><code class="BB">(<code><a aria-label="javax.swing.border.Border 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/border/Border.html">Border</a></code><code class="parameterName">border</code>)</code><i class="HB"><code>C</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="javax.swing.border.Border 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/border/Border.html">Border</a></code><code class="parameterName">border</code></td>
+						<td><span><p>the border to paint, or null for no border</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code>C</code></td>
+						<td><span><p>this component</p></span></td>
+					</tr>
+				</table><span class="A"><p>Sets the visible border, replacing any previously composed margin and padding. Call this
+before <code><a aria-label="laevatain.api.LayoutHelper" href="api/laevatain.api.LayoutHelper.html#margin(int)">#margin(int)</a></code> and <code><a aria-label="laevatain.api.LayoutHelper" href="api/laevatain.api.LayoutHelper.html#padding(int)">#padding(int)</a></code> to keep all three layers.</p></span></section>
+			<section class="e" id="border(java.awt.Color,int)">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">border</code><code class="BB">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>, <code>int</code><code class="parameterName">thickness</code>)</code><i class="HB"><code>C</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td><span><p>the line colour</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">thickness</code></td>
+						<td><span><p>the line width in pixels</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code>C</code></td>
+						<td><span><p>this component</p></span></td>
+					</tr>
+				</table><span class="A"><p>Sets a plain line border of the same width on all four sides.</p></span></section>
+			<section class="e" id="border(java.awt.Color,int,int,int,int)">
+				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">border</code><code class="BB">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>, <code>int</code><code class="parameterName">top</code>, <code>int</code><code class="parameterName">right</code>, <code>int</code><code class="parameterName">bottom</code>, <code>int</code><code class="parameterName">left</code>)</code><i class="HB"><code>C</code></i></h2>
+				<table class="Y">
+					<tr class="IB">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
+						<td><span><p>the line colour</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">top</code></td>
+						<td><span><p>the top width in pixels</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">right</code></td>
+						<td><span><p>the right width in pixels</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">bottom</code></td>
+						<td><span><p>the bottom width in pixels</p></span></td>
+					</tr>
+					<tr class="IB">
+						<td><code>int</code><code class="parameterName">left</code></td>
+						<td><span><p>the left width in pixels</p></span></td>
+					</tr>
+					<tr class="d">
+						<td><code>C</code></td>
+						<td><span><p>this component</p></span></td>
+					</tr>
+				</table><span class="A"><p>Sets a matte border with an independent width on each side, e.g. a single hairline on the
+left edge. The widths follow <code><a aria-label="java.awt.Insets 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Insets.html">java.awt.Insets</a></code> order (top, right, bottom, left) and a
+zero width suppresses that side. Like <code><a aria-label="laevatain.api.LayoutHelper" href="api/laevatain.api.LayoutHelper.html#border(javax.swing.border.Border)">#border(Border)</a></code>, this replaces any previously
+composed margin and padding, so call it before those helpers.</p></span></section>
+		</article>
+		<aside class="P">
+			<div class="v">
+				<h5 class="N">Methods</h5>
+				<ul>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.LayoutHelper.html#layout(java.awt.LayoutManager)">layout</a></code><code class="BB">(<code><a aria-label="java.awt.LayoutManager 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/LayoutManager.html">LayoutManager</a></code><code class="parameterName">layout</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.LayoutHelper.html#margin(int)">margin</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.LayoutHelper.html#margin(int,int)">margin</a></code><code class="BB">(<code>int</code><code class="parameterName">vertical</code>, <code>int</code><code class="parameterName">horizontal</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.LayoutHelper.html#margin(int,int,int)">margin</a></code><code class="BB">(<code>int</code><code class="parameterName">top</code>, <code>int</code><code class="parameterName">horizontal</code>, <code>int</code><code class="parameterName">bottom</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.LayoutHelper.html#margin(int,int,int,int)">margin</a></code><code class="BB">(<code>int</code><code class="parameterName">top</code>, <code>int</code><code class="parameterName">right</code>, <code>int</code><code class="parameterName">bottom</code>, <code>int</code><code class="parameterName">left</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.LayoutHelper.html#padding(int)">padding</a></code><code class="BB">(<code>int</code><code class="parameterName">size</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.LayoutHelper.html#padding(int,int)">padding</a></code><code class="BB">(<code>int</code><code class="parameterName">vertical</code>, <code>int</code><code class="parameterName">horizontal</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.LayoutHelper.html#padding(int,int,int)">padding</a></code><code class="BB">(<code>int</code><code class="parameterName">top</code>, <code>int</code><code class="parameterName">horizontal</code>, <code>int</code><code class="parameterName">bottom</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.LayoutHelper.html#padding(int,int,int,int)">padding</a></code><code class="BB">(<code>int</code><code class="parameterName">top</code>, <code>int</code><code class="parameterName">right</code>, <code>int</code><code class="parameterName">bottom</code>, <code>int</code><code class="parameterName">left</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.LayoutHelper.html#border(javax.swing.border.Border)">border</a></code><code class="BB">(<code><a aria-label="javax.swing.border.Border 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/border/Border.html">Border</a></code><code class="parameterName">border</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.LayoutHelper.html#border(java.awt.Color,int)">border</a></code><code class="BB">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>, <code>int</code><code class="parameterName">thickness</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.LayoutHelper.html#border(java.awt.Color,int,int,int,int)">border</a></code><code class="BB">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>, <code>int</code><code class="parameterName">top</code>, <code>int</code><code class="parameterName">right</code>, <code>int</code><code class="parameterName">bottom</code>, <code>int</code><code class="parameterName">left</code>)</code><i class="o"><code>C</code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="h">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>
