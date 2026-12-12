@@ -193,11 +193,6 @@ const root = {
 			"type": "Enum"
 		},
 		{
-			"name": "Danaan",
-			"packageName": "tuatha.de.danaan",
-			"type": "Class"
-		},
-		{
 			"name": "ShowcasePanel",
 			"packageName": "tuatha.de.danaan.showcase",
 			"type": "Class"
@@ -375,6 +370,11 @@ const root = {
 		{
 			"name": "TasksPanel",
 			"packageName": "tuatha.de.danaan.task.ui",
+			"type": "Class"
+		},
+		{
+			"name": "Toybox",
+			"packageName": "tuatha.de.danaan",
 			"type": "Class"
 		},
 		{
