@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="f">
+	<body class="k">
 		<header class="g" date="2026-12-12">
-			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
-			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+			<h1 class="h"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="i"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,85 +35,85 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="j"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="a"></nav>
-		<article class="Z" id="Article">
-			<section class="e"><code class="M">tuatha.de.danaan.mpv</code>
-				<h2 class="Class s"><code class="KB">MpvNative</code></h2>
-				<div class="b"></div><span class="A"><p>Downloads and loads the libmpv native library.</p><p>
+		<nav class="m"></nav>
+		<article class="U" id="Article">
+			<section class="AB"><code class="O">tuatha.de.danaan.mpv</code>
+				<h2 class="Class IB"><code class="p">MpvNative</code></h2>
+				<div class="LB"></div><span class="A"><p>Downloads and loads the libmpv native library.</p><p>
 Danaan does not ship the binary. On first use it is downloaded from the official mpv release into
 the application data directory and verified against a pinned SHA-256. A failed download is not
 fatal: video support stays unavailable for the rest of the process and is retried on next start.
 Use <code>-Ddanaan.mpv.path=&lt;directory&gt;</code> to point at an already extracted <code>libmpv-2.dll</code>.
 </p></span></section>
-			<section class="e" id="VERSION">
-				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">VERSION</code><i class="HB"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2><span class="A"><p>The pinned mpv release.</p></span></section>
-			<section class="e" id="LIBRARY">
-				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="KB">LIBRARY</code><i class="HB"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2><span class="A"><p>The native library file name inside the release archive.</p></span></section>
-			<section class="e" id="bindings()">
-				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">bindings</code><code class="BB">()</code><i class="HB"><code><a aria-label="tuatha.de.danaan.mpv.MpvBindings" href="api/tuatha.de.danaan.mpv.MpvBindings.html">MpvBindings</a></code></i></h2>
-				<table class="Y">
-					<tr class="d">
+			<section class="AB" id="VERSION">
+				<h2 class="K"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="p">VERSION</code><i class="W"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2><span class="A"><p>The pinned mpv release.</p></span></section>
+			<section class="AB" id="LIBRARY">
+				<h2 class="K"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="p">LIBRARY</code><i class="W"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2><span class="A"><p>The native library file name inside the release archive.</p></span></section>
+			<section class="AB" id="bindings()">
+				<h2 class="K"><i class="STATIC PUBLIC"></i><code class="p">bindings</code><code class="a">()</code><i class="W"><code><a aria-label="tuatha.de.danaan.mpv.MpvBindings" href="api/tuatha.de.danaan.mpv.MpvBindings.html">MpvBindings</a></code></i></h2>
+				<table class="HB">
+					<tr class="y">
 						<td><code><a aria-label="tuatha.de.danaan.mpv.MpvBindings" href="api/tuatha.de.danaan.mpv.MpvBindings.html">MpvBindings</a></code></td>
 						<td><span><p>the bindings</p></span></td>
 					</tr>
 				</table><span class="A"><p>Returns the native bindings, downloading and linking the library on first use.</p></span></section>
-			<section class="e" id="isAvailable()">
-				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">isAvailable</code><code class="BB">()</code><i class="HB"><code>boolean</code></i></h2>
-				<table class="Y">
-					<tr class="d">
+			<section class="AB" id="isAvailable()">
+				<h2 class="K"><i class="STATIC PUBLIC"></i><code class="p">isAvailable</code><code class="a">()</code><i class="W"><code>boolean</code></i></h2>
+				<table class="HB">
+					<tr class="y">
 						<td><code>boolean</code></td>
 						<td><span><p>true when libmpv is linked and ready</p></span></td>
 					</tr>
 				</table><span class="A"><p>Tests whether the native library can be used.</p></span></section>
-			<section class="e" id="failure()">
-				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">failure</code><code class="BB">()</code><i class="HB"><code><a aria-label="java.lang.Throwable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Throwable.html">Throwable</a></code></i></h2>
-				<table class="Y">
-					<tr class="d">
+			<section class="AB" id="failure()">
+				<h2 class="K"><i class="STATIC PUBLIC"></i><code class="p">failure</code><code class="a">()</code><i class="W"><code><a aria-label="java.lang.Throwable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Throwable.html">Throwable</a></code></i></h2>
+				<table class="HB">
+					<tr class="y">
 						<td><code><a aria-label="java.lang.Throwable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Throwable.html">Throwable</a></code></td>
 						<td><span><p>the failure or null</p></span></td>
 					</tr>
 				</table><span class="A"><p>Returns the last loading failure, if any.</p></span></section>
-			<section class="e" id="sha256(java.nio.file.Path)">
-				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="KB">sha256</code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="HB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="Y">
-					<tr class="IB">
+			<section class="AB" id="sha256(java.nio.file.Path)">
+				<h2 class="K"><i class="STATIC PUBLIC"></i><code class="p">sha256</code><code class="a">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="W"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="HB">
+					<tr class="GB">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code></td>
 						<td><span><p>a file</p></span></td>
 					</tr>
-					<tr class="d">
+					<tr class="y">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td><span><p>the lower-case hex digest</p></span></td>
 					</tr>
-					<tr class="l">
+					<tr class="R">
 						<td><code><a aria-label="java.io.IOException 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/IOException.html">IOException</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Computes the SHA-256 digest of a file.</p></span></section>
 		</article>
-		<aside class="P">
-			<div class="v">
-				<h5 class="N">Static Fields</h5>
+		<aside class="n">
+			<div class="Q">
+				<h5 class="EB">Static Fields</h5>
 				<ul>
-					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/tuatha.de.danaan.mpv.MpvNative.html#VERSION">VERSION</a></code><i class="o"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
-					<li class="FB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/tuatha.de.danaan.mpv.MpvNative.html#LIBRARY">LIBRARY</a></code><i class="o"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="N"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.mpv.MpvNative.html#VERSION">VERSION</a></code><i class="o"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="N"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.mpv.MpvNative.html#LIBRARY">LIBRARY</a></code><i class="o"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
 				</ul>
-				<h5 class="N">Static Methods</h5>
+				<h5 class="EB">Static Methods</h5>
 				<ul>
-					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.mpv.MpvNative.html#bindings()">bindings</a></code><code class="BB">()</code><i class="o"><code><a aria-label="tuatha.de.danaan.mpv.MpvBindings" href="api/tuatha.de.danaan.mpv.MpvBindings.html">MpvBindings</a></code></i></li>
-					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.mpv.MpvNative.html#isAvailable()">isAvailable</a></code><code class="BB">()</code><i class="o"><code>boolean</code></i></li>
-					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.mpv.MpvNative.html#failure()">failure</a></code><code class="BB">()</code><i class="o"><code><a aria-label="java.lang.Throwable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Throwable.html">Throwable</a></code></i></li>
-					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.mpv.MpvNative.html#sha256(java.nio.file.Path)">sha256</a></code><code class="BB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="N"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.mpv.MpvNative.html#bindings()">bindings</a></code><code class="a">()</code><i class="o"><code><a aria-label="tuatha.de.danaan.mpv.MpvBindings" href="api/tuatha.de.danaan.mpv.MpvBindings.html">MpvBindings</a></code></i></li>
+					<li class="N"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.mpv.MpvNative.html#isAvailable()">isAvailable</a></code><code class="a">()</code><i class="o"><code>boolean</code></i></li>
+					<li class="N"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.mpv.MpvNative.html#failure()">failure</a></code><code class="a">()</code><i class="o"><code><a aria-label="java.lang.Throwable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Throwable.html">Throwable</a></code></i></li>
+					<li class="N"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.mpv.MpvNative.html#sha256(java.nio.file.Path)">sha256</a></code><code class="a">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="o"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="h">
+		<footer class="l">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="f">
+	<body class="k">
 		<header class="g" date="2026-12-12">
-			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
-			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+			<h1 class="h"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="i"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,18 +35,18 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="j"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="a"></nav>
-		<article class="Z" id="Article">
-			<section class="e"><code class="M">laevatain.api</code>
-				<h2 class="Interface s"><code class="KB">SizeHelper</code><code class="BB">&lt;<code>C</code>&gt;</code></h2>
-				<div class="b">
+		<nav class="m"></nav>
+		<article class="U" id="Article">
+			<section class="AB"><code class="O">laevatain.api</code>
+				<h2 class="Interface IB"><code class="p">SizeHelper</code><code class="a">&lt;<code>C</code>&gt;</code></h2>
+				<div class="LB">
 					<ul class="E F">
 						<li><code>C</code><code class="extends"><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></code><span><p>the concrete component type returned by every helper, so chains keep the caller&apos;s type</p></span></li>
 					</ul>
@@ -97,158 +97,158 @@ preferred size, so <code><a aria-label="laevatain.api.SizeHelper" href="api/laev
 Passing null to a size helper restores the look and feel&apos;s default. Dimensions are copied on the
 way in, so a caller cannot change a component later by mutating its own <code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code>.
 </p></span></section>
-			<section class="e" id="preferredSize(int,int)">
-				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">preferredSize</code><code class="BB">(<code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="HB"><code>C</code></i></h2>
-				<table class="Y">
-					<tr class="IB">
+			<section class="AB" id="preferredSize(int,int)">
+				<h2 class="K"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="p">preferredSize</code><code class="a">(<code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="W"><code>C</code></i></h2>
+				<table class="HB">
+					<tr class="GB">
 						<td><code>int</code><code class="parameterName">width</code></td>
 						<td><span><p>the preferred width in pixels</p></span></td>
 					</tr>
-					<tr class="IB">
+					<tr class="GB">
 						<td><code>int</code><code class="parameterName">height</code></td>
 						<td><span><p>the preferred height in pixels</p></span></td>
 					</tr>
-					<tr class="d">
+					<tr class="y">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Sets the preferred size.</p></span></section>
-			<section class="e" id="preferredSize(java.awt.Dimension)">
-				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">preferredSize</code><code class="BB">(<code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code><code class="parameterName">size</code>)</code><i class="HB"><code>C</code></i></h2>
-				<table class="Y">
-					<tr class="IB">
+			<section class="AB" id="preferredSize(java.awt.Dimension)">
+				<h2 class="K"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="p">preferredSize</code><code class="a">(<code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code><code class="parameterName">size</code>)</code><i class="W"><code>C</code></i></h2>
+				<table class="HB">
+					<tr class="GB">
 						<td><code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code><code class="parameterName">size</code></td>
 						<td><span><p>the preferred size, or null to restore the default</p></span></td>
 					</tr>
-					<tr class="d">
+					<tr class="y">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Sets the preferred size, copying the supplied dimension.</p></span></section>
-			<section class="e" id="minimumSize(int,int)">
-				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">minimumSize</code><code class="BB">(<code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="HB"><code>C</code></i></h2>
-				<table class="Y">
-					<tr class="IB">
+			<section class="AB" id="minimumSize(int,int)">
+				<h2 class="K"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="p">minimumSize</code><code class="a">(<code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="W"><code>C</code></i></h2>
+				<table class="HB">
+					<tr class="GB">
 						<td><code>int</code><code class="parameterName">width</code></td>
 						<td><span><p>the minimum width in pixels</p></span></td>
 					</tr>
-					<tr class="IB">
+					<tr class="GB">
 						<td><code>int</code><code class="parameterName">height</code></td>
 						<td><span><p>the minimum height in pixels</p></span></td>
 					</tr>
-					<tr class="d">
+					<tr class="y">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Sets the minimum size.</p></span></section>
-			<section class="e" id="minimumSize(java.awt.Dimension)">
-				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">minimumSize</code><code class="BB">(<code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code><code class="parameterName">size</code>)</code><i class="HB"><code>C</code></i></h2>
-				<table class="Y">
-					<tr class="IB">
+			<section class="AB" id="minimumSize(java.awt.Dimension)">
+				<h2 class="K"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="p">minimumSize</code><code class="a">(<code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code><code class="parameterName">size</code>)</code><i class="W"><code>C</code></i></h2>
+				<table class="HB">
+					<tr class="GB">
 						<td><code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code><code class="parameterName">size</code></td>
 						<td><span><p>the minimum size, or null to restore the default</p></span></td>
 					</tr>
-					<tr class="d">
+					<tr class="y">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Sets the minimum size, copying the supplied dimension.</p></span></section>
-			<section class="e" id="maximumSize(int,int)">
-				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">maximumSize</code><code class="BB">(<code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="HB"><code>C</code></i></h2>
-				<table class="Y">
-					<tr class="IB">
+			<section class="AB" id="maximumSize(int,int)">
+				<h2 class="K"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="p">maximumSize</code><code class="a">(<code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="W"><code>C</code></i></h2>
+				<table class="HB">
+					<tr class="GB">
 						<td><code>int</code><code class="parameterName">width</code></td>
 						<td><span><p>the maximum width in pixels</p></span></td>
 					</tr>
-					<tr class="IB">
+					<tr class="GB">
 						<td><code>int</code><code class="parameterName">height</code></td>
 						<td><span><p>the maximum height in pixels</p></span></td>
 					</tr>
-					<tr class="d">
+					<tr class="y">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Sets the maximum size.</p></span></section>
-			<section class="e" id="maximumSize(java.awt.Dimension)">
-				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">maximumSize</code><code class="BB">(<code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code><code class="parameterName">size</code>)</code><i class="HB"><code>C</code></i></h2>
-				<table class="Y">
-					<tr class="IB">
+			<section class="AB" id="maximumSize(java.awt.Dimension)">
+				<h2 class="K"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="p">maximumSize</code><code class="a">(<code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code><code class="parameterName">size</code>)</code><i class="W"><code>C</code></i></h2>
+				<table class="HB">
+					<tr class="GB">
 						<td><code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code><code class="parameterName">size</code></td>
 						<td><span><p>the maximum size, or null to restore the default</p></span></td>
 					</tr>
-					<tr class="d">
+					<tr class="y">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Sets the maximum size, copying the supplied dimension.</p></span></section>
-			<section class="e" id="fixedWidth(int)">
-				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">fixedWidth</code><code class="BB">(<code>int</code><code class="parameterName">width</code>)</code><i class="HB"><code>C</code></i></h2>
-				<table class="Y">
-					<tr class="IB">
+			<section class="AB" id="fixedWidth(int)">
+				<h2 class="K"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="p">fixedWidth</code><code class="a">(<code>int</code><code class="parameterName">width</code>)</code><i class="W"><code>C</code></i></h2>
+				<table class="HB">
+					<tr class="GB">
 						<td><code>int</code><code class="parameterName">width</code></td>
 						<td><span><p>the fixed width in pixels</p></span></td>
 					</tr>
-					<tr class="d">
+					<tr class="y">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Pins the width to one value while keeping the current preferred height. A layout can then
 grow or shrink the component vertically but never horizontally.</p></span></section>
-			<section class="e" id="fixedHeight(int)">
-				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">fixedHeight</code><code class="BB">(<code>int</code><code class="parameterName">height</code>)</code><i class="HB"><code>C</code></i></h2>
-				<table class="Y">
-					<tr class="IB">
+			<section class="AB" id="fixedHeight(int)">
+				<h2 class="K"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="p">fixedHeight</code><code class="a">(<code>int</code><code class="parameterName">height</code>)</code><i class="W"><code>C</code></i></h2>
+				<table class="HB">
+					<tr class="GB">
 						<td><code>int</code><code class="parameterName">height</code></td>
 						<td><span><p>the fixed height in pixels</p></span></td>
 					</tr>
-					<tr class="d">
+					<tr class="y">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Pins the height to one value while keeping the current preferred width.</p></span></section>
-			<section class="e" id="alignmentX(float)">
-				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">alignmentX</code><code class="BB">(<code>float</code><code class="parameterName">alignment</code>)</code><i class="HB"><code>C</code></i></h2>
-				<table class="Y">
-					<tr class="IB">
+			<section class="AB" id="alignmentX(float)">
+				<h2 class="K"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="p">alignmentX</code><code class="a">(<code>float</code><code class="parameterName">alignment</code>)</code><i class="W"><code>C</code></i></h2>
+				<table class="HB">
+					<tr class="GB">
 						<td><code>float</code><code class="parameterName">alignment</code></td>
 						<td><span><p>the alignment, e.g. <code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html#LEFT_ALIGNMENT">java.awt.Component#LEFT_ALIGNMENT</a></code></p></span></td>
 					</tr>
-					<tr class="d">
+					<tr class="y">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Sets the horizontal alignment used by <code><a aria-label="javax.swing.BoxLayout 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/BoxLayout.html">javax.swing.BoxLayout</a></code> and similar managers.</p></span></section>
-			<section class="e" id="alignmentY(float)">
-				<h2 class="r"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">alignmentY</code><code class="BB">(<code>float</code><code class="parameterName">alignment</code>)</code><i class="HB"><code>C</code></i></h2>
-				<table class="Y">
-					<tr class="IB">
+			<section class="AB" id="alignmentY(float)">
+				<h2 class="K"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="p">alignmentY</code><code class="a">(<code>float</code><code class="parameterName">alignment</code>)</code><i class="W"><code>C</code></i></h2>
+				<table class="HB">
+					<tr class="GB">
 						<td><code>float</code><code class="parameterName">alignment</code></td>
 						<td><span><p>the alignment, e.g. <code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html#TOP_ALIGNMENT">java.awt.Component#TOP_ALIGNMENT</a></code></p></span></td>
 					</tr>
-					<tr class="d">
+					<tr class="y">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Sets the vertical alignment used by <code><a aria-label="javax.swing.BoxLayout 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/BoxLayout.html">javax.swing.BoxLayout</a></code> and similar managers.</p></span></section>
 		</article>
-		<aside class="P">
-			<div class="v">
-				<h5 class="N">Methods</h5>
+		<aside class="n">
+			<div class="Q">
+				<h5 class="EB">Methods</h5>
 				<ul>
-					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#preferredSize(int,int)">preferredSize</a></code><code class="BB">(<code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="o"><code>C</code></i></li>
-					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#preferredSize(java.awt.Dimension)">preferredSize</a></code><code class="BB">(<code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code><code class="parameterName">size</code>)</code><i class="o"><code>C</code></i></li>
-					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#minimumSize(int,int)">minimumSize</a></code><code class="BB">(<code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="o"><code>C</code></i></li>
-					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#minimumSize(java.awt.Dimension)">minimumSize</a></code><code class="BB">(<code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code><code class="parameterName">size</code>)</code><i class="o"><code>C</code></i></li>
-					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#maximumSize(int,int)">maximumSize</a></code><code class="BB">(<code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="o"><code>C</code></i></li>
-					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#maximumSize(java.awt.Dimension)">maximumSize</a></code><code class="BB">(<code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code><code class="parameterName">size</code>)</code><i class="o"><code>C</code></i></li>
-					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#fixedWidth(int)">fixedWidth</a></code><code class="BB">(<code>int</code><code class="parameterName">width</code>)</code><i class="o"><code>C</code></i></li>
-					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#fixedHeight(int)">fixedHeight</a></code><code class="BB">(<code>int</code><code class="parameterName">height</code>)</code><i class="o"><code>C</code></i></li>
-					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#alignmentX(float)">alignmentX</a></code><code class="BB">(<code>float</code><code class="parameterName">alignment</code>)</code><i class="o"><code>C</code></i></li>
-					<li class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#alignmentY(float)">alignmentY</a></code><code class="BB">(<code>float</code><code class="parameterName">alignment</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="N"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#preferredSize(int,int)">preferredSize</a></code><code class="a">(<code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="N"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#preferredSize(java.awt.Dimension)">preferredSize</a></code><code class="a">(<code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code><code class="parameterName">size</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="N"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#minimumSize(int,int)">minimumSize</a></code><code class="a">(<code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="N"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#minimumSize(java.awt.Dimension)">minimumSize</a></code><code class="a">(<code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code><code class="parameterName">size</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="N"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#maximumSize(int,int)">maximumSize</a></code><code class="a">(<code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="N"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#maximumSize(java.awt.Dimension)">maximumSize</a></code><code class="a">(<code><a aria-label="java.awt.Dimension 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Dimension.html">Dimension</a></code><code class="parameterName">size</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="N"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#fixedWidth(int)">fixedWidth</a></code><code class="a">(<code>int</code><code class="parameterName">width</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="N"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#fixedHeight(int)">fixedHeight</a></code><code class="a">(<code>int</code><code class="parameterName">height</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="N"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#alignmentX(float)">alignmentX</a></code><code class="a">(<code>float</code><code class="parameterName">alignment</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="N"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.SizeHelper.html#alignmentY(float)">alignmentY</a></code><code class="a">(<code>float</code><code class="parameterName">alignment</code>)</code><i class="o"><code>C</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="h">
+		<footer class="l">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="f">
+	<body class="k">
 		<header class="g" date="2026-12-12">
-			<h1 class="z"><a href="index.html"><code>Danaan</code></a></h1>
-			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+			<h1 class="h"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="i"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,18 +35,18 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="j"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="a"></nav>
-		<article class="Z" id="Article">
-			<section class="e"><code class="M">tuatha.de.danaan.media.ui</code>
-				<h2 class="Class s"><code class="KB">ThumbnailCache</code></h2>
-				<div class="b">
+		<nav class="m"></nav>
+		<article class="U" id="Article">
+			<section class="AB"><code class="O">tuatha.de.danaan.media.ui</code>
+				<h2 class="Class IB"><code class="p">ThumbnailCache</code></h2>
+				<div class="LB">
 					<ul class="E H">
 						<li><code><a aria-label="java.lang.AutoCloseable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/AutoCloseable.html">AutoCloseable</a></code></li>
 					</ul>
@@ -54,105 +54,105 @@
 The cache key includes the file modification time, so a photo which is edited on disk gets a
 fresh entry instead of keeping the stale thumbnail.
 </p></span></section>
-			<section class="e" id="ThumbnailCache(tuatha.de.danaan.media.store.Library)">
-				<h2 class="r"><i class="PUBLIC"></i><code class="KB">ThumbnailCache</code><code class="BB">(<code><a aria-label="tuatha.de.danaan.media.store.Library" href="api/tuatha.de.danaan.media.store.Library.html">Library</a></code><code class="parameterName">library</code>)</code></h2>
-				<table class="Y">
-					<tr class="IB">
+			<section class="AB" id="ThumbnailCache(tuatha.de.danaan.media.store.Library)">
+				<h2 class="K"><i class="PUBLIC"></i><code class="p">ThumbnailCache</code><code class="a">(<code><a aria-label="tuatha.de.danaan.media.store.Library" href="api/tuatha.de.danaan.media.store.Library.html">Library</a></code><code class="parameterName">library</code>)</code></h2>
+				<table class="HB">
+					<tr class="GB">
 						<td><code><a aria-label="tuatha.de.danaan.media.store.Library" href="api/tuatha.de.danaan.media.store.Library.html">Library</a></code><code class="parameterName">library</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="e" id="get(long,long)">
-				<h2 class="r"><i class="PUBLIC"></i><code class="KB">get</code><code class="BB">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">modifiedAt</code>)</code><i class="HB"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
-				<table class="Y">
-					<tr class="IB">
+			<section class="AB" id="get(long,long)">
+				<h2 class="K"><i class="PUBLIC"></i><code class="p">get</code><code class="a">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">modifiedAt</code>)</code><i class="W"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
+				<table class="HB">
+					<tr class="GB">
 						<td><code>long</code><code class="parameterName">photoId</code></td>
 						<td><span><p>a photo identifier</p></span></td>
 					</tr>
-					<tr class="IB">
+					<tr class="GB">
 						<td><code>long</code><code class="parameterName">modifiedAt</code></td>
 						<td><span><p>the modification time of the source file</p></span></td>
 					</tr>
-					<tr class="d">
+					<tr class="y">
 						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></td>
 						<td><span><p>the image, or null while it is loading or absent</p></span></td>
 					</tr>
 				</table><span class="A"><p>Returns a cached thumbnail without blocking.</p></span></section>
-			<section class="e" id="request(long,long,java.lang.Runnable)">
-				<h2 class="r"><i class="PUBLIC"></i><code class="KB">request</code><code class="BB">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">modifiedAt</code>, <code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">whenLoaded</code>)</code><i class="HB"><code>void</code></i></h2>
-				<table class="Y">
-					<tr class="IB">
+			<section class="AB" id="request(long,long,java.lang.Runnable)">
+				<h2 class="K"><i class="PUBLIC"></i><code class="p">request</code><code class="a">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">modifiedAt</code>, <code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">whenLoaded</code>)</code><i class="W"><code>void</code></i></h2>
+				<table class="HB">
+					<tr class="GB">
 						<td><code>long</code><code class="parameterName">photoId</code></td>
 						<td><span><p>a photo identifier</p></span></td>
 					</tr>
-					<tr class="IB">
+					<tr class="GB">
 						<td><code>long</code><code class="parameterName">modifiedAt</code></td>
 						<td><span><p>the modification time of the source file</p></span></td>
 					</tr>
-					<tr class="IB">
+					<tr class="GB">
 						<td><code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">whenLoaded</code></td>
 						<td><span><p>a callback, may be null</p></span></td>
 					</tr>
 				</table><span class="A"><p>Requests a thumbnail and calls <code>whenLoaded</code> on the event dispatch thread.</p></span></section>
-			<section class="e" id="warm(java.util.List,int)">
-				<h2 class="r"><i class="PUBLIC"></i><code class="KB">warm</code><code class="BB">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code>, <code>int</code><code class="parameterName">limit</code>)</code><i class="HB"><code>void</code></i></h2>
-				<table class="Y">
-					<tr class="IB">
+			<section class="AB" id="warm(java.util.List,int)">
+				<h2 class="K"><i class="PUBLIC"></i><code class="p">warm</code><code class="a">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code>, <code>int</code><code class="parameterName">limit</code>)</code><i class="W"><code>void</code></i></h2>
+				<table class="HB">
+					<tr class="GB">
 						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code></td>
 						<td><span><p>the photos in display order</p></span></td>
 					</tr>
-					<tr class="IB">
+					<tr class="GB">
 						<td><code>int</code><code class="parameterName">limit</code></td>
 						<td><span><p>the maximum number to warm</p></span></td>
 					</tr>
 				</table><span class="A"><p>Decodes the first thumbnails of a view before the grid paints it. This runs on the refresh
 thread, so the first frame already has images instead of showing empty cells for a moment.
 Only a bounded prefix is warmed: scrolling still loads the rest lazily.</p></span></section>
-			<section class="e" id="warm(java.util.List,int,int)">
-				<h2 class="r"><i class="PUBLIC"></i><code class="KB">warm</code><code class="BB">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code>, <code>int</code><code class="parameterName">from</code>, <code>int</code><code class="parameterName">limit</code>)</code><i class="HB"><code>void</code></i></h2>
-				<table class="Y">
-					<tr class="IB">
+			<section class="AB" id="warm(java.util.List,int,int)">
+				<h2 class="K"><i class="PUBLIC"></i><code class="p">warm</code><code class="a">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code>, <code>int</code><code class="parameterName">from</code>, <code>int</code><code class="parameterName">limit</code>)</code><i class="W"><code>void</code></i></h2>
+				<table class="HB">
+					<tr class="GB">
 						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code></td>
 						<td><span><p>the photos in display order</p></span></td>
 					</tr>
-					<tr class="IB">
+					<tr class="GB">
 						<td><code>int</code><code class="parameterName">from</code></td>
 						<td><span><p>the first index to warm</p></span></td>
 					</tr>
-					<tr class="IB">
+					<tr class="GB">
 						<td><code>int</code><code class="parameterName">limit</code></td>
 						<td><span><p>the maximum number to warm</p></span></td>
 					</tr>
 				</table><span class="A"><p>Same as <code><a aria-label="tuatha.de.danaan.media.ui.ThumbnailCache" href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html#warm(java.util.List,int)">#warm(List, int)</a></code> but starts at an arbitrary row, e.g. the folder restored at
 startup which may be far down the list.</p></span></section>
-			<section class="e" id="retryMissing()">
-				<h2 class="r"><i class="PUBLIC"></i><code class="KB">retryMissing</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2><span class="A"><p>Allows thumbnails which were previously absent to be requested again.</p></span></section>
-			<section class="e" id="clear()">
-				<h2 class="r"><i class="PUBLIC"></i><code class="KB">clear</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2><span class="A"><p>Drops every cached image, for example after a re-import.</p></span></section>
-			<section class="e" id="close()">
-				<h2 class="r"><i class="OVERRIDE PUBLIC"></i><code class="KB">close</code><code class="BB">()</code><i class="HB"><code>void</code></i></h2>
+			<section class="AB" id="retryMissing()">
+				<h2 class="K"><i class="PUBLIC"></i><code class="p">retryMissing</code><code class="a">()</code><i class="W"><code>void</code></i></h2><span class="A"><p>Allows thumbnails which were previously absent to be requested again.</p></span></section>
+			<section class="AB" id="clear()">
+				<h2 class="K"><i class="PUBLIC"></i><code class="p">clear</code><code class="a">()</code><i class="W"><code>void</code></i></h2><span class="A"><p>Drops every cached image, for example after a re-import.</p></span></section>
+			<section class="AB" id="close()">
+				<h2 class="K"><i class="OVERRIDE PUBLIC"></i><code class="p">close</code><code class="a">()</code><i class="W"><code>void</code></i></h2>
 			</section>
 		</article>
-		<aside class="P">
-			<div class="v">
-				<h5 class="N">Constructors</h5>
+		<aside class="n">
+			<div class="Q">
+				<h5 class="EB">Constructors</h5>
 				<ul>
-					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html#ThumbnailCache(tuatha.de.danaan.media.store.Library)">ThumbnailCache</a></code><code class="BB">(<code><a aria-label="tuatha.de.danaan.media.store.Library" href="api/tuatha.de.danaan.media.store.Library.html">Library</a></code><code class="parameterName">library</code>)</code></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html#ThumbnailCache(tuatha.de.danaan.media.store.Library)">ThumbnailCache</a></code><code class="a">(<code><a aria-label="tuatha.de.danaan.media.store.Library" href="api/tuatha.de.danaan.media.store.Library.html">Library</a></code><code class="parameterName">library</code>)</code></li>
 				</ul>
-				<h5 class="N">Methods</h5>
+				<h5 class="EB">Methods</h5>
 				<ul>
-					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html#get(long,long)">get</a></code><code class="BB">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">modifiedAt</code>)</code><i class="o"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
-					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html#request(long,long,java.lang.Runnable)">request</a></code><code class="BB">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">modifiedAt</code>, <code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">whenLoaded</code>)</code><i class="o"><code>void</code></i></li>
-					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html#warm(java.util.List,int)">warm</a></code><code class="BB">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code>, <code>int</code><code class="parameterName">limit</code>)</code><i class="o"><code>void</code></i></li>
-					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html#warm(java.util.List,int,int)">warm</a></code><code class="BB">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code>, <code>int</code><code class="parameterName">from</code>, <code>int</code><code class="parameterName">limit</code>)</code><i class="o"><code>void</code></i></li>
-					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html#retryMissing()">retryMissing</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
-					<li class="FB"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html#clear()">clear</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
-					<li class="FB"><i class="OVERRIDE PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html#close()">close</a></code><code class="BB">()</code><i class="o"><code>void</code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html#get(long,long)">get</a></code><code class="a">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">modifiedAt</code>)</code><i class="o"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html#request(long,long,java.lang.Runnable)">request</a></code><code class="a">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">modifiedAt</code>, <code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">whenLoaded</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html#warm(java.util.List,int)">warm</a></code><code class="a">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code>, <code>int</code><code class="parameterName">limit</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html#warm(java.util.List,int,int)">warm</a></code><code class="a">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.media.Photo" href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code>, <code>int</code><code class="parameterName">from</code>, <code>int</code><code class="parameterName">limit</code>)</code><i class="o"><code>void</code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html#retryMissing()">retryMissing</a></code><code class="a">()</code><i class="o"><code>void</code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html#clear()">clear</a></code><code class="a">()</code><i class="o"><code>void</code></i></li>
+					<li class="N"><i class="OVERRIDE PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html#close()">close</a></code><code class="a">()</code><i class="o"><code>void</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="h">
+		<footer class="l">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
