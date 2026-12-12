@@ -40,9 +40,8 @@ import tuatha.de.danaan.setting.NotificationSettings;
 /**
  * The application entry point.
  */
-public final class Danaan {
+public final class Toybox {
 
-    /** The product version. */
     public static final String VERSION = "1.0";
 
     /** Loopback port used to detect an already running instance. */
@@ -54,14 +53,14 @@ public final class Danaan {
 
     private static String[] launchArgs = new String[0];
 
-    private Danaan() {
+    private Toybox() {
     }
 
     /** Binds the instance port and watches for a newer process asking this one to exit. */
     private static boolean claimInstance() {
         try {
             instanceSocket = new ServerSocket(INSTANCE_PORT, 1, InetAddress.getLoopbackAddress());
-            Thread watcher = new Thread(Danaan::watchForNewerInstance, "danaan-single-instance");
+            Thread watcher = new Thread(Toybox::watchForNewerInstance, "danaan-single-instance");
             watcher.setDaemon(true);
             watcher.start();
             return true;
@@ -111,7 +110,7 @@ public final class Danaan {
             }
             command.add("-cp");
             command.add(System.getProperty("java.class.path"));
-            command.add(Danaan.class.getName());
+            command.add(Toybox.class.getName());
             command.addAll(Arrays.asList(launchArgs));
             new ProcessBuilder(command).start();
             if (window != null) {

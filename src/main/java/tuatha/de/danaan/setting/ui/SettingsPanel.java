@@ -283,7 +283,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             int restart = JOptionPane.showConfirmDialog(this, I.translate("Settings imported. Restart Danaan to apply every setting?")
                     .get(), I.translate("Import settings").get(), JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
             if (restart == JOptionPane.YES_OPTION) {
-                tuatha.de.danaan.Danaan.restart();
+                tuatha.de.danaan.Toybox.restart();
             }
         } catch (IOException e) {
             I.error("danaan", e);
@@ -972,7 +972,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                                 .get(), JOptionPane.INFORMATION_MESSAGE));
         check.setFont(Theme.font(Font.PLAIN, 12));
         ARXButton restart = new ARXButton(I.translate("Restart"), Icons
-                .refresh(14, Theme.ACCENT_DARK), ARXButton.Variant.TINTED, tuatha.de.danaan.Danaan::restart);
+                .refresh(14, Theme.ACCENT_DARK), ARXButton.Variant.TINTED, tuatha.de.danaan.Toybox::restart);
         restart.setFont(Theme.font(Font.PLAIN, 12));
         ARXSettingsPane.Section section = pane.addSection(SYSTEM, ARXSettingsPane.Text.of("System"), ARXSettingsPane.Text
                 .of("Check for updates, view application details or restart Danaan."), Icons.settings());
@@ -990,7 +990,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                         .of("Save your changes and restart Danaan."), restart)
                 .keywords("restart", "reboot", "reload"));
         rows.add(ARXSettingsPane
-                .row(ARXSettingsPane.Text.of("Application"), "", ARXSettingsPane.value("Danaan " + tuatha.de.danaan.Danaan.VERSION + " (2026-11-24)"))
+                .row(ARXSettingsPane.Text.of("Application"), "", ARXSettingsPane.value("Danaan " + tuatha.de.danaan.Toybox.VERSION + " (2026-11-24)"))
                 .keywords("version", "build", "about"));
         rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("Operating system"), "", ARXSettingsPane
                 .value(System.getProperty("os.name") + " " + System.getProperty("os.arch") + " " + System.getProperty("os.version")))

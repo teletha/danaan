@@ -93,7 +93,7 @@ import laevatain.component.ARXTextField;
 import laevatain.preference.Icons;
 import laevatain.preference.Preferences;
 import laevatain.preference.Theme;
-import tuatha.de.danaan.Danaan;
+import tuatha.de.danaan.Toybox;
 import tuatha.de.danaan.file.WindowsDisplayMode;
 import tuatha.de.danaan.file.WindowsShellExecute;
 import tuatha.de.danaan.setting.FavoriteFolders;
@@ -653,7 +653,7 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
                 }
                 case RESTART -> {
                     hideLauncher();
-                    Danaan.restart();
+                    Toybox.restart();
                 }
                 case SCAN -> {
                     input.setText("");

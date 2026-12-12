@@ -1471,7 +1471,7 @@ public final class MainWindow extends JFrame {
                 launcher.toggle();
             }
         }
-        case RESTART -> Danaan.restart();
+        case RESTART -> Toybox.restart();
         case QUIT -> shutdown();
         case SHOW_ALL_PHOTOS -> selectMode(Sidebar.Mode.ALL, -1);
         case SHOW_FAVORITES -> selectMode(Sidebar.Mode.FAVORITES, -1);
