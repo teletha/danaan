@@ -253,6 +253,23 @@ public final class FileOperations {
         });
     }
 
+    /** Creates a cancellable task which moves sources to their explicit destinations. */
+    public Task<Void> moveAsTask(List<Path> sources, List<Path> destinations, boolean replace) {
+        List<Path> requestedSources = List.copyOf(sources);
+        List<Path> requestedDestinations = List.copyOf(destinations);
+        if (requestedSources.size() != requestedDestinations.size()) {
+            throw new IllegalArgumentException("sources and destinations must have the same size");
+        }
+        return Task.of("ファイルを移動", context -> {
+            for (int index = 0; index < requestedSources.size(); index++) {
+                context.checkCancelled();
+                moveTree(requestedSources.get(index), requestedDestinations.get(index), replace);
+                context.progress(index + 1, requestedSources.size(), "ファイルを処理中…");
+            }
+            return null;
+        });
+    }
+
     /** Creates a cancellable move task. */
     public Task<Void> moveTask(List<Path> sources, Path target, boolean replace) {
         List<Path> requested = List.copyOf(sources);
@@ -580,6 +597,48 @@ public final class FileOperations {
                 Files.delete(directory);
             }
             Files.createDirectories(directory);
+        }
+    }
+
+    /** Moves one tree onto its explicit destination, children first-phased by a snapshot listing. */
+    private static void moveTree(Path source, Path destination, boolean replace) throws IOException {
+        if (Files.isDirectory(source, LinkOption.NOFOLLOW_LINKS)) {
+            if (Files.exists(destination) && !Files.isDirectory(destination, LinkOption.NOFOLLOW_LINKS)) {
+                if (!replace) {
+                    throw new IOException("Destination already exists: " + destination);
+                }
+                Files.delete(destination);
+            }
+            Files.createDirectories(destination);
+            List<Path> children;
+            try (var stream = Files.list(source)) {
+                children = stream.toList();
+            }
+            for (Path child : children) {
+                moveTree(child, destination.resolve(child.getFileName()), replace);
+            }
+            // The source directory is empty now; a failure here means not everything moved.
+            Files.delete(source);
+        } else {
+            moveFile(source, destination, replace);
+        }
+    }
+
+    /** Moves one file, retrying without attributes where the provider does not support them. */
+    private static void moveFile(Path source, Path destination, boolean replace) throws IOException {
+        try {
+            if (replace) {
+                Files.move(source, destination, StandardCopyOption.COPY_ATTRIBUTES,
+                        StandardCopyOption.REPLACE_EXISTING);
+            } else {
+                Files.move(source, destination, StandardCopyOption.COPY_ATTRIBUTES);
+            }
+        } catch (UnsupportedOperationException unsupported) {
+            if (replace) {
+                Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING);
+            } else {
+                Files.move(source, destination);
+            }
         }
     }
 

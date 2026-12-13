@@ -125,6 +125,7 @@ import tuatha.de.danaan.file.FileClipboard;
 import tuatha.de.danaan.file.FileLocation;
 import tuatha.de.danaan.file.FileOperations;
 import tuatha.de.danaan.file.FileRename;
+import tuatha.de.danaan.file.FileTransfer;
 import tuatha.de.danaan.file.FileTab;
 import tuatha.de.danaan.file.FileTabs;
 import tuatha.de.danaan.file.WindowsDisplayMode;
@@ -1219,32 +1220,41 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         return chooser.showOpenDialog(this) == ARXFileChooser.APPROVE_OPTION ? chooser.getSelectedFile().toPath() : null;
     }
 
-    private boolean confirmReplace(Path target) {
-        if (!Files.exists(target)) {
-            return false;
+    private void transfer(boolean move) {
+        List<FileBrowser.Entry> entries = selectedEntries();
+        if (entries.isEmpty()) {
+            return;
         }
-        return JOptionPane.showConfirmDialog(this, "同名の項目が既にあります。置換しますか？", "ファイル操作", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
+        if (entries.stream().anyMatch(entry -> FileBrowser.archiveLocation(entry.path()) != null)) {
+            new ARXToast(this).show(ARXToast.Severity.WARNING,
+                    move ? "アーカイブ内の項目は移動できません。" : "アーカイブ内の項目はコピーできません。");
+            return;
+        }
+        TransferDialog.show(this, entries, move, currentFolderPath(), this::executeTransfer);
     }
 
-    private void transfer(boolean move) {
-        List<Path> sources = selectedPaths();
-        if (sources.isEmpty()) {
-            return;
+    /** Runs the plan confirmed in the transfer dialog, using the byte-progress fast path when it applies. */
+    private void executeTransfer(FileTransfer.Plan plan) {
+        boolean move = plan.mode() == FileTransfer.Mode.MOVE;
+        Task<?> task;
+        if (plan.fastPath()) {
+            task = move ? operations.moveTask(plan.sources(), plan.destination(), plan.replace())
+                    : operations.copyTask(plan.sources(), plan.destination(), plan.replace());
+        } else {
+            task = move ? operations.moveAsTask(plan.sources(), plan.destinations(), true)
+                    : operations.copyAsTask(plan.sources(), plan.destinations(), true);
         }
-        Path target = chooseTarget(move ? "Choose the move destination" : "Choose the copy destination");
-        if (target == null) {
-            return;
-        }
-        boolean replace = false;
-        for (Path source : sources) {
-            if (confirmReplace(target.resolve(source.getFileName()))) {
-                replace = true;
-                break;
+        startFileTask(task, move ? "移動" : "コピー", () -> {
+            if (plan.openDestination()) {
+                openFavoriteTab(plan.destination());
             }
-        }
-        Task<?> task = move ? operations.moveTask(sources, target, replace)
-                : operations.copyTask(sources, target, replace);
-        startFileTask(task, move ? "移動" : "コピー");
+        });
+    }
+
+    /** The folder being browsed, or null on the home page. */
+    private Path currentFolderPath() {
+        FileTab active = tabs.active();
+        return active != null && active.current() instanceof FileLocation.Folder folder ? folder.path() : null;
     }
 
     private void copyToClipboard() {

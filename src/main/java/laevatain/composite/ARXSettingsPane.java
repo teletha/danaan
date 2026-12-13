@@ -122,7 +122,9 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
             } else {
                 description.visible(false);
             }
-            add(text, "growx, pushx, shrinkx");
+            // The caption stays at the top even when the control is taller than the text (a
+            // stacked control, for example), instead of drifting to the vertical middle.
+            add(text, "growx, pushx, shrinkx, aligny top");
             // The control keeps its preferred size at the right edge and is centred against the
             // two-line caption, the way the previous east anchor did.
             add(control, "aligny center, w pref!");

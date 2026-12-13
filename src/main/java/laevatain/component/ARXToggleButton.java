@@ -227,10 +227,8 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
     }
 
     private void updateLabels() {
-        Color selectedForeground = isEnabled() ? selectedText() : Theme.MUTED;
-        Color unselectedForeground = isEnabled() ? Theme.ACCENT_DARK : Theme.MUTED;
         for (int index = 0; index < labels.size(); index++) {
-            labels.get(index).setForeground(index == selectedIndex ? selectedForeground : unselectedForeground);
+            labels.get(index).setForeground(index == selectedIndex ? selectedText() : Theme.MUTED);
         }
     }
 
@@ -311,9 +309,12 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
 
             Shape frame = new RoundRectangle2D.Float(0.5f, 0.5f, width - 1f, height - 1f, ARC, ARC);
             float segment = (float) width / items.size();
-            Color accent = isEnabled() ? Theme.ACCENT : Theme.FAINT;
             Color surface = isEnabled() ? Theme.SURFACE : Theme.BACKGROUND;
-            Color unselectedForeground = isEnabled() ? Theme.ACCENT_DARK : Theme.MUTED;
+            // A mild wash of the accent instead of a solid accent block: the selection stays
+            // visible without the hard blue slab the saturated fill used to make.
+            Color selectedFill = isEnabled() ? blend(Theme.ACCENT, surface, 0.30)
+                    : blend(Theme.FAINT, surface, 0.35);
+            Color hoverFill = blend(Theme.ACCENT, surface, 0.12);
 
             g.setColor(surface);
             g.fill(frame);
@@ -321,23 +322,36 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
             if (isEnabled() && hoverIndex >= 0 && hoverIndex != selectedIndex) {
                 Shape old = g.getClip();
                 g.clip(frame);
-                g.setColor(Theme.ACCENT_SOFT);
-                g.fillRect(Math.round(segment * hoverIndex), 0, Math.round(segment), height);
+                g.setColor(hoverFill);
+                int hoverLeft = Math.round(segment * hoverIndex);
+                int hoverRight = Math.round(segment * (hoverIndex + 1));
+                g.fillRect(hoverLeft, 0, Math.max(0, hoverRight - hoverLeft), height);
                 g.setClip(old);
             }
 
             Shape old = g.getClip();
             g.clip(frame);
-            g.setColor(accent);
-            g.fillRect(Math.round(segment * selectedIndex), 0, Math.round(segment), height);
+            g.setColor(selectedFill);
+            int selectedLeft = Math.round(segment * selectedIndex);
+            int selectedRight = Math.round(segment * (selectedIndex + 1));
+            g.fillRect(selectedLeft, 0, Math.max(0, selectedRight - selectedLeft), height);
             g.setClip(old);
 
-            g.setColor(accent);
+            // Hairline dividers between segments: adjacent unselected segments share the
+            // surface fill, so without them the boundaries disappear entirely.
+            g.setColor(Theme.BORDER);
+            g.setStroke(new BasicStroke(1f));
+            for (int index = 1; index < items.size(); index++) {
+                int dividerX = Math.round(segment * index);
+                g.drawLine(dividerX, 1, dividerX, height - 1);
+            }
+
+            g.setColor(Theme.BORDER);
             g.setStroke(new BasicStroke(1.2f));
             g.draw(frame);
 
             if (isFocusOwner()) {
-                g.setColor(unselectedForeground);
+                g.setColor(isEnabled() ? Theme.ACCENT_DARK : Theme.MUTED);
                 g.setStroke(new BasicStroke(1.2f));
                 g.draw(new RoundRectangle2D.Float(3.5f, 3.5f, width - 7f, height - 7f, ARC - 3, ARC - 3));
             }
@@ -346,8 +360,16 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
         }
     }
 
-    private static Color selectedText() {
-        Color color = UIManager.getColor("Button.defaultForeground");
-        return color != null ? color : Color.WHITE;
+    /** The selected segment's label color: the deep accent on its pale wash. */
+    private Color selectedText() {
+        return isEnabled() ? Theme.ACCENT_DARK : Theme.MUTED;
+    }
+
+    /** Mixes {@code foreground} into {@code background} by {@code fraction} (0..1). */
+    private static Color blend(Color foreground, Color background, double fraction) {
+        double t = Math.max(0, Math.min(1, fraction));
+        return new Color((int) Math.round(foreground.getRed() * t + background.getRed() * (1 - t)),
+                (int) Math.round(foreground.getGreen() * t + background.getGreen() * (1 - t)),
+                (int) Math.round(foreground.getBlue() * t + background.getBlue() * (1 - t)));
     }
 }
