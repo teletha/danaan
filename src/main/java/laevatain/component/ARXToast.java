@@ -31,7 +31,9 @@ import java.awt.event.MouseEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.function.Supplier;
 
 import javax.swing.AbstractButton;
 import javax.swing.Icon;
@@ -222,6 +224,18 @@ public final class ARXToast {
     private boolean counted;
 
     private JProgressBar manualProgressBar;
+
+    /** The rows a 詳細 toggle expands into, and the state of that toggle. */
+    private Supplier<List<Detail>> detailProvider;
+
+    private JPanel detailPanel;
+
+    private ARXButton detailToggle;
+
+    private boolean detailsShown;
+
+    /** How many expanded rows fit before the rest are counted instead of listed. */
+    private static final int DETAIL_ROWS = 6;
 
     private ToastText manualStatus;
 
@@ -639,10 +653,27 @@ public final class ARXToast {
 
     /** Shows progress for a task under the given title. */
     public void show(Task<?> task, String title) {
+        show(task, title, null);
+    }
+
+    /**
+     * <p>
+     * Shows progress for a task, offering a 詳細 toggle which expands the notice into one line per item
+     * while it runs. The lines are read from {@code details} on every refresh, so the caller decides
+     * what its work consists of and the toast only draws it.
+     * </p>
+     *
+     * @param task    The task to follow.
+     * @param title   A title, or {@code null} for the task's own.
+     * @param details A source of per-item lines, or {@code null} to show no toggle.
+     */
+    public void show(Task<?> task, String title, Supplier<List<Detail>> details) {
         if (task == null) {
             throw new IllegalArgumentException("task is required");
         }
         clearContent();
+        detailProvider = details;
+        detailsShown = false;
         JPanel panel = content();
         ToastText status = detail(taskStatus(task, "準備中…"));
         JLabel counts = trailingLabel();
@@ -653,7 +684,11 @@ public final class ARXToast {
         JLabel item = itemLabel();
         JLabel percent = percentLabel();
         ARXButton cancel = cancelButton(task::cancel);
-        panel.add(caption(title == null || title.isBlank() ? task.title() : title), "split 3, growx, wmin 0");
+        panel.add(caption(title == null || title.isBlank() ? task.title() : title),
+                details == null ? "split 3, growx, wmin 0" : "split 4, growx, wmin 0");
+        if (details != null) {
+            panel.add(detailToggle(), "right, aligny center, shrinkx 0");
+        }
         panel.add(percent, "right, aligny center, shrinkx 0");
         panel.add(cancel, "right, aligny top, shrinkx 0, wrap");
 
@@ -664,6 +699,10 @@ public final class ARXToast {
         panel.add(secondary, "split 3, growx, wmin 0");
         panel.add(elapsed, "right, aligny center, shrinkx 0");
         panel.add(remaining, "right, aligny center, shrinkx 0, wrap");
+        if (details != null) {
+            detailPanel = detailPanel();
+            panel.add(detailPanel, "growx, wrap");
+        }
 
         open(0);
         // Opening can close a previous toast. Attach the new listeners only after that cleanup,
@@ -674,6 +713,111 @@ public final class ARXToast {
                 task.onDone(done -> applyTaskResult(done, bar, percent, status, counts, item, elapsed, remaining,
                         secondary, cancel)));
         applyTaskProgress(task, bar, percent, counts, item, elapsed, remaining, secondary, cancel);
+    }
+
+    /** One line of the expanded view: the item, how far it got, and where it stands. */
+    public record Detail(String name, String value, int percent, State state) {
+
+        /** Where one item of a running task stands. */
+        public enum State {
+            WAITING, MOVING, DONE, SKIPPED, FAILED
+        }
+
+        /** An item whose outcome the caller does not distinguish. */
+        public static Detail of(String name, String value, int percent) {
+            return new Detail(name, value, percent, percent >= 100 ? State.DONE : percent > 0 ? State.MOVING
+                    : State.WAITING);
+        }
+    }
+
+    private ARXButton detailToggle() {
+        ARXButton button = new ARXButton("詳細", null, ARXButton.Variant.SECONDARY, () -> {
+            detailsShown = !detailsShown;
+            if (detailPanel != null) {
+                detailPanel.setVisible(detailsShown);
+                if (detailsShown) {
+                    refreshDetails();
+                }
+            }
+            detailToggle.setText(detailsShown ? "閉じる" : "詳細");
+            reposition();
+        }).focusable(true).opaque(false);
+        button.setFont(Theme.font(Font.PLAIN, 10));
+        detailToggle = button;
+        return button;
+    }
+
+    private JPanel detailPanel() {
+        JPanel panel = new JPanel(new MigLayout("wrap 3, insets 0, gapx 6, ax left", "[grow 100, fill][][shrink 0]", ""));
+        panel.setOpaque(false);
+        panel.setVisible(false);
+        return panel;
+    }
+
+    /** Rebuilds the expanded rows: what is moving and what went wrong first, finished items last. */
+    private void refreshDetails() {
+        if (detailPanel == null || detailProvider == null) {
+            return;
+        }
+        List<Detail> details;
+        try {
+            details = detailProvider.get();
+        } catch (RuntimeException ignored) {
+            // A detail source which is mid-update simply keeps the rows it had a moment ago.
+            return;
+        }
+        detailPanel.removeAll();
+        List<Detail> shown = details.stream().sorted(Comparator.comparingInt(detail -> switch (detail.state()) {
+        case MOVING, FAILED, SKIPPED -> 0;
+        case WAITING -> 1;
+        case DONE -> 2;
+        })).limit(DETAIL_ROWS).toList();
+        for (Detail detail : shown) {
+            detailPanel.add(detailName(detail.name()), "growx, wmin 0");
+            detailPanel.add(detailBar(detail.percent(), detail.state()), "shrinkx 0");
+            detailPanel.add(detailValue(detail.value()), "shrinkx 0, wrap");
+        }
+        if (details.size() > shown.size()) {
+            JLabel rest = detailValue(null);
+            rest.setText("… ほか " + (details.size() - shown.size()) + " 件");
+            rest.setForeground(new Color(FOREGROUND.getRed(), FOREGROUND.getGreen(), FOREGROUND.getBlue(), 150));
+            detailPanel.add(rest, "span 3, wrap");
+        }
+        detailPanel.revalidate();
+        detailPanel.repaint();
+    }
+
+    private static JLabel detailName(String name) {
+        JLabel label = new JLabel(shorten(name == null ? "" : name, 34));
+        label.setFont(Theme.font(Font.PLAIN, 10));
+        Color base = FOREGROUND;
+        label.setForeground(new Color(base.getRed(), base.getGreen(), base.getBlue(), 200));
+        label.setToolTipText(name);
+        label.putClientProperty("html.disable", Boolean.TRUE);
+        return label;
+    }
+
+    private static JLabel detailValue(String value) {
+        JLabel label = new JLabel(value == null ? "" : value);
+        label.setFont(Theme.font(Font.PLAIN, 10));
+        label.setForeground(new Color(FOREGROUND.getRed(), FOREGROUND.getGreen(), FOREGROUND.getBlue(), 170));
+        label.setHorizontalAlignment(SwingConstants.RIGHT);
+        label.putClientProperty("html.disable", Boolean.TRUE);
+        return label;
+    }
+
+    /** A slim bar for one item, greyed out when it is finished and reddened when it failed. */
+    private static JProgressBar detailBar(int percent, Detail.State state) {
+        JProgressBar bar = progressBar();
+        bar.setPreferredSize(new Dimension(UIScale.scale(56), UIScale.scale(5)));
+        bar.setForeground(switch (state) {
+        case FAILED -> Theme.DANGER;
+        case DONE -> new Color(Theme.ACCENT.getRed(), Theme.ACCENT.getGreen(), Theme.ACCENT.getBlue(), 110);
+        case SKIPPED -> Theme.HOVER;
+        default -> Theme.ACCENT;
+        });
+        bar.setValue(Math.max(0, Math.min(100, percent)));
+        return bar;
     }
 
     private void applyTaskProgress(Task<?> task, JProgressBar bar, JLabel percent, JLabel counts, JLabel item,
@@ -698,6 +842,9 @@ public final class ARXToast {
         showTrailing(remaining, progress.currentRemaining());
         showTrailing(secondary, progress.currentSecondary());
         showItem(item, progress.currentItem());
+        if (detailsShown) {
+            refreshDetails();
+        }
         reposition();
     }
 
@@ -803,6 +950,11 @@ public final class ARXToast {
         default -> {
         }
         }
+        // The last picture is the interesting one when something failed, so a caller who opened the
+        // details keeps seeing them as they ended, and one who did not can still open them now.
+        if (detailsShown) {
+            refreshDetails();
+        }
         reposition();
     }
 
@@ -858,6 +1010,10 @@ public final class ARXToast {
         manualProgressBar = null;
         manualStatus = null;
         manualTitle = null;
+        detailProvider = null;
+        detailPanel = null;
+        detailToggle = null;
+        detailsShown = false;
         activated = false;
         content().removeAll();
     }

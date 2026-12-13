@@ -49,6 +49,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import javax.swing.Box;
 import javax.swing.BorderFactory;
@@ -122,6 +123,7 @@ import net.miginfocom.swing.MigLayout;
 import tuatha.de.danaan.action.ActionId;
 import tuatha.de.danaan.action.ActionSurface;
 import tuatha.de.danaan.file.FileBrowser;
+import psychopath.Transfer;
 import tuatha.de.danaan.file.FileClipboard;
 import tuatha.de.danaan.file.FileLocation;
 import tuatha.de.danaan.file.FileOperations;
@@ -1232,19 +1234,38 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     /** Runs the plan confirmed in the transfer dialog, using the byte-progress fast path when it applies. */
     private void executeTransfer(FileTransfer.Plan plan) {
         boolean move = plan.mode() == FileTransfer.Mode.MOVE;
-        Task<?> task;
-        if (plan.fastPath()) {
-            task = move ? operations.moveTask(plan.sources(), plan.destination(), plan.replace())
-                    : operations.copyTask(plan.sources(), plan.destination(), plan.replace());
-        } else {
-            task = move ? operations.moveAsTask(plan.sources(), plan.destinations(), true)
-                    : operations.copyAsTask(plan.sources(), plan.destinations(), true);
+        Transfer.Mode mode = move ? Transfer.Mode.MOVE : Transfer.Mode.COPY;
+        Transfer transfer = plan.fastPath()
+                ? FileOperations.transfer(plan.sources(), plan.destination(), mode, plan.replace())
+                : FileOperations.transfer(plan.sources(), plan.destinations(), mode, true);
+        startFileTask(operations.transferTask(move ? "ファイルを移動" : "ファイルをコピー", transfer),
+                move ? "ファイルを移動中" : "ファイルをコピー中", () -> {
+                    if (plan.openDestination()) {
+                        openFavoriteTab(plan.destination());
+                    }
+                }, error -> retryFailed(plan, error), () -> details(transfer));
+    }
+
+    /**
+     * The per-file rows behind a transfer notice: what is moving, how far each one has got, and which
+     * ones are settled. Read when the notice is expanded, so it costs nothing while it is not.
+     */
+    private static List<ARXToast.Detail> details(Transfer transfer) {
+        List<ARXToast.Detail> details = new ArrayList<>();
+        for (Transfer.Unit unit : transfer.units()) {
+            String value = unit.size() > 0
+                    ? SizeFormat.format(unit.transferred()) + " / " + SizeFormat.format(unit.size())
+                    : unit.state() == Transfer.Unit.State.FAILED ? "失敗" : "";
+            details.add(new ARXToast.Detail(unit.source().name(), value, unit.percent(), switch (unit.state()) {
+            case QUEUED -> ARXToast.Detail.State.WAITING;
+            case RUNNING -> ARXToast.Detail.State.MOVING;
+            case DONE -> ARXToast.Detail.State.DONE;
+            case SKIPPED -> ARXToast.Detail.State.SKIPPED;
+            case FAILED -> ARXToast.Detail.State.FAILED;
+            }));
         }
-        startFileTask(task, move ? "ファイルを移動中" : "ファイルをコピー中", () -> {
-            if (plan.openDestination()) {
-                openFavoriteTab(plan.destination());
-            }
-        }, error -> retryFailed(plan, error));
+
+        return details;
     }
 
     /**
@@ -1583,7 +1604,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     /** Shows the task as a toast and hands a failure to {@code onFailure} once it has ended. */
     private void startFileTask(Task<?> task, String title, Runnable onSuccess, Consumer<Throwable> onFailure) {
-        new ARXToast(this).show(task, title);
+        startFileTask(task, title, onSuccess, onFailure, null);
+    }
+
+    /** Shows the task as a toast and hands a failure to {@code onFailure} once it has ended. */
+    private void startFileTask(Task<?> task, String title, Runnable onSuccess, Consumer<Throwable> onFailure,
+            Supplier<List<ARXToast.Detail>> details) {
+        new ARXToast(this).show(task, title, details);
         task.onDone(done -> {
             if (done.state() == TaskState.SUCCEEDED) {
                 onSuccess.run();

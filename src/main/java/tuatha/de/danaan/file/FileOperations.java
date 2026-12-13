@@ -260,13 +260,14 @@ public final class FileOperations {
     }
 
     /** Sends every source into {@code target}, where each keeps its own name. */
-    private static Transfer transfer(List<Path> sources, Path target, Transfer.Mode mode, boolean replace) {
+    public static Transfer transfer(List<Path> sources, Path target, Transfer.Mode mode, boolean replace) {
         return Transfer.of(locations(sources)).to(Locator.directory(target)).mode(mode).option(conflict(replace))
                 .keepEmptyDirectories().retry(RETRIES);
     }
 
     /** Sends every source to the destination planned for it, which is how a rename travels. */
-    private static Transfer transfer(List<Path> sources, List<Path> destinations, Transfer.Mode mode, boolean replace) {
+    public static Transfer transfer(List<Path> sources, List<Path> destinations, Transfer.Mode mode,
+            boolean replace) {
         List<Path> requested = List.copyOf(sources);
         List<Path> targets = List.copyOf(destinations);
         if (requested.size() != targets.size()) {
@@ -278,6 +279,22 @@ public final class FileOperations {
         }
 
         return Transfer.routes(routes).mode(mode).option(conflict(replace)).keepEmptyDirectories().retry(RETRIES);
+    }
+
+    /**
+     * Creates a cancellable task which runs a transfer the caller assembled. Handing the {@link Transfer}
+     * over rather than building one inside lets the caller read {@link Transfer#units()} while the task
+     * runs, which is what the progress notice expands into.
+     *
+     * @param title    A title for the task.
+     * @param transfer A prepared transfer.
+     * @return
+     */
+    public Task<Void> transferTask(String title, Transfer transfer) {
+        return Task.of(title, context -> {
+            run(context, transfer);
+            return null;
+        });
     }
 
     /**

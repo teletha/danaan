@@ -11,12 +11,15 @@ package laevatain.component;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Insets;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
+import javax.swing.JLabel;
 import javax.swing.JProgressBar;
 import javax.swing.JRootPane;
 import javax.swing.SwingUtilities;
@@ -83,6 +86,103 @@ class ARXToastTest {
                 SwingUtilities.invokeAndWait(shown.get()::close);
             }
         }
+    }
+
+    /** A caller which hands the toast per-item lines gets a toggle which expands them. */
+    @Test
+    void detailsExpandIntoOneLinePerItem() throws Exception {
+        JRootPane root = new JRootPane();
+        Task<Void> task = Task.run("Copy", context -> {
+            context.item("currently-moving.bin");
+            context.progress(1, 4, "完了 1 / 4");
+        });
+        List<ARXToast.Detail> details = List.of(new ARXToast.Detail("slow.bin", "1.0 MB / 4.0 MB", 40,
+                ARXToast.Detail.State.MOVING), new ARXToast.Detail("quick.bin", "0 B / 2.0 MB", 0,
+                ARXToast.Detail.State.WAITING));
+        AtomicReference<ARXToast> shown = new AtomicReference<>();
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                root.setSize(600, 400);
+                root.doLayout();
+                ARXToast toast = new ARXToast(root.getContentPane()).display(ARXToast.Display.WINDOW);
+                shown.set(toast);
+                toast.show(task, "ファイルをコピー中", () -> details);
+            });
+            AtomicReference<Integer> rows = new AtomicReference<>(0);
+            SwingUtilities.invokeAndWait(() -> {
+                ARXButton toggle = findText(root.getLayeredPane(), "詳細");
+                assertNotNull(toggle, "a task with details should offer them");
+                assertFalse(rowShown(root, "slow.bin"), "the rows start folded away");
+                toggle.doClick();
+                rows.set(countRows(root));
+            });
+
+            assertEquals(2, rows.get().intValue(), "one line per item");
+            assertEquals("閉じる", findText(root.getLayeredPane(), "閉じる").getText());
+
+            SwingUtilities.invokeAndWait(() -> findText(root.getLayeredPane(), "閉じる").doClick());
+            assertEquals(0, countRows(root));
+        } finally {
+            if (shown.get() != null) {
+                SwingUtilities.invokeAndWait(shown.get()::close);
+            }
+        }
+    }
+
+    /** Counts the item names which are visible right now in the expanded area. */
+    private static int countRows(JRootPane root) {
+        int[] count = {0};
+        for (String name : new String[] {"slow.bin", "quick.bin"}) {
+            if (rowShown(root, name)) {
+                count[0]++;
+            }
+        }
+
+        return count[0];
+    }
+
+    /** A row counts as shown when it exists and every container above it is visible. */
+    private static boolean rowShown(Container parent, String name) {
+        JLabel label = findLabel(parent, name);
+        for (Component at = label; at != null && !(at instanceof java.awt.Window); at = at.getParent()) {
+            if (!at.isVisible()) {
+                return false;
+            }
+        }
+
+        return label != null;
+    }
+
+    private static JLabel findLabel(Container parent, String text) {
+        for (Component child : parent.getComponents()) {
+            if (child instanceof JLabel label && text.equals(label.getText())) {
+                return label;
+            }
+            if (child instanceof Container container) {
+                JLabel found = findLabel(container, text);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static ARXButton findText(Container parent, String text) {
+        for (Component child : parent.getComponents()) {
+            if (child instanceof ARXButton button && text.equals(button.getText())) {
+                return button;
+            }
+            if (child instanceof Container container) {
+                ARXButton found = findText(container, text);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+
+        return null;
     }
 
     private static void assertCompleted(JRootPane root) {
