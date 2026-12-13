@@ -212,10 +212,11 @@ public final class FileOperations {
      */
     private static void run(TaskContext context, Transfer transfer) throws Exception {
         Exception[] failure = new Exception[1];
-        transfer.stopWhen(context::isCancelled).progress().to(new TaskProgress(context),
-                error -> failure[0] = error instanceof Exception exception ? exception : new RuntimeException(error),
-                () -> {
-                });
+        transfer.measuring(found -> context.progress(-1, -1, "集計中… " + found + "件")).stopWhen(context::isCancelled)
+                .progress().to(new TaskProgress(context),
+                        error -> failure[0] = error instanceof Exception exception ? exception : new RuntimeException(error),
+                        () -> {
+                        });
         context.checkCancelled();
         TransferReport report = transfer.result();
         if (failure[0] == null && report != null && !report.failed().isEmpty()) {
