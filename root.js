@@ -853,6 +853,11 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "OpaquePainting",
+			"packageName": "laevatain.util",
+			"type": "Class"
+		},
+		{
 			"name": "CheckThreadViolationRepaintManager",
 			"packageName": "laevatain.util",
 			"type": "Class"

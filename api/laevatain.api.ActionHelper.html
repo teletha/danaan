@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="e">
-		<header class="f" date="2026-12-12">
-			<h1 class="s"><a href="index.html"><code>Danaan</code></a></h1>
-			<nav class="GB"><a href="api/main.html" id="API"><svg class="package">
+	<body class="JB">
+		<header class="HB" date="2026-12-13">
+			<h1 class="o"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="w"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,18 +35,18 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="w"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="l"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="T"></nav>
-		<article class="R" id="Article">
-			<section class="p"><code class="CB">laevatain.api</code>
-				<h2 class="Interface l"><code class="HB">ActionHelper</code><code class="J">&lt;<code>C</code>&gt;</code></h2>
-				<div class="z">
+		<nav class="V"></nav>
+		<article class="q" id="Article">
+			<section class="v"><code class="U">laevatain.api</code>
+				<h2 class="Interface d"><code class="Y">ActionHelper</code><code class="n">&lt;<code>C</code>&gt;</code></h2>
+				<div class="BB">
 					<ul class="E F">
 						<li><code>C</code><code class="extends"><code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code></code><span><p>the concrete component type returned by every helper, so chains keep the caller&apos;s type</p></span></li>
 					</ul>
@@ -96,227 +96,227 @@ interface default with the same signature; the helpers therefore use <code>onXxx
 Listeners which only some components support are guarded by type checks and are no-ops on
 unsupported components, so one interface can be shared by every component.
 </p></span></section>
-			<section class="p" id="onAction(java.lang.Runnable)">
-				<h2 class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="HB">onAction</code><code class="J">(<code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">action</code>)</code><i class="U"><code>C</code></i></h2>
-				<table class="BB">
-					<tr class="b">
+			<section class="v" id="onAction(java.lang.Runnable)">
+				<h2 class="k"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Y">onAction</code><code class="n">(<code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">action</code>)</code><i class="GB"><code>C</code></i></h2>
+				<table class="LB">
+					<tr class="i">
 						<td><code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">action</code></td>
 						<td><span><p>the action to run</p></span></td>
 					</tr>
-					<tr class="t">
+					<tr class="X">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Registers an action which ignores the event. Supported on buttons, text fields and combo boxes;
 other components ignore it.</p></span></section>
-			<section class="p" id="onAction(java.util.function.Consumer)">
-				<h2 class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="HB">onAction</code><code class="J">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.ActionEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/ActionEvent.html">ActionEvent</a></code></code></code><code class="parameterName">action</code>)</code><i class="U"><code>C</code></i></h2>
-				<table class="BB">
-					<tr class="b">
+			<section class="v" id="onAction(java.util.function.Consumer)">
+				<h2 class="k"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Y">onAction</code><code class="n">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.ActionEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/ActionEvent.html">ActionEvent</a></code></code></code><code class="parameterName">action</code>)</code><i class="GB"><code>C</code></i></h2>
+				<table class="LB">
+					<tr class="i">
 						<td><code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.ActionEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/ActionEvent.html">ActionEvent</a></code></code></code><code class="parameterName">action</code></td>
 						<td><span><p>the action to run</p></span></td>
 					</tr>
-					<tr class="t">
+					<tr class="X">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Registers an action which receives the event. Supported on the same components as
 <code><a aria-label="laevatain.api.ActionHelper" href="api/laevatain.api.ActionHelper.html#onAction(java.lang.Runnable)">#onAction(Runnable)</a></code>.</p></span></section>
-			<section class="p" id="onMouse(java.awt.event.MouseListener)">
-				<h2 class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="HB">onMouse</code><code class="J">(<code><a aria-label="java.awt.event.MouseListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseListener.html">MouseListener</a></code><code class="parameterName">listener</code>)</code><i class="U"><code>C</code></i></h2>
-				<table class="BB">
-					<tr class="b">
+			<section class="v" id="onMouse(java.awt.event.MouseListener)">
+				<h2 class="k"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Y">onMouse</code><code class="n">(<code><a aria-label="java.awt.event.MouseListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseListener.html">MouseListener</a></code><code class="parameterName">listener</code>)</code><i class="GB"><code>C</code></i></h2>
+				<table class="LB">
+					<tr class="i">
 						<td><code><a aria-label="java.awt.event.MouseListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseListener.html">MouseListener</a></code><code class="parameterName">listener</code></td>
 						<td><span><p>the listener</p></span></td>
 					</tr>
-					<tr class="t">
+					<tr class="X">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Registers a raw mouse listener, declared by <code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code>.</p></span></section>
-			<section class="p" id="onMouseMotion(java.awt.event.MouseMotionListener)">
-				<h2 class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="HB">onMouseMotion</code><code class="J">(<code><a aria-label="java.awt.event.MouseMotionListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseMotionListener.html">MouseMotionListener</a></code><code class="parameterName">listener</code>)</code><i class="U"><code>C</code></i></h2>
-				<table class="BB">
-					<tr class="b">
+			<section class="v" id="onMouseMotion(java.awt.event.MouseMotionListener)">
+				<h2 class="k"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Y">onMouseMotion</code><code class="n">(<code><a aria-label="java.awt.event.MouseMotionListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseMotionListener.html">MouseMotionListener</a></code><code class="parameterName">listener</code>)</code><i class="GB"><code>C</code></i></h2>
+				<table class="LB">
+					<tr class="i">
 						<td><code><a aria-label="java.awt.event.MouseMotionListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseMotionListener.html">MouseMotionListener</a></code><code class="parameterName">listener</code></td>
 						<td><span><p>the listener</p></span></td>
 					</tr>
-					<tr class="t">
+					<tr class="X">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Registers a raw mouse-motion listener, declared by <code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code>.</p></span></section>
-			<section class="p" id="onClick(java.util.function.Consumer)">
-				<h2 class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="HB">onClick</code><code class="J">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="U"><code>C</code></i></h2>
-				<table class="BB">
-					<tr class="b">
+			<section class="v" id="onClick(java.util.function.Consumer)">
+				<h2 class="k"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Y">onClick</code><code class="n">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="GB"><code>C</code></i></h2>
+				<table class="LB">
+					<tr class="i">
 						<td><code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code></td>
 						<td><span><p>the handler</p></span></td>
 					</tr>
-					<tr class="t">
+					<tr class="X">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Runs a handler when the component is clicked.</p></span></section>
-			<section class="p" id="onPressed(java.util.function.Consumer)">
-				<h2 class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="HB">onPressed</code><code class="J">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="U"><code>C</code></i></h2>
-				<table class="BB">
-					<tr class="b">
+			<section class="v" id="onPressed(java.util.function.Consumer)">
+				<h2 class="k"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Y">onPressed</code><code class="n">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="GB"><code>C</code></i></h2>
+				<table class="LB">
+					<tr class="i">
 						<td><code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code></td>
 						<td><span><p>the handler</p></span></td>
 					</tr>
-					<tr class="t">
+					<tr class="X">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Runs a handler on every press, e.g. to report navigation on the press instead of a synthetic
 click which a dragged pointer would swallow.</p></span></section>
-			<section class="p" id="onReleased(java.util.function.Consumer)">
-				<h2 class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="HB">onReleased</code><code class="J">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="U"><code>C</code></i></h2>
-				<table class="BB">
-					<tr class="b">
+			<section class="v" id="onReleased(java.util.function.Consumer)">
+				<h2 class="k"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Y">onReleased</code><code class="n">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="GB"><code>C</code></i></h2>
+				<table class="LB">
+					<tr class="i">
 						<td><code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code></td>
 						<td><span><p>the handler</p></span></td>
 					</tr>
-					<tr class="t">
+					<tr class="X">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Runs a handler on every release.</p></span></section>
-			<section class="p" id="onEntered(java.util.function.Consumer)">
-				<h2 class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="HB">onEntered</code><code class="J">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="U"><code>C</code></i></h2>
-				<table class="BB">
-					<tr class="b">
+			<section class="v" id="onEntered(java.util.function.Consumer)">
+				<h2 class="k"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Y">onEntered</code><code class="n">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="GB"><code>C</code></i></h2>
+				<table class="LB">
+					<tr class="i">
 						<td><code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code></td>
 						<td><span><p>the handler</p></span></td>
 					</tr>
-					<tr class="t">
+					<tr class="X">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Runs a handler when the pointer enters the component.</p></span></section>
-			<section class="p" id="onExited(java.util.function.Consumer)">
-				<h2 class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="HB">onExited</code><code class="J">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="U"><code>C</code></i></h2>
-				<table class="BB">
-					<tr class="b">
+			<section class="v" id="onExited(java.util.function.Consumer)">
+				<h2 class="k"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Y">onExited</code><code class="n">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="GB"><code>C</code></i></h2>
+				<table class="LB">
+					<tr class="i">
 						<td><code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code></td>
 						<td><span><p>the handler</p></span></td>
 					</tr>
-					<tr class="t">
+					<tr class="X">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Runs a handler when the pointer leaves the component.</p></span></section>
-			<section class="p" id="onKeyPressed(java.util.function.Consumer)">
-				<h2 class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="HB">onKeyPressed</code><code class="J">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.KeyEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/KeyEvent.html">KeyEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="U"><code>C</code></i></h2>
-				<table class="BB">
-					<tr class="b">
+			<section class="v" id="onKeyPressed(java.util.function.Consumer)">
+				<h2 class="k"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Y">onKeyPressed</code><code class="n">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.KeyEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/KeyEvent.html">KeyEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="GB"><code>C</code></i></h2>
+				<table class="LB">
+					<tr class="i">
 						<td><code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.KeyEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/KeyEvent.html">KeyEvent</a></code></code></code><code class="parameterName">handler</code></td>
 						<td><span><p>the handler</p></span></td>
 					</tr>
-					<tr class="t">
+					<tr class="X">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Runs a handler when a key goes down.</p></span></section>
-			<section class="p" id="onKeyReleased(java.util.function.Consumer)">
-				<h2 class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="HB">onKeyReleased</code><code class="J">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.KeyEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/KeyEvent.html">KeyEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="U"><code>C</code></i></h2>
-				<table class="BB">
-					<tr class="b">
+			<section class="v" id="onKeyReleased(java.util.function.Consumer)">
+				<h2 class="k"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Y">onKeyReleased</code><code class="n">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.KeyEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/KeyEvent.html">KeyEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="GB"><code>C</code></i></h2>
+				<table class="LB">
+					<tr class="i">
 						<td><code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.KeyEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/KeyEvent.html">KeyEvent</a></code></code></code><code class="parameterName">handler</code></td>
 						<td><span><p>the handler</p></span></td>
 					</tr>
-					<tr class="t">
+					<tr class="X">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Runs a handler when a key goes up.</p></span></section>
-			<section class="p" id="onKey(java.awt.event.KeyListener)">
-				<h2 class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="HB">onKey</code><code class="J">(<code><a aria-label="java.awt.event.KeyListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/KeyListener.html">KeyListener</a></code><code class="parameterName">listener</code>)</code><i class="U"><code>C</code></i></h2>
-				<table class="BB">
-					<tr class="b">
+			<section class="v" id="onKey(java.awt.event.KeyListener)">
+				<h2 class="k"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Y">onKey</code><code class="n">(<code><a aria-label="java.awt.event.KeyListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/KeyListener.html">KeyListener</a></code><code class="parameterName">listener</code>)</code><i class="GB"><code>C</code></i></h2>
+				<table class="LB">
+					<tr class="i">
 						<td><code><a aria-label="java.awt.event.KeyListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/KeyListener.html">KeyListener</a></code><code class="parameterName">listener</code></td>
 						<td><span><p>the listener</p></span></td>
 					</tr>
-					<tr class="t">
+					<tr class="X">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Registers a raw key listener, declared by <code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code>.</p></span></section>
-			<section class="p" id="onFocus(java.awt.event.FocusListener)">
-				<h2 class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="HB">onFocus</code><code class="J">(<code><a aria-label="java.awt.event.FocusListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/FocusListener.html">FocusListener</a></code><code class="parameterName">listener</code>)</code><i class="U"><code>C</code></i></h2>
-				<table class="BB">
-					<tr class="b">
+			<section class="v" id="onFocus(java.awt.event.FocusListener)">
+				<h2 class="k"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Y">onFocus</code><code class="n">(<code><a aria-label="java.awt.event.FocusListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/FocusListener.html">FocusListener</a></code><code class="parameterName">listener</code>)</code><i class="GB"><code>C</code></i></h2>
+				<table class="LB">
+					<tr class="i">
 						<td><code><a aria-label="java.awt.event.FocusListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/FocusListener.html">FocusListener</a></code><code class="parameterName">listener</code></td>
 						<td><span><p>the listener</p></span></td>
 					</tr>
-					<tr class="t">
+					<tr class="X">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Registers a raw focus listener, declared by <code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code>.</p></span></section>
-			<section class="p" id="onComponent(java.awt.event.ComponentListener)">
-				<h2 class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="HB">onComponent</code><code class="J">(<code><a aria-label="java.awt.event.ComponentListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/ComponentListener.html">ComponentListener</a></code><code class="parameterName">listener</code>)</code><i class="U"><code>C</code></i></h2>
-				<table class="BB">
-					<tr class="b">
+			<section class="v" id="onComponent(java.awt.event.ComponentListener)">
+				<h2 class="k"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Y">onComponent</code><code class="n">(<code><a aria-label="java.awt.event.ComponentListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/ComponentListener.html">ComponentListener</a></code><code class="parameterName">listener</code>)</code><i class="GB"><code>C</code></i></h2>
+				<table class="LB">
+					<tr class="i">
 						<td><code><a aria-label="java.awt.event.ComponentListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/ComponentListener.html">ComponentListener</a></code><code class="parameterName">listener</code></td>
 						<td><span><p>the listener</p></span></td>
 					</tr>
-					<tr class="t">
+					<tr class="X">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Registers a raw component listener, declared by <code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code>.</p></span></section>
-			<section class="p" id="onChange(javax.swing.event.ChangeListener)">
-				<h2 class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="HB">onChange</code><code class="J">(<code><a aria-label="javax.swing.event.ChangeListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/event/ChangeListener.html">ChangeListener</a></code><code class="parameterName">listener</code>)</code><i class="U"><code>C</code></i></h2>
-				<table class="BB">
-					<tr class="b">
+			<section class="v" id="onChange(javax.swing.event.ChangeListener)">
+				<h2 class="k"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Y">onChange</code><code class="n">(<code><a aria-label="javax.swing.event.ChangeListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/event/ChangeListener.html">ChangeListener</a></code><code class="parameterName">listener</code>)</code><i class="GB"><code>C</code></i></h2>
+				<table class="LB">
+					<tr class="i">
 						<td><code><a aria-label="javax.swing.event.ChangeListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/event/ChangeListener.html">ChangeListener</a></code><code class="parameterName">listener</code></td>
 						<td><span><p>the listener</p></span></td>
 					</tr>
-					<tr class="t">
+					<tr class="X">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Registers a change listener on the components which support one. A change listener belongs to
 buttons, sliders, tabbed panes and spinners rather than to <code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code> itself.</p></span></section>
-			<section class="p" id="onSelection(javax.swing.event.ListSelectionListener)">
-				<h2 class="FB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="HB">onSelection</code><code class="J">(<code><a aria-label="javax.swing.event.ListSelectionListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/event/ListSelectionListener.html">ListSelectionListener</a></code><code class="parameterName">listener</code>)</code><i class="U"><code>C</code></i></h2>
-				<table class="BB">
-					<tr class="b">
+			<section class="v" id="onSelection(javax.swing.event.ListSelectionListener)">
+				<h2 class="k"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Y">onSelection</code><code class="n">(<code><a aria-label="javax.swing.event.ListSelectionListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/event/ListSelectionListener.html">ListSelectionListener</a></code><code class="parameterName">listener</code>)</code><i class="GB"><code>C</code></i></h2>
+				<table class="LB">
+					<tr class="i">
 						<td><code><a aria-label="javax.swing.event.ListSelectionListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/event/ListSelectionListener.html">ListSelectionListener</a></code><code class="parameterName">listener</code></td>
 						<td><span><p>the listener</p></span></td>
 					</tr>
-					<tr class="t">
+					<tr class="X">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Registers a list-selection listener on a <code><a aria-label="javax.swing.JList 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JList.html">JList</a></code>; a no-op on other components.</p></span></section>
 		</article>
-		<aside class="Z">
-			<div class="O">
-				<h5 class="v">Methods</h5>
+		<aside class="EB">
+			<div class="p">
+				<h5 class="N">Methods</h5>
 				<ul>
-					<li class="P"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onAction(java.lang.Runnable)">onAction</a></code><code class="J">(<code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">action</code>)</code><i class="LB"><code>C</code></i></li>
-					<li class="P"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onAction(java.util.function.Consumer)">onAction</a></code><code class="J">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.ActionEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/ActionEvent.html">ActionEvent</a></code></code></code><code class="parameterName">action</code>)</code><i class="LB"><code>C</code></i></li>
-					<li class="P"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onMouse(java.awt.event.MouseListener)">onMouse</a></code><code class="J">(<code><a aria-label="java.awt.event.MouseListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseListener.html">MouseListener</a></code><code class="parameterName">listener</code>)</code><i class="LB"><code>C</code></i></li>
-					<li class="P"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onMouseMotion(java.awt.event.MouseMotionListener)">onMouseMotion</a></code><code class="J">(<code><a aria-label="java.awt.event.MouseMotionListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseMotionListener.html">MouseMotionListener</a></code><code class="parameterName">listener</code>)</code><i class="LB"><code>C</code></i></li>
-					<li class="P"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onClick(java.util.function.Consumer)">onClick</a></code><code class="J">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="LB"><code>C</code></i></li>
-					<li class="P"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onPressed(java.util.function.Consumer)">onPressed</a></code><code class="J">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="LB"><code>C</code></i></li>
-					<li class="P"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onReleased(java.util.function.Consumer)">onReleased</a></code><code class="J">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="LB"><code>C</code></i></li>
-					<li class="P"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onEntered(java.util.function.Consumer)">onEntered</a></code><code class="J">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="LB"><code>C</code></i></li>
-					<li class="P"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onExited(java.util.function.Consumer)">onExited</a></code><code class="J">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="LB"><code>C</code></i></li>
-					<li class="P"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onKeyPressed(java.util.function.Consumer)">onKeyPressed</a></code><code class="J">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.KeyEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/KeyEvent.html">KeyEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="LB"><code>C</code></i></li>
-					<li class="P"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onKeyReleased(java.util.function.Consumer)">onKeyReleased</a></code><code class="J">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.KeyEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/KeyEvent.html">KeyEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="LB"><code>C</code></i></li>
-					<li class="P"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onKey(java.awt.event.KeyListener)">onKey</a></code><code class="J">(<code><a aria-label="java.awt.event.KeyListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/KeyListener.html">KeyListener</a></code><code class="parameterName">listener</code>)</code><i class="LB"><code>C</code></i></li>
-					<li class="P"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onFocus(java.awt.event.FocusListener)">onFocus</a></code><code class="J">(<code><a aria-label="java.awt.event.FocusListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/FocusListener.html">FocusListener</a></code><code class="parameterName">listener</code>)</code><i class="LB"><code>C</code></i></li>
-					<li class="P"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onComponent(java.awt.event.ComponentListener)">onComponent</a></code><code class="J">(<code><a aria-label="java.awt.event.ComponentListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/ComponentListener.html">ComponentListener</a></code><code class="parameterName">listener</code>)</code><i class="LB"><code>C</code></i></li>
-					<li class="P"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onChange(javax.swing.event.ChangeListener)">onChange</a></code><code class="J">(<code><a aria-label="javax.swing.event.ChangeListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/event/ChangeListener.html">ChangeListener</a></code><code class="parameterName">listener</code>)</code><i class="LB"><code>C</code></i></li>
-					<li class="P"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onSelection(javax.swing.event.ListSelectionListener)">onSelection</a></code><code class="J">(<code><a aria-label="javax.swing.event.ListSelectionListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/event/ListSelectionListener.html">ListSelectionListener</a></code><code class="parameterName">listener</code>)</code><i class="LB"><code>C</code></i></li>
+					<li class="CB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onAction(java.lang.Runnable)">onAction</a></code><code class="n">(<code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">action</code>)</code><i class="DB"><code>C</code></i></li>
+					<li class="CB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onAction(java.util.function.Consumer)">onAction</a></code><code class="n">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.ActionEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/ActionEvent.html">ActionEvent</a></code></code></code><code class="parameterName">action</code>)</code><i class="DB"><code>C</code></i></li>
+					<li class="CB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onMouse(java.awt.event.MouseListener)">onMouse</a></code><code class="n">(<code><a aria-label="java.awt.event.MouseListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseListener.html">MouseListener</a></code><code class="parameterName">listener</code>)</code><i class="DB"><code>C</code></i></li>
+					<li class="CB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onMouseMotion(java.awt.event.MouseMotionListener)">onMouseMotion</a></code><code class="n">(<code><a aria-label="java.awt.event.MouseMotionListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseMotionListener.html">MouseMotionListener</a></code><code class="parameterName">listener</code>)</code><i class="DB"><code>C</code></i></li>
+					<li class="CB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onClick(java.util.function.Consumer)">onClick</a></code><code class="n">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="DB"><code>C</code></i></li>
+					<li class="CB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onPressed(java.util.function.Consumer)">onPressed</a></code><code class="n">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="DB"><code>C</code></i></li>
+					<li class="CB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onReleased(java.util.function.Consumer)">onReleased</a></code><code class="n">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="DB"><code>C</code></i></li>
+					<li class="CB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onEntered(java.util.function.Consumer)">onEntered</a></code><code class="n">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="DB"><code>C</code></i></li>
+					<li class="CB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onExited(java.util.function.Consumer)">onExited</a></code><code class="n">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="DB"><code>C</code></i></li>
+					<li class="CB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onKeyPressed(java.util.function.Consumer)">onKeyPressed</a></code><code class="n">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.KeyEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/KeyEvent.html">KeyEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="DB"><code>C</code></i></li>
+					<li class="CB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onKeyReleased(java.util.function.Consumer)">onKeyReleased</a></code><code class="n">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.event.KeyEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/KeyEvent.html">KeyEvent</a></code></code></code><code class="parameterName">handler</code>)</code><i class="DB"><code>C</code></i></li>
+					<li class="CB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onKey(java.awt.event.KeyListener)">onKey</a></code><code class="n">(<code><a aria-label="java.awt.event.KeyListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/KeyListener.html">KeyListener</a></code><code class="parameterName">listener</code>)</code><i class="DB"><code>C</code></i></li>
+					<li class="CB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onFocus(java.awt.event.FocusListener)">onFocus</a></code><code class="n">(<code><a aria-label="java.awt.event.FocusListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/FocusListener.html">FocusListener</a></code><code class="parameterName">listener</code>)</code><i class="DB"><code>C</code></i></li>
+					<li class="CB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onComponent(java.awt.event.ComponentListener)">onComponent</a></code><code class="n">(<code><a aria-label="java.awt.event.ComponentListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/ComponentListener.html">ComponentListener</a></code><code class="parameterName">listener</code>)</code><i class="DB"><code>C</code></i></li>
+					<li class="CB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onChange(javax.swing.event.ChangeListener)">onChange</a></code><code class="n">(<code><a aria-label="javax.swing.event.ChangeListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/event/ChangeListener.html">ChangeListener</a></code><code class="parameterName">listener</code>)</code><i class="DB"><code>C</code></i></li>
+					<li class="CB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ActionHelper.html#onSelection(javax.swing.event.ListSelectionListener)">onSelection</a></code><code class="n">(<code><a aria-label="javax.swing.event.ListSelectionListener 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/event/ListSelectionListener.html">ListSelectionListener</a></code><code class="parameterName">listener</code>)</code><i class="DB"><code>C</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="g">
+		<footer class="T">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

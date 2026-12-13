@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="e">
-		<header class="f" date="2026-12-12">
-			<h1 class="s"><a href="index.html"><code>Danaan</code></a></h1>
-			<nav class="GB"><a href="api/main.html" id="API"><svg class="package">
+	<body class="JB">
+		<header class="HB" date="2026-12-13">
+			<h1 class="o"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="w"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,18 +35,18 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="w"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="l"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="T"></nav>
-		<article class="R" id="Article">
-			<section class="p"><code class="CB">laevatain.util</code>
-				<h2 class="Class l"><code class="HB">InspectorSupport</code></h2>
-				<div class="z"></div><span class="A"><p>Records where a component was declared so FlatInspector can show it while hovering the UI. Call
+		<nav class="V"></nav>
+		<article class="q" id="Article">
+			<section class="v"><code class="U">laevatain.util</code>
+				<h2 class="Class d"><code class="Y">InspectorSupport</code></h2>
+				<div class="BB"></div><span class="A"><p>Records where a component was declared so FlatInspector can show it while hovering the UI. Call
 <code><a aria-label="laevatain.util.InspectorSupport" href="api/laevatain.util.InspectorSupport.html#register(java.lang.Object)">#register(Object)</a></code> at the end of a constructor which owns component fields; the helper
 walks the fields of the owner and labels each component with <code>DeclaringClass#fieldName</code>.</p><p>
 While the UI inspector is active, pressing <code>D</code> dumps the hovered component: first the
@@ -54,38 +54,38 @@ definition as <code>identifier  at pkg.Class.method(File.java:line)</code>, whic
 turns into a clickable link, then the same properties the inspector tooltip shows. The key
 listener is installed once with the info provider and needs no change to FlatInspector itself.
 </p></span></section>
-			<section class="p" id="register(java.lang.Object)">
-				<h2 class="FB"><i class="PUBLIC STATIC"></i><code class="HB">register</code><code class="J">(<code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">owner</code>)</code><i class="U"><code>void</code></i></h2>
-				<table class="BB">
-					<tr class="b">
+			<section class="v" id="register(java.lang.Object)">
+				<h2 class="k"><i class="PUBLIC STATIC"></i><code class="Y">register</code><code class="n">(<code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">owner</code>)</code><i class="GB"><code>void</code></i></h2>
+				<table class="LB">
+					<tr class="i">
 						<td><code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">owner</code></td>
 						<td><span><p>the object whose fields hold components; null is ignored</p></span></td>
 					</tr>
 				</table><span class="A"><p>Registers the component fields of the given owner and, when the owner is itself a component,
 the place where the owner was created.</p></span></section>
-			<section class="p" id="definitionOf(java.awt.Component)">
-				<h2 class="FB"><i class="PUBLIC STATIC"></i><code class="HB">definitionOf</code><code class="J">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">component</code>)</code><i class="U"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="BB">
-					<tr class="b">
+			<section class="v" id="definitionOf(java.awt.Component)">
+				<h2 class="k"><i class="PUBLIC STATIC"></i><code class="Y">definitionOf</code><code class="n">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">component</code>)</code><i class="GB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="LB">
+					<tr class="i">
 						<td><code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">component</code></td>
 						<td><span><p>the hovered component</p></span></td>
 					</tr>
-					<tr class="t">
+					<tr class="X">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td><span><p>the label, or null when nothing was registered</p></span></td>
 					</tr>
 				</table><span class="A"><p>Returns the definition label registered for a component.</p></span></section>
 		</article>
-		<aside class="Z">
-			<div class="O">
-				<h5 class="v">Static Methods</h5>
+		<aside class="EB">
+			<div class="p">
+				<h5 class="N">Static Methods</h5>
 				<ul>
-					<li class="P"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.util.InspectorSupport.html#register(java.lang.Object)">register</a></code><code class="J">(<code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">owner</code>)</code><i class="LB"><code>void</code></i></li>
-					<li class="P"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.util.InspectorSupport.html#definitionOf(java.awt.Component)">definitionOf</a></code><code class="J">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">component</code>)</code><i class="LB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="CB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.util.InspectorSupport.html#register(java.lang.Object)">register</a></code><code class="n">(<code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">owner</code>)</code><i class="DB"><code>void</code></i></li>
+					<li class="CB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.util.InspectorSupport.html#definitionOf(java.awt.Component)">definitionOf</a></code><code class="n">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">component</code>)</code><i class="DB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="g">
+		<footer class="T">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
