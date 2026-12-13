@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="t">
-		<header class="i" date="2026-12-13">
-			<h1 class="W"><a href="index.html"><code>Danaan</code></a></h1>
-			<nav class="P"><a href="api/main.html" id="API"><svg class="package">
+	<body class="JB">
+		<header class="X" date="2026-12-13">
+			<h1 class="Y"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="Z"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,58 +35,58 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="j"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="a"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="v"></nav>
-		<article class="T" id="Article">
-			<section class="FB"><code class="n">tuatha.de.danaan.media.store</code>
-				<h2 class="Class R"><code class="EB">Exif</code></h2>
-				<div class="CB"></div><span class="A"><p>A small, dependency-free reader for the EXIF block of a JPEG file.</p><p>
+		<nav class="KB"></nav>
+		<article class="j" id="Article">
+			<section class="DB"><code class="l">tuatha.de.danaan.media.store</code>
+				<h2 class="Class i"><code class="b">Exif</code></h2>
+				<div class="J"></div><span class="A"><p>A small, dependency-free reader for the EXIF block of a JPEG file.</p><p>
 The application only needs a handful of tags, so this reads the TIFF structure directly instead
 of pulling in a general purpose metadata library. Anything malformed is treated as absent: a
 damaged camera file must never stop the library from being scanned.
 </p></span></section>
-			<section class="FB" id="read(java.nio.file.Path)">
-				<h2 class="X"><i class="PUBLIC STATIC"></i><code class="EB">read</code><code class="J">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="U"><code><a aria-label="tuatha.de.danaan.media.store.Exif.Data" href="api/tuatha.de.danaan.media.store.Exif.Data.html">Data</a></code></i></h2>
-				<table class="V">
-					<tr class="s">
+			<section class="DB" id="read(java.nio.file.Path)">
+				<h2 class="u"><i class="STATIC PUBLIC"></i><code class="b">read</code><code class="R">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="V"><code><a aria-label="tuatha.de.danaan.media.store.Exif.Data" href="api/tuatha.de.danaan.media.store.Exif.Data.html">Data</a></code></i></h2>
+				<table class="e">
+					<tr class="LB">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code></td>
 						<td><span><p>an image file</p></span></td>
 					</tr>
-					<tr class="HB">
+					<tr class="s">
 						<td><code><a aria-label="tuatha.de.danaan.media.store.Exif.Data" href="api/tuatha.de.danaan.media.store.Exif.Data.html">Data</a></code></td>
 						<td><span><p>the metadata, or <code><a aria-label="tuatha.de.danaan.media.store.Exif.Data" href="api/tuatha.de.danaan.media.store.Exif.Data.html#EMPTY">Data#EMPTY</a></code> when the file is not a JPEG or has no EXIF block</p></span></td>
 					</tr>
 				</table><span class="A"><p>Reads the EXIF block of a file.</p></span></section>
-			<section class="FB" id="read(byte[])">
-				<h2 class="X"><i class="PUBLIC STATIC"></i><code class="EB">read</code><code class="J">(<code array="fix">byte</code><code class="parameterName">data</code>)</code><i class="U"><code><a aria-label="tuatha.de.danaan.media.store.Exif.Data" href="api/tuatha.de.danaan.media.store.Exif.Data.html">Data</a></code></i></h2>
-				<table class="V">
-					<tr class="s">
+			<section class="DB" id="read(byte[])">
+				<h2 class="u"><i class="STATIC PUBLIC"></i><code class="b">read</code><code class="R">(<code array="fix">byte</code><code class="parameterName">data</code>)</code><i class="V"><code><a aria-label="tuatha.de.danaan.media.store.Exif.Data" href="api/tuatha.de.danaan.media.store.Exif.Data.html">Data</a></code></i></h2>
+				<table class="e">
+					<tr class="LB">
 						<td><code array="fix">byte</code><code class="parameterName">data</code></td>
 						<td><span><p>a complete JPEG file</p></span></td>
 					</tr>
-					<tr class="HB">
+					<tr class="s">
 						<td><code><a aria-label="tuatha.de.danaan.media.store.Exif.Data" href="api/tuatha.de.danaan.media.store.Exif.Data.html">Data</a></code></td>
 						<td><span><p>the metadata, or <code><a aria-label="tuatha.de.danaan.media.store.Exif.Data" href="api/tuatha.de.danaan.media.store.Exif.Data.html#EMPTY">Data#EMPTY</a></code> when there is no usable EXIF block</p></span></td>
 					</tr>
 				</table><span class="A"><p>Reads the EXIF block from an in-memory JPEG, which is what a scan already has after reading
 the file for decoding. It avoids opening the same file a second time.</p></span></section>
 		</article>
-		<aside class="w">
-			<div class="K">
-				<h5 class="m">Static Methods</h5>
+		<aside class="v">
+			<div class="W">
+				<h5 class="K">Static Methods</h5>
 				<ul>
-					<li class="KB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.store.Exif.html#read(java.nio.file.Path)">read</a></code><code class="J">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="S"><code><a aria-label="tuatha.de.danaan.media.store.Exif.Data" href="api/tuatha.de.danaan.media.store.Exif.Data.html">Data</a></code></i></li>
-					<li class="KB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.media.store.Exif.html#read(byte[])">read</a></code><code class="J">(<code array="fix">byte</code><code class="parameterName">data</code>)</code><i class="S"><code><a aria-label="tuatha.de.danaan.media.store.Exif.Data" href="api/tuatha.de.danaan.media.store.Exif.Data.html">Data</a></code></i></li>
+					<li class="IB"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.store.Exif.html#read(java.nio.file.Path)">read</a></code><code class="R">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="f"><code><a aria-label="tuatha.de.danaan.media.store.Exif.Data" href="api/tuatha.de.danaan.media.store.Exif.Data.html">Data</a></code></i></li>
+					<li class="IB"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.media.store.Exif.html#read(byte[])">read</a></code><code class="R">(<code array="fix">byte</code><code class="parameterName">data</code>)</code><i class="f"><code><a aria-label="tuatha.de.danaan.media.store.Exif.Data" href="api/tuatha.de.danaan.media.store.Exif.Data.html">Data</a></code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="u">
+		<footer class="k">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
