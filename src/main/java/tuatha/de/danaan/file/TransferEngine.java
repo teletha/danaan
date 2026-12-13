@@ -101,7 +101,7 @@ final class TransferEngine {
     }
 
     /** One file to transfer, with the destination parent already decided. */
-    private record Work(Path source, Path target, long size, boolean link) {
+    private record Work(Path source, Path target, long size, boolean link, boolean rename) {
     }
 
     /** A measured tree: directories to recreate, files to transfer, and the byte total. */
@@ -150,6 +150,9 @@ final class TransferEngine {
     private final AtomicReference<Throwable> failure = new AtomicReference<>();
 
     private final AtomicLong counted = new AtomicLong();
+
+    /** Cleared once a same-store rename turns out to be refused, so later files skip the attempt. */
+    private volatile boolean renameable = true;
 
     private final boolean remote;
 
@@ -279,6 +282,7 @@ final class TransferEngine {
     private Plan measure(Root root) throws IOException {
         Path source = root.source();
         Path destination = root.destination();
+        boolean rename = action == Action.MOVE && renameable && sameStore(source, destination);
         List<Path> directories = new ArrayList<>();
         List<Work> files = new ArrayList<>();
         long[] bytes = new long[1];
@@ -294,7 +298,7 @@ final class TransferEngine {
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
                     files.add(new Work(file, destination.resolve(source.relativize(file)), attributes.size(),
-                            attributes.isSymbolicLink()));
+                            attributes.isSymbolicLink(), rename));
                     bytes[0] += attributes.size();
                     if (files.size() % 512 == 0) {
                         sink.scanning(files.size());
@@ -305,7 +309,7 @@ final class TransferEngine {
         } else {
             BasicFileAttributes attributes = Files.readAttributes(source, BasicFileAttributes.class,
                     LinkOption.NOFOLLOW_LINKS);
-            files.add(new Work(source, destination, attributes.size(), attributes.isSymbolicLink()));
+            files.add(new Work(source, destination, attributes.size(), attributes.isSymbolicLink(), rename));
             bytes[0] = attributes.size();
             if (destination.getParent() != null) {
                 directories.add(destination.getParent());
@@ -424,23 +428,43 @@ final class TransferEngine {
     }
 
     /**
-     * Moves one file: a rename when the store allows it, otherwise a copy (reporting bytes as they
-     * land) followed by deleting the source.
+     * Moves one file. A same-store rename is instant and reports no bytes; anything else goes
+     * through the copy path so the bar keeps moving. {@code Files.move} is deliberately not used as
+     * a fallback across stores, because it copies silently and the progress would freeze.
      */
     private long move(Work work) throws IOException {
-        try {
-            Files.move(work.source(), work.target(), StandardCopyOption.ATOMIC_MOVE);
-            return 0;
-        } catch (AtomicMoveNotSupportedException crossStore) {
-            // Fall through to the copy-and-delete path below.
+        if (work.rename() && renameable) {
+            try {
+                if (replace) {
+                    Files.move(work.source(), work.target(), StandardCopyOption.ATOMIC_MOVE,
+                            StandardCopyOption.REPLACE_EXISTING);
+                } else {
+                    Files.move(work.source(), work.target(), StandardCopyOption.ATOMIC_MOVE);
+                }
+                return 0;
+            } catch (AtomicMoveNotSupportedException crossStore) {
+                renameable = false;
+            }
         }
+        long copied = work.size() >= PIPELINE_THRESHOLD ? copy(work) : copySequentially(work);
+        Files.delete(work.source());
+        return copied;
+    }
+
+    /**
+     * Whether a file can be moved with one rename, i.e. source and destination share a store. The
+     * destination rarely exists yet, so the closest existing ancestor decides.
+     */
+    private boolean sameStore(Path source, Path destination) {
         try {
-            Files.move(work.source(), work.target(), StandardCopyOption.REPLACE_EXISTING);
-            return 0;
-        } catch (IOException renameRefused) {
-            long copied = work.size() >= PIPELINE_THRESHOLD ? copy(work) : copySequentially(work);
-            Files.delete(work.source());
-            return copied;
+            FileStore from = Files.getFileStore(source);
+            Path existing = destination;
+            while (existing != null && !Files.exists(existing)) {
+                existing = existing.getParent();
+            }
+            return existing == null || from.equals(Files.getFileStore(existing));
+        } catch (IOException e) {
+            return false;
         }
     }
 
@@ -637,15 +661,6 @@ final class TransferEngine {
 
     private int startParallelism() {
         return remote ? REMOTE_START : LOCAL_START;
-    }
-
-    private boolean sameStore(Path source, Path target) {
-        try {
-            FileStore from = Files.getFileStore(source);
-            return target == null || from.equals(Files.getFileStore(target));
-        } catch (IOException e) {
-            return false;
-        }
     }
 
     private void await(CountDownLatch latch) {

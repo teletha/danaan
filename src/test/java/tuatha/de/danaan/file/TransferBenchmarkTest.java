@@ -10,6 +10,8 @@
 package tuatha.de.danaan.file;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
@@ -21,6 +23,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
 
@@ -108,6 +111,55 @@ class TransferBenchmarkTest {
                 }
             });
         } catch (IOException ignored) {
+        }
+    }
+
+    /**
+     * Moves the corpus to the target and counts how often progress was reported. A silent move means
+     * the engine fell back to a single bulk operation instead of streaming the bytes.
+     */
+    @Test
+    void reportsProgressWhileMovingToTheTarget() throws Exception {
+        assumeTrue(Boolean.getBoolean("danaan.bench"), "enable with -Ddanaan.bench=true");
+        Path base = Path.of(System.getProperty("danaan.bench.target", temporary.resolve("bench").toString()));
+        Files.createDirectories(base);
+
+        Path payload = Files.createDirectories(temporary.resolve("move-source"));
+        Path file = payload.resolve("bulk.bin");
+        Files.write(file, new byte[LARGE_SIZE]);
+        Path destination = Files.createDirectories(
+                base.resolve("move-" + Long.toHexString(System.nanoTime())));
+        try {
+            AtomicInteger reports = new AtomicInteger();
+            AtomicLong bytes = new AtomicLong();
+            long elapsed = time(() -> TransferEngine.run(List.of(new Root(file, destination.resolve("bulk.bin"))),
+                    Action.MOVE, false, false, new ProgressSink() {
+                        @Override
+                        public void planned(long totalBytes, int totalFiles) {
+                        }
+
+                        @Override
+                        public void transferred(long count) {
+                            reports.incrementAndGet();
+                            bytes.addAndGet(count);
+                        }
+
+                        @Override
+                        public void itemStarted(String item) {
+                        }
+
+                        @Override
+                        public void fileDone(String item) {
+                        }
+                    }, () -> {
+            }));
+            report(String.format("move: %,d ms (%.1f MB/s) · %d progress reports · moved=%s source=%s", elapsed,
+                    rate(LARGE_SIZE, elapsed), reports.get(), Files.exists(destination.resolve("bulk.bin")),
+                    Files.exists(file)));
+            assertTrue(reports.get() > 10, "the bar must keep moving during a cross-store move");
+            assertFalse(Files.exists(file), "the source is gone after a move");
+        } finally {
+            deleteQuietly(destination);
         }
     }
 
