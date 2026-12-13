@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="JB">
-		<header class="HB" date="2026-12-13">
-			<h1 class="o"><a href="index.html"><code>Danaan</code></a></h1>
-			<nav class="w"><a href="api/main.html" id="API"><svg class="package">
+	<body class="P">
+		<header class="Q" date="2026-12-13">
+			<h1 class="DB"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="EB"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,16 +35,16 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="l"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="h"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="V"></nav>
-		<article class="q" id="Article">
-			<div class="v">
+		<nav class="T"></nav>
+		<article class="R" id="Article">
+			<div class="p">
 				<section class="A">
 					<h2>Danaan API Overview</h2>
 					<p>This page provides a concise overview of the available APIs, including their purpose, key functionalities, and usage patterns. It serves as a starting point for developers to understand how to integrate and interact with the system effectively.</p>
@@ -331,6 +331,12 @@ tagged with them, e.g. 【旅行】(２０２４) 写真 yields 旅行 and 2024.
 								<td>The pinned folders of the file manager, persisted as a vertical tab strip.</td>
 							</tr>
 							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileTransfer.html">FileTransfer</a></code></td>
+								<td>Plans a copy or move to one destination folder: which destination name each source gets and how
+name collisions are resolved. Pure and filesystem-based, so the transfer dialog can re-plan
+live while the user picks a destination, renames entries, or changes the conflict policy.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/tuatha.de.danaan.MainWindow.html">MainWindow</a></code></td>
 								<td>The main application window.</td>
 							</tr>
@@ -365,12 +371,20 @@ whole preference directory so stale values from the current machine cannot survi
 								<td>File manager preferences shared by the settings page and the browser.</td>
 							</tr>
 							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.RecentDestinations.html">RecentDestinations</a></code></td>
+								<td>Folders most recently used as a copy/move destination, newest first.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/tuatha.de.danaan.setting.LauncherSettings.html">LauncherSettings</a></code></td>
 								<td>Preferences for the Windows application launcher, including its scan roots.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/tuatha.de.danaan.setting.FavoriteFolders.html">FavoriteFolders</a></code></td>
 								<td>Favourite paths, each optionally bound to a single number key on the home page.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.TransferSettings.html">TransferSettings</a></code></td>
+								<td>Choices remembered between visits to the copy/move dialog.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/tuatha.de.danaan.setting.ui.SettingsPanel.html">SettingsPanel</a></code></td>
@@ -928,6 +942,22 @@ variants for small sizes and HiDPI screens instead of shrinking a single 128px b
 								<td>no description</td>
 							</tr>
 							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileTransfer.Problem.html">FileTransfer.Problem</a></code></td>
+								<td>Why an item cannot be transferred as planned.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileTransfer.Status.html">FileTransfer.Status</a></code></td>
+								<td>The outcome planned for one source item.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileTransfer.Conflict.html">FileTransfer.Conflict</a></code></td>
+								<td>How a destination name that is already taken is resolved.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileTransfer.Mode.html">FileTransfer.Mode</a></code></td>
+								<td>Whether the originals stay in place after the transfer.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/tuatha.de.danaan.setting.FileSettings.SizeUnit.html">FileSettings.SizeUnit</a></code></td>
 								<td>Whether size units step up at 1024 (binary) or 1000 (decimal).</td>
 							</tr>
@@ -1082,6 +1112,19 @@ asked for it, so ordinary shells keep their text selection behaviour.</td>
 								<td>no description</td>
 							</tr>
 							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileTransfer.Plan.html">FileTransfer.Plan</a></code></td>
+								<td>An executable transfer: the sources to write, their explicit destinations, and whether the
+whole-folder psychopath operation (the fast path) reproduces exactly this plan.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileTransfer.Row.html">FileTransfer.Row</a></code></td>
+								<td>The planned destination of one item, with the collision resolution that applies to it.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileTransfer.Item.html">FileTransfer.Item</a></code></td>
+								<td>One selected item about to be transferred.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/tuatha.de.danaan.setting.LauncherSettings.ScanLocation.html">LauncherSettings.ScanLocation</a></code></td>
 								<td>no description</td>
 							</tr>
@@ -1214,8 +1257,8 @@ carry a short id, IntelliJ themes their look and feel class name.</td>
 				</section>
 			</div>
 		</article>
-		<aside class="EB"></aside>
-		<footer class="T">
+		<aside class="U"></aside>
+		<footer class="S">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

@@ -363,6 +363,46 @@ const root = {
 			"type": "Functional"
 		},
 		{
+			"name": "FileTransfer",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Class"
+		},
+		{
+			"name": "FileTransfer.Plan",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileTransfer.Row",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileTransfer.Item",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileTransfer.Problem",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Enum"
+		},
+		{
+			"name": "FileTransfer.Status",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Enum"
+		},
+		{
+			"name": "FileTransfer.Conflict",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Enum"
+		},
+		{
+			"name": "FileTransfer.Mode",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Enum"
+		},
+		{
 			"name": "MainWindow",
 			"packageName": "tuatha.de.danaan",
 			"type": "Class"
@@ -408,6 +448,11 @@ const root = {
 			"type": "Enum"
 		},
 		{
+			"name": "RecentDestinations",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Class"
+		},
+		{
 			"name": "LauncherSettings",
 			"packageName": "tuatha.de.danaan.setting",
 			"type": "Class"
@@ -424,6 +469,11 @@ const root = {
 		},
 		{
 			"name": "FavoriteFolders",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Class"
+		},
+		{
+			"name": "TransferSettings",
 			"packageName": "tuatha.de.danaan.setting",
 			"type": "Class"
 		},
