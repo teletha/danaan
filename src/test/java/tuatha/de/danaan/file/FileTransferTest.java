@@ -351,11 +351,17 @@ class FileTransferTest {
 
         Task<Void> task = new FileOperations().copyAsTask(sources, destinations, false);
         CountDownLatch done = new CountDownLatch(1);
+        List<String> secondaries = new ArrayList<>();
+        task.onProgress(progress -> secondaries.add(String.valueOf(progress.secondary())));
         task.onDone(finished -> done.countDown());
         VirtualThreadPool.shared().submit(task);
 
         assertTrue(done.await(60, TimeUnit.SECONDS));
         assertEquals(TaskState.SUCCEEDED, task.state(), () -> String.valueOf(task.error()));
+        // While files are moving the toast says so, rather than leaving a moving bar at "0 finished".
+        assertTrue(secondaries.stream().anyMatch(text -> text.contains("転送中")),
+                () -> "no transfer-in-progress line: " + secondaries);
+        assertEquals("完了 60 / 60", task.progress().message());
         try (var stream = Files.list(destination)) {
             assertEquals(60, stream.toList().size());
         }

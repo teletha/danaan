@@ -590,11 +590,15 @@ public final class FileOperations {
             long size = progress.totalSize;
             long done = size > 0 ? progress.completedSize() : progress.completedFiles();
             long total = size > 0 ? size : progress.totalFiles;
+            int moving = progress.inflightFiles();
             context.item(progress.location == null ? null : progress.location.name());
             // A deletion carries no size, so the byte segment is only worth showing when there is one.
+            // The files being moved go on the same line: the counts below mean finished files, and a
+            // bar which is clearly moving with "0 / 3" under it looks stalled.
             context.secondary(size > 0
                     ? SizeFormat.format(progress.completedSize()) + " / " + SizeFormat.format(size)
-                    : null);
+                            + (moving > 0 ? " · 転送中 " + moving : "")
+                    : moving > 0 ? "転送中 " + moving : null);
             long elapsed = TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - startNanos);
             double fraction = total > 0 ? (double) done / total : 0;
             // Times tick once a second together, so the remaining estimate does not jitter with
@@ -606,7 +610,8 @@ public final class FileOperations {
                         ? "残り 約" + formatDuration(Math.round(elapsed * (1 - fraction) / fraction))
                         : fraction >= 1 ? "残り 0:00" : "残り --:--");
             }
-            context.progress(done, Math.max(1, total), progress.completedFiles() + " / " + progress.totalFiles);
+            context.progress(done, Math.max(1, total),
+                    "完了 " + progress.completedFiles() + " / " + progress.totalFiles);
         }
     }
 
