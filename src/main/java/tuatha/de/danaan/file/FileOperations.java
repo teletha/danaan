@@ -44,6 +44,9 @@ public final class FileOperations {
 
     private static final Set<String> WINDOWS_EXECUTABLES = Set.of("exe", "com");
 
+    /** How many extra tries a file gets when the storage shrugs. */
+    private static final int RETRIES = 2;
+
     public interface Listener {
         void progress(Progress progress);
 
@@ -218,20 +221,48 @@ public final class FileOperations {
                         () -> {
                         });
         context.checkCancelled();
-        TransferReport report = transfer.result();
-        if (failure[0] == null && report != null && !report.failed().isEmpty()) {
-            Throwable cause = report.failed().values().iterator().next();
-            failure[0] = cause instanceof Exception exception ? exception : new RuntimeException(cause);
-        }
         if (failure[0] != null) {
             throw failure[0];
         }
+        TransferReport report = transfer.result();
+        if (report != null && !report.failed().isEmpty()) {
+            // Everything which did arrive has arrived. What is left is worth naming, and worth sending
+            // again on its own.
+            List<Path> failed = report.failed().keySet().stream()
+                    .map(location -> location.asJavaPath().toAbsolutePath().normalize()).toList();
+            throw new TransferException(failed, report.failed().values().iterator().next());
+        }
+    }
+
+    /**
+     * A task which sends again only the sources a previous transfer could not. A failed file may sit
+     * deeper than what was selected, so each one is traced back to the source it came under and given
+     * the destination that source was planned to reach.
+     */
+    public Task<Void> retryTask(FileTransfer.Plan plan, TransferException failure) {
+        List<Path> sources = new ArrayList<>();
+        List<Path> destinations = new ArrayList<>();
+        List<Path> requested = plan.sources();
+        List<Path> targets = plan.destinations();
+        for (Path failed : failure.failed()) {
+            for (int index = 0; index < requested.size() && index < targets.size(); index++) {
+                Path root = requested.get(index).toAbsolutePath().normalize();
+                if (failed.startsWith(root)) {
+                    sources.add(failed);
+                    destinations.add(targets.get(index).resolve(root.relativize(failed).toString()));
+                    break;
+                }
+            }
+        }
+
+        return plan.mode() == FileTransfer.Mode.MOVE ? moveAsTask(sources, destinations, true)
+                : copyAsTask(sources, destinations, true);
     }
 
     /** Sends every source into {@code target}, where each keeps its own name. */
     private static Transfer transfer(List<Path> sources, Path target, Transfer.Mode mode, boolean replace) {
         return Transfer.of(locations(sources)).to(Locator.directory(target)).mode(mode).option(conflict(replace))
-                .keepEmptyDirectories();
+                .keepEmptyDirectories().retry(RETRIES);
     }
 
     /** Sends every source to the destination planned for it, which is how a rename travels. */
@@ -246,7 +277,34 @@ public final class FileOperations {
             routes.add(new Transfer.Route(Locator.locate(requested.get(index)), Locator.locate(targets.get(index))));
         }
 
-        return Transfer.routes(routes).mode(mode).option(conflict(replace)).keepEmptyDirectories();
+        return Transfer.routes(routes).mode(mode).option(conflict(replace)).keepEmptyDirectories().retry(RETRIES);
+    }
+
+    /**
+     * <p>
+     * A transfer which arrived at its destination except for some of its files. The files which did not
+     * make it are kept here so the caller can send only those again, which on a share that dropped a
+     * request costs a second rather than a restart.
+     * </p>
+     */
+    public static final class TransferException extends IOException {
+        private static final long serialVersionUID = 1L;
+
+        private final List<Path> failed;
+
+        TransferException(List<Path> failed, Throwable cause) {
+            super(failed.size() + " 件を転送できません: " + failed.getFirst().getFileName(), cause);
+            this.failed = List.copyOf(failed);
+        }
+
+        /** The sources which never arrived, in the order they were asked for. */
+        public List<Path> failed() {
+            return failed;
+        }
+
+        public int count() {
+            return failed.size();
+        }
     }
 
     private static List<Location> locations(List<Path> paths) {

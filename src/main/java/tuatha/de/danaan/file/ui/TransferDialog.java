@@ -54,6 +54,7 @@ import laevatain.component.ARXToggleButton;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import net.miginfocom.swing.MigLayout;
+import psychopath.Locator;
 import tuatha.de.danaan.file.FileBrowser;
 import tuatha.de.danaan.file.FileTransfer;
 import tuatha.de.danaan.file.FileTransfer.Conflict;
@@ -93,6 +94,9 @@ final class TransferDialog {
     private final ARXDialog dialog;
 
     private final ARXTextField destinationField = new ARXTextField(24);
+
+    /** The destination the field is showing, kept as a path because an archive entry has no spelling. */
+    private Path shown;
 
     /**
      * The browse button living inside the destination field's right edge, blended into the field.
@@ -232,7 +236,8 @@ final class TransferDialog {
                 .size(560, -1)
                 .confirmIf(move ? "移動" : "コピー", Icons.check(16, null), this::submit);
 
-        destinationField.setText(preselectedDestination(currentFolder).toString());
+        shown = preselectedDestination(currentFolder);
+        destinationField.setText(shown.toString());
         destinationField.selectAll();
 
         destinationField.getDocument().addDocumentListener(new DocumentListener() {
@@ -345,9 +350,7 @@ final class TransferDialog {
 
     private ARXButton chip(String label, Path path) {
         ARXButton button = new ARXButton(label, null, ARXButton.Variant.SECONDARY, () -> {
-            destinationField.setText(path.toString());
-            destinationField.selectAll();
-            queueReplan();
+            show(path);
         }).font(Theme.font(Font.PLAIN, 11)).pill(0).focusable(true);
         button.setToolTipText(path.toString());
         return button;
@@ -359,9 +362,7 @@ final class TransferDialog {
         chooser.setFileSelectionMode(ARXFileChooser.DIRECTORIES_ONLY);
         chooser.setDialogTitle(mode == Mode.MOVE ? "移動先フォルダを選択" : "コピー先フォルダを選択");
         if (chooser.showOpenDialog(destinationField) == ARXFileChooser.APPROVE_OPTION) {
-            destinationField.setText(chooser.getSelectedFile().toPath().toString());
-            destinationField.selectAll();
-            queueReplan();
+            show(chooser.getSelectedFile().toPath());
         }
     }
 
@@ -371,15 +372,17 @@ final class TransferDialog {
             return new Parsed(null, mode == Mode.MOVE ? "移動先フォルダを選んでください。" : "コピー先フォルダを選んでください。",
                     false);
         }
-        Path target;
-        try {
-            target = Path.of(text).toAbsolutePath().normalize();
-        } catch (RuntimeException e) {
-            return new Parsed(null, "パスが正しくありません。", false);
+        // A mounted archive entry has no spelling which reads back as one, so a typed path containing an
+        // archive boundary would only make a folder with that odd name on the disk.
+        if (!(shown != null && text.equals(shown.toString())) && (text.contains("!\\") || text.contains("!/"))) {
+            return new Parsed(null, "アーカイブ内を宛先にするには、そのアーカイブを開いてから指定してください。", false);
         }
-        if (FileBrowser.archiveLocation(target) != null) {
-            return new Parsed(target, mode == Mode.MOVE ? "アーカイブ内には移動できません。" : "アーカイブ内にはコピーできません。",
-                    false);
+        // A field which still shows the path it was given keeps that path: an entry inside a mounted
+        // archive has no spelling which can be read back as one.
+        Path target = shown != null && text.equals(shown.toString()) ? shown : Path.of(text).toAbsolutePath().normalize();
+        FileBrowser.ArchiveLocation inside = FileBrowser.archiveLocation(target);
+        if (inside != null && !Locator.file(inside.file()).archiveWritable()) {
+            return new Parsed(target, "このアーカイブは読み取り専用です。", false);
         }
         if (!Files.isDirectory(target)) {
             // A missing folder is created by the transfer; an existing file cannot become one.
@@ -387,6 +390,14 @@ final class TransferDialog {
                     : new Parsed(target, null, true);
         }
         return new Parsed(target, null, false);
+    }
+
+    /** Puts a destination in the field, remembering the path itself rather than only its spelling. */
+    private void show(Path destination) {
+        shown = destination;
+        destinationField.setText(destination.toString());
+        destinationField.selectAll();
+        queueReplan();
     }
 
     private void queueReplan() {

@@ -72,7 +72,6 @@ public final class FileTransfer {
         DUPLICATE_NAME("同じ宛先名が重複しています。"),
         SAME_FOLDER("移動先が現在のフォルダです。"),
         INTO_SUBTREE("元のフォルダの配下には指定できません。"),
-        ARCHIVE("アーカイブ内の項目は転送できません。"),
         MISSING_SOURCE("転送元が存在しません。");
 
         private final String label;
@@ -123,24 +122,17 @@ public final class FileTransfer {
         // A missing destination is fine: the transfer creates it. An existing file is not.
         boolean destinationValid = destination != null
                 && (!Files.exists(destination) || Files.isDirectory(destination));
-        boolean destinationIsArchive = destinationValid && Files.exists(destination)
-                && FileBrowser.archiveLocation(destination) != null;
         for (Item item : items) {
             Path source = item.source().toAbsolutePath().normalize();
             String custom = customNames.get(item.source());
             String wanted = custom != null ? custom : item.name();
             Path target = destination == null ? null : destination.resolve(wanted);
-            if (!destinationValid || destinationIsArchive) {
-                rows.add(new Row(item, wanted, target, null, Status.ERROR,
-                        destinationIsArchive ? Problem.ARCHIVE : Problem.INVALID_DESTINATION));
+            if (!destinationValid) {
+                rows.add(new Row(item, wanted, target, null, Status.ERROR, Problem.INVALID_DESTINATION));
                 continue;
             }
             if (!Files.exists(source)) {
                 rows.add(new Row(item, wanted, target, null, Status.ERROR, Problem.MISSING_SOURCE));
-                continue;
-            }
-            if (FileBrowser.archiveLocation(source) != null) {
-                rows.add(new Row(item, wanted, target, null, Status.ERROR, Problem.ARCHIVE));
                 continue;
             }
             if (item.directory() && destination.startsWith(source)) {

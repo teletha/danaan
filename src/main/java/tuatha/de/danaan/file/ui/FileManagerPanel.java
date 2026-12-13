@@ -47,6 +47,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import javax.swing.Box;
@@ -1225,11 +1226,6 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (entries.isEmpty()) {
             return;
         }
-        if (entries.stream().anyMatch(entry -> FileBrowser.archiveLocation(entry.path()) != null)) {
-            new ARXToast(this).show(ARXToast.Severity.WARNING,
-                    move ? "アーカイブ内の項目は移動できません。" : "アーカイブ内の項目はコピーできません。");
-            return;
-        }
         TransferDialog.show(this, entries, move, currentFolderPath(), this::executeTransfer);
     }
 
@@ -1248,7 +1244,22 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             if (plan.openDestination()) {
                 openFavoriteTab(plan.destination());
             }
-        });
+        }, error -> retryFailed(plan, error));
+    }
+
+    /**
+     * Offers to send again the files a transfer could not, after a share dropped them. Clicking the
+     * notice is the answer; ignoring it leaves the arrived files where they are.
+     */
+    private void retryFailed(FileTransfer.Plan plan, Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof FileOperations.TransferException failure) {
+                new ARXToast(this).onClick(() -> startFileTask(operations.retryTask(plan, failure),
+                        "失敗した分を再試行")).show(ARXToast.Severity.WARNING,
+                                failure.getMessage() + "\nクリックで " + failure.count() + " 件だけ再試行します。");
+                return;
+            }
+        }
     }
 
     /** The folder being browsed, or null on the home page. */
@@ -1566,10 +1577,18 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private void startFileTask(Task<?> task, String title, Runnable onSuccess) {
+        startFileTask(task, title, onSuccess, error -> {
+        });
+    }
+
+    /** Shows the task as a toast and hands a failure to {@code onFailure} once it has ended. */
+    private void startFileTask(Task<?> task, String title, Runnable onSuccess, Consumer<Throwable> onFailure) {
         new ARXToast(this).show(task, title);
         task.onDone(done -> {
             if (done.state() == TaskState.SUCCEEDED) {
                 onSuccess.run();
+            } else if (done.error() != null) {
+                onFailure.accept(done.error());
             }
             refresh();
             listener.filesChanged();

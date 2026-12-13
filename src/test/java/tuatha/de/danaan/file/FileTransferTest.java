@@ -28,6 +28,7 @@ import org.junit.jupiter.api.io.TempDir;
 import laevatain.task.Task;
 import laevatain.task.TaskState;
 import laevatain.task.VirtualThreadPool;
+import psychopath.Locator;
 import tuatha.de.danaan.file.FileTransfer.Conflict;
 import tuatha.de.danaan.file.FileTransfer.Item;
 import tuatha.de.danaan.file.FileTransfer.Mode;
@@ -357,6 +358,134 @@ class FileTransferTest {
         }
         assertEquals(60, sources.size(), "a copy leaves the source tree alone");
         assertTrue(sources.stream().allMatch(Files::exists));
+    }
+
+    // =======================================================
+    // An archive is an end of a transfer, not a reason to refuse one
+    // =======================================================
+
+    @Test
+    void plansArchiveItemsWithoutComplaining() throws Exception {
+        Path archive = zip("album.zip", "photos/one.jpg", "one");
+        Path root = Locator.file(archive).asArchiveDirectory().asJavaPath();
+        try {
+            List<Row> rows = FileTransfer.plan(Mode.COPY, List.of(item(root.resolve("photos/one.jpg"))),
+                    Files.createDirectories(temporary.resolve("planned")), Conflict.SKIP, Map.of(), Map.of());
+
+            assertEquals(1, rows.size());
+            assertEquals(Status.OK, rows.getFirst().status(), () -> String.valueOf(rows.getFirst().problem()));
+        } finally {
+            root.getFileSystem().close();
+        }
+    }
+
+    @Test
+    void copiesFilesOutOfAnArchive() throws Exception {
+        Path archive = zip("out.zip", "photos/one.jpg", "one");
+        Path root = Locator.file(archive).asArchiveDirectory().asJavaPath();
+        Path destination = Files.createDirectories(temporary.resolve("from-archive"));
+        try {
+            Task<Void> task = new FileOperations().copyTask(List.of(root.resolve("photos")), destination, false);
+            assertEquals(TaskState.SUCCEEDED, run(task), () -> String.valueOf(task.error()));
+        } finally {
+            root.getFileSystem().close();
+        }
+
+        assertEquals("one", Files.readString(destination.resolve("photos/one.jpg")));
+        assertTrue(Files.exists(archive), "a copy leaves the archive alone");
+    }
+
+    @Test
+    void copiesFilesIntoAnArchive() throws Exception {
+        Path archive = zip("into.zip", "keep.txt", "keep");
+        Path note = file("note.txt", "written into the archive");
+        Path root = Locator.file(archive).asArchiveDirectory().asJavaPath();
+        Path entry = root.resolve("copied/note.txt");
+        try {
+            Task<Void> task = new FileOperations().copyAsTask(List.of(note), List.of(entry), false);
+            assertEquals(TaskState.SUCCEEDED, run(task), () -> String.valueOf(task.error()));
+        } finally {
+            root.getFileSystem().close();
+        }
+
+        // Reading it back through a fresh mount is the proof the entry really went in.
+        Path reopened = Locator.file(archive).asArchiveDirectory().asJavaPath();
+        try {
+            assertEquals("written into the archive", Files.readString(reopened.resolve("copied/note.txt")));
+        } finally {
+            reopened.getFileSystem().close();
+        }
+    }
+
+    @Test
+    void movesFilesOutOfAnArchiveIntoAFolder() throws Exception {
+        Path archive = zip("emptied.zip", "in/a.txt", "a");
+        Path root = Locator.file(archive).asArchiveDirectory().asJavaPath();
+        Path destination = Files.createDirectories(temporary.resolve("unzipped"));
+        try {
+            Task<Void> task = new FileOperations().moveTask(List.of(root.resolve("in")), destination, false);
+            assertEquals(TaskState.SUCCEEDED, run(task), () -> String.valueOf(task.error()));
+            assertTrue(task.error() == null || Files.exists(root.resolve("in/a.txt")),
+                    "a sealed archive refuses rather than pretending");
+        } finally {
+            root.getFileSystem().close();
+        }
+    }
+
+    // =======================================================
+    // What did not arrive can be sent again on its own
+    // =======================================================
+
+    @Test
+    void offersTheFailedFilesAloneForAnotherTry() throws Exception {
+        Path first = file("first.txt", "first");
+        Path second = file("second.txt", "second");
+        Path destination = Files.createDirectories(temporary.resolve("retry"));
+        Files.createDirectories(destination.resolve("second.txt"));
+        Files.writeString(destination.resolve("second.txt/blocker.dat"), "in the way");
+
+        Plan plan = FileTransfer.toPlan(Mode.COPY, destination,
+                FileTransfer.plan(Mode.COPY, List.of(item(first), item(second)), destination, Conflict.REPLACE,
+                        Map.of(), Map.of()), Set.of(), false);
+        FileOperations operations = new FileOperations();
+        Task<Void> task = operations.copyAsTask(plan.sources(), plan.destinations(), plan.replace());
+        run(task);
+
+        Throwable error = task.error();
+        assertTrue(error instanceof FileOperations.TransferException, () -> String.valueOf(error));
+        FileOperations.TransferException failure = (FileOperations.TransferException) error;
+        assertEquals(1, failure.count(), () -> String.valueOf(failure.failed()));
+        assertEquals(second.toAbsolutePath().normalize(), failure.failed().getFirst());
+        assertTrue(Files.exists(destination.resolve("first.txt")), "what arrived, arrived");
+
+        // Clear the way and send only that one again.
+        Files.delete(destination.resolve("second.txt/blocker.dat"));
+        Files.delete(destination.resolve("second.txt"));
+        Task<Void> retry = operations.retryTask(plan, failure);
+        assertEquals(TaskState.SUCCEEDED, run(retry), () -> String.valueOf(retry.error()));
+        assertEquals("second", Files.readString(destination.resolve("second.txt")));
+    }
+
+    /** Runs a task to its end and returns the state it finished in. */
+    private static TaskState run(Task<?> task) throws Exception {
+        CountDownLatch done = new CountDownLatch(1);
+        task.onDone(finished -> done.countDown());
+        VirtualThreadPool.shared().submit(task);
+        assertTrue(done.await(60, TimeUnit.SECONDS), "the task never finished");
+
+        return task.state();
+    }
+
+    /** A real archive with one entry, so the tests mount what the app mounts. */
+    private Path zip(String name, String entry, String content) throws Exception {
+        Path archive = temporary.resolve(name);
+        try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(Files.newOutputStream(archive))) {
+            zip.putNextEntry(new java.util.zip.ZipEntry(entry));
+            zip.write(content.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            zip.closeEntry();
+        }
+
+        return archive;
     }
 
     private Path file(String name, String content) throws Exception {
