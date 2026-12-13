@@ -12,10 +12,7 @@ package tuatha.de.danaan.file;
 import java.awt.Desktop;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.FileVisitResult;
-import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
@@ -25,8 +22,6 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Function;
 import java.util.function.Consumer;
 
@@ -35,9 +30,12 @@ import javax.swing.SwingUtilities;
 import laevatain.task.Task;
 import laevatain.task.TaskContext;
 import psychopath.Folder;
+import psychopath.Location;
 import psychopath.Locator;
 import psychopath.Option;
 import psychopath.Progress;
+import psychopath.Transfer;
+import psychopath.TransferReport;
 import tuatha.de.danaan.util.PathUtil;
 import tuatha.de.danaan.util.SizeFormat;
 
@@ -71,59 +69,16 @@ public final class FileOperations {
     });
 
     public void copy(List<Path> sources, Path target, boolean replace, Listener listener) {
-        List<Path> requested = List.copyOf(sources);
-        List<Path> directories = new ArrayList<>();
-        run(listener, () -> {
-            try {
-                captureDirectories(requested, target, directories);
-            } catch (IOException e) {
-                throw new java.io.UncheckedIOException(e);
-            }
-            return sources(requested).trackCopyingTo(Locator.directory(target), conflict(replace));
-        }, () -> {
-            try {
-                restoreDirectories(directories, replace);
-            } catch (IOException e) {
-                throw new java.io.UncheckedIOException(e);
-            }
-        });
+        run(listener, () -> transfer(sources, target, Transfer.Mode.COPY, replace).progress());
     }
 
     /** Copies each source to its explicit destination, used when a copy needs a new name. */
     public void copyAs(List<Path> sources, List<Path> destinations, boolean replace, Listener listener) {
-        List<TransferEngine.Root> roots = roots(sources, destinations);
-        worker.execute(() -> {
-            SwingUtilities.invokeLater(() -> listener.progress(null));
-            Exception failure = null;
-            try {
-                TransferEngine.run(roots, TransferEngine.Action.COPY, replace, false,
-                        TransferEngine.ProgressSink.NONE, () -> {
-                        });
-            } catch (Exception e) {
-                failure = e;
-            }
-            Exception error = failure;
-            SwingUtilities.invokeLater(() -> listener.done(error));
-        });
+        run(listener, () -> transfer(sources, destinations, Transfer.Mode.COPY, replace).progress());
     }
 
     public void move(List<Path> sources, Path target, boolean replace, Listener listener) {
-        List<Path> requested = List.copyOf(sources);
-        List<Path> directories = new ArrayList<>();
-        run(listener, () -> {
-            try {
-                captureDirectories(requested, target, directories);
-            } catch (IOException e) {
-                throw new java.io.UncheckedIOException(e);
-            }
-            return sources(requested).trackMovingTo(Locator.directory(target), conflict(replace));
-        }, () -> {
-            try {
-                restoreDirectories(directories, replace);
-            } catch (IOException e) {
-                throw new java.io.UncheckedIOException(e);
-            }
-        });
+        run(listener, () -> transfer(sources, target, Transfer.Mode.MOVE, replace).progress());
     }
 
     public void delete(List<Path> sources, Listener listener) {
@@ -221,70 +176,80 @@ public final class FileOperations {
 
     /** Creates a cancellable copy task; submit it to a {@link laevatain.task.VirtualThreadPool}. */
     public Task<Void> copyTask(List<Path> sources, Path target, boolean replace) {
-        List<TransferEngine.Root> roots = roots(sources, target);
         return Task.of("ファイルをコピー", context -> {
-            TaskProgressSink sink = new TaskProgressSink(context);
-            TransferEngine.run(roots, TransferEngine.Action.COPY, replace, !replace, sink, context::checkCancelled);
-            sink.settle();
+            run(context, transfer(sources, target, Transfer.Mode.COPY, replace));
             return null;
         });
     }
 
     /** Creates a cancellable task which copies sources to their explicit destinations. */
     public Task<Void> copyAsTask(List<Path> sources, List<Path> destinations, boolean replace) {
-        List<TransferEngine.Root> roots = roots(sources, destinations);
         return Task.of("ファイルをコピー", context -> {
-            TaskProgressSink sink = new TaskProgressSink(context);
-            TransferEngine.run(roots, TransferEngine.Action.COPY, replace, false, sink, context::checkCancelled);
-            sink.settle();
+            run(context, transfer(sources, destinations, Transfer.Mode.COPY, replace));
             return null;
         });
     }
 
     /** Creates a cancellable task which moves sources to their explicit destinations. */
     public Task<Void> moveAsTask(List<Path> sources, List<Path> destinations, boolean replace) {
-        List<TransferEngine.Root> roots = roots(sources, destinations);
         return Task.of("ファイルを移動", context -> {
-            TaskProgressSink sink = new TaskProgressSink(context);
-            TransferEngine.run(roots, TransferEngine.Action.MOVE, replace, false, sink, context::checkCancelled);
-            sink.settle();
+            run(context, transfer(sources, destinations, Transfer.Mode.MOVE, replace));
             return null;
         });
     }
 
     /** Creates a cancellable move task. */
     public Task<Void> moveTask(List<Path> sources, Path target, boolean replace) {
-        List<TransferEngine.Root> roots = roots(sources, target);
         return Task.of("ファイルを移動", context -> {
-            TaskProgressSink sink = new TaskProgressSink(context);
-            TransferEngine.run(roots, TransferEngine.Action.MOVE, replace, !replace, sink, context::checkCancelled);
-            sink.settle();
+            run(context, transfer(sources, target, Transfer.Mode.MOVE, replace));
             return null;
         });
     }
 
-    /** Pairs every source with {@code target/<name>}, the destination a folder transfer creates. */
-    private static List<TransferEngine.Root> roots(List<Path> sources, Path target) {
-        List<Path> requested = List.copyOf(sources);
-        List<TransferEngine.Root> roots = new ArrayList<>(requested.size());
-        for (Path source : requested) {
-            roots.add(new TransferEngine.Root(source, childOf(target, source)));
+    /**
+     * Runs a transfer as a task body. The engine stops when the task is cancelled, and a file which
+     * could not be sent surfaces as the task's error rather than being swallowed.
+     */
+    private static void run(TaskContext context, Transfer transfer) throws Exception {
+        Exception[] failure = new Exception[1];
+        transfer.stopWhen(context::isCancelled).progress().to(new TaskProgress(context),
+                error -> failure[0] = error instanceof Exception exception ? exception : new RuntimeException(error),
+                () -> {
+                });
+        context.checkCancelled();
+        TransferReport report = transfer.result();
+        if (failure[0] == null && report != null && !report.failed().isEmpty()) {
+            Throwable cause = report.failed().values().iterator().next();
+            failure[0] = cause instanceof Exception exception ? exception : new RuntimeException(cause);
         }
-        return List.copyOf(roots);
+        if (failure[0] != null) {
+            throw failure[0];
+        }
     }
 
-    /** Pairs every source with its explicit destination. */
-    private static List<TransferEngine.Root> roots(List<Path> sources, List<Path> destinations) {
+    /** Sends every source into {@code target}, where each keeps its own name. */
+    private static Transfer transfer(List<Path> sources, Path target, Transfer.Mode mode, boolean replace) {
+        return Transfer.of(locations(sources)).to(Locator.directory(target)).mode(mode).option(conflict(replace))
+                .keepEmptyDirectories();
+    }
+
+    /** Sends every source to the destination planned for it, which is how a rename travels. */
+    private static Transfer transfer(List<Path> sources, List<Path> destinations, Transfer.Mode mode, boolean replace) {
         List<Path> requested = List.copyOf(sources);
         List<Path> targets = List.copyOf(destinations);
         if (requested.size() != targets.size()) {
             throw new IllegalArgumentException("sources and destinations must have the same size");
         }
-        List<TransferEngine.Root> roots = new ArrayList<>(requested.size());
+        List<Transfer.Route> routes = new ArrayList<>(requested.size());
         for (int index = 0; index < requested.size(); index++) {
-            roots.add(new TransferEngine.Root(requested.get(index), targets.get(index)));
+            routes.add(new Transfer.Route(Locator.locate(requested.get(index)), Locator.locate(targets.get(index))));
         }
-        return List.copyOf(roots);
+
+        return Transfer.routes(routes).mode(mode).option(conflict(replace)).keepEmptyDirectories();
+    }
+
+    private static List<Location> locations(List<Path> paths) {
+        return paths.stream().map(Locator::locate).toList();
     }
 
     /** Creates a cancellable delete task. */
@@ -481,11 +446,6 @@ public final class FileOperations {
         return option -> replace ? option.replaceExisting() : option.skipExisting();
     }
 
-    private void run(Listener listener, java.util.function.Supplier<kiss.Signal<Progress>> operation) {
-        run(listener, operation, () -> {
-        });
-    }
-
     @FunctionalInterface
     private interface CheckedRunnable {
         void run() throws Exception;
@@ -536,8 +496,8 @@ public final class FileOperations {
         context.checkCancelled();
     }
 
-    private void run(Listener listener, java.util.function.Supplier<kiss.Signal<Progress>> operation,
-            Runnable afterSuccess) {
+    /** Runs a psychopath operation on the operation thread, publishing its progress to the listener. */
+    private void run(Listener listener, java.util.function.Supplier<kiss.Signal<Progress>> operation) {
         worker.execute(() -> {
             Exception[] failure = new Exception[1];
             try {
@@ -548,152 +508,46 @@ public final class FileOperations {
             } catch (Exception e) {
                 failure[0] = e;
             }
-            if (failure[0] == null) {
-                try {
-                    afterSuccess.run();
-                } catch (Exception e) {
-                    failure[0] = e;
-                }
-            }
             Exception error = failure[0];
             SwingUtilities.invokeLater(() -> listener.done(error));
         });
     }
 
-    /**
-     * Psychopath removes empty directories during traversal. Capture the source directory layout
-     * before transfer (move may remove it), then restore it after a successful transfer.
-     */
-    private static void captureDirectories(List<Path> sources, Path target, List<Path> directories)
-            throws IOException {
-        Files.createDirectories(target);
-        for (Path source : sources) {
-            if (Files.isDirectory(source, LinkOption.NOFOLLOW_LINKS)) {
-                Path name = source.getFileName();
-                if (name == null) {
-                    continue;
-                }
-                Path destination = target.resolve(name);
-                Files.walkFileTree(source, new SimpleFileVisitor<>() {
-                    @Override
-                    public FileVisitResult preVisitDirectory(Path directory, BasicFileAttributes attributes) {
-                        directories.add(destination.resolve(source.relativize(directory)));
-                        return FileVisitResult.CONTINUE;
-                    }
-                });
-            }
-        }
-    }
-
-    private static void restoreDirectories(List<Path> directories, boolean replace) throws IOException {
-        List<Path> blocked = new ArrayList<>();
-        for (Path directory : directories) {
-            if (blocked.stream().anyMatch(directory::startsWith)) {
-                continue;
-            }
-            if (Files.exists(directory) && !Files.isDirectory(directory)) {
-                if (!replace) {
-                    blocked.add(directory);
-                    continue;
-                }
-                Files.delete(directory);
-            }
-            Files.createDirectories(directory);
-        }
-    }
-
-    /** Reports engine progress to a task context, throttled so chunk callbacks stay cheap. */
-    private static final class TaskProgressSink implements TransferEngine.ProgressSink {
+    /** Reports a transfer's progress to a task, with times which tick once a second. */
+    private static final class TaskProgress implements Consumer<Progress> {
 
         private final TaskContext context;
 
-        private volatile long totalBytes;
-
-        private volatile int totalFiles;
-
-        private final AtomicLong bytes = new AtomicLong();
-
-        private final AtomicInteger files = new AtomicInteger();
-
-        private volatile String item;
-
         private final long startNanos = System.nanoTime();
-
-        private volatile long lastReport;
 
         private long lastTimesSecond = -1;
 
-        TaskProgressSink(TaskContext context) {
+        TaskProgress(TaskContext context) {
             this.context = context;
         }
 
         @Override
-        public void scanning(int filesFound) {
-            context.progress(-1, -1, "集計中… " + filesFound + "件");
-        }
-
-        @Override
-        public void planned(long totalBytes, int totalFiles) {
-            this.totalBytes = totalBytes;
-            this.totalFiles = totalFiles;
-            // Switch the toast from indeterminate to a determinate 0% as soon as the totals are in.
-            report(true);
-        }
-
-        @Override
-        public void transferred(long delta) {
-            context.checkCancelled();
-            if (delta <= 0) {
-                return;
-            }
-            bytes.addAndGet(delta);
-            report(false);
-        }
-
-        @Override
-        public void itemStarted(String name) {
-            item = name;
-            report(false);
-        }
-
-        @Override
-        public void fileDone(String name) {
-            item = name;
-            files.incrementAndGet();
-            report(false);
-        }
-
-        /** Publishes the completed state at full values, since chunk reports are throttled. */
-        void settle() {
-            bytes.set(totalBytes);
-            files.set(totalFiles);
-            report(true);
-        }
-
-        private void report(boolean force) {
-            long now = System.nanoTime();
-            if (!force && now - lastReport < TimeUnit.MILLISECONDS.toNanos(50)) {
-                return;
-            }
-            lastReport = now;
-            long total = totalBytes;
-            int count = totalFiles;
-            long done = total > 0 ? Math.min(bytes.get(), total) : bytes.get();
-            context.item(item);
-            context.secondary(total > 0 ? SizeFormat.format(done) + " / " + SizeFormat.format(total) : null);
-            long elapsed = TimeUnit.NANOSECONDS.toSeconds(now - startNanos);
-            double fraction = total > 0 ? (double) done / total : count > 0 ? (double) files.get() / count : 0;
-            // Times tick once a second together, so the remaining estimate does not jitter
-            // with every progress report in between.
-            if (force || elapsed != lastTimesSecond) {
+        public void accept(Progress progress) {
+            long size = progress.totalSize;
+            long done = size > 0 ? progress.completedSize() : progress.completedFiles();
+            long total = size > 0 ? size : progress.totalFiles;
+            context.item(progress.location == null ? null : progress.location.name());
+            // A deletion carries no size, so the byte segment is only worth showing when there is one.
+            context.secondary(size > 0
+                    ? SizeFormat.format(progress.completedSize()) + " / " + SizeFormat.format(size)
+                    : null);
+            long elapsed = TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - startNanos);
+            double fraction = total > 0 ? (double) done / total : 0;
+            // Times tick once a second together, so the remaining estimate does not jitter with
+            // every progress report in between.
+            if (elapsed != lastTimesSecond) {
                 lastTimesSecond = elapsed;
                 context.elapsed("経過 " + formatDuration(elapsed));
                 context.remaining(elapsed >= 2 && fraction > 0 && fraction < 1
                         ? "残り 約" + formatDuration(Math.round(elapsed * (1 - fraction) / fraction))
                         : fraction >= 1 ? "残り 0:00" : "残り --:--");
             }
-            context.progress(total > 0 ? done : files.get(), total > 0 ? total : Math.max(1, count),
-                    files.get() + " / " + count);
+            context.progress(done, Math.max(1, total), progress.completedFiles() + " / " + progress.totalFiles);
         }
     }
 
@@ -705,14 +559,5 @@ public final class FileOperations {
         long secs = bounded % 60;
         return hours > 0 ? hours + ":" + String.format(Locale.ROOT, "%02d:%02d", minutes, secs)
                 : minutes + ":" + String.format(Locale.ROOT, "%02d", secs);
-    }
-
-
-    private static Path childOf(Path target, Path source) {
-        Path name = source.getFileName();
-        if (name == null) {
-            throw new IllegalArgumentException("Cannot transfer a drive root: " + source);
-        }
-        return target.resolve(name);
     }
 }
