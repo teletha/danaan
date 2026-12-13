@@ -12,7 +12,9 @@ package tuatha.de.danaan.file.ui;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
+import java.awt.GraphicsEnvironment;
 import java.awt.Point;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,6 +29,8 @@ import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.formdev.flatlaf.FlatLightLaf;
@@ -35,6 +39,7 @@ import laevatain.preference.Theme;
 import tuatha.de.danaan.file.FileTabs;
 import tuatha.de.danaan.setting.FileTabsSettings;
 
+@EnabledOnOs(OS.WINDOWS)
 class FileManagerScrollTest {
 
     @TempDir
@@ -44,6 +49,7 @@ class FileManagerScrollTest {
 
     @BeforeEach
     void isolate() throws Exception {
+        assumeFalse(GraphicsEnvironment.isHeadless(), "The file manager viewport needs a display");
         previousDirectory = System.getProperty("PreferenceDirectory");
         System.setProperty("PreferenceDirectory", directory.resolve("prefs").toString());
         edt(() -> {
