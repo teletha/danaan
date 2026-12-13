@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="LB">
-		<header class="q" date="2026-12-13">
-			<h1 class="r"><a href="index.html"><code>Danaan</code></a></h1>
-			<nav class="s"><a href="api/main.html" id="API"><svg class="package">
+	<body class="w">
+		<header class="p" date="2026-12-13">
+			<h1 class="c"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="q"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,108 +35,108 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="i"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="t"></nav>
-		<article class="Z" id="Article">
-			<section class="p"><code class="V">laevatain.task</code>
-				<h2 class="Class a"><code class="N">TaskRegistry</code></h2>
-				<div class="GB"></div><span class="A"><p>The shared collection of submitted tasks which backs the progress view and status badges.</p></span></section>
-			<section class="p" id="global()">
-				<h2 class="K"><i class="PUBLIC STATIC"></i><code class="N">global</code><code class="l">()</code><i class="T"><code><a aria-label="laevatain.task.TaskRegistry" href="api/laevatain.task.TaskRegistry.html">TaskRegistry</a></code></i></h2>
-				<table class="x">
-					<tr class="o">
+		<nav class="L"></nav>
+		<article class="j" id="Article">
+			<section class="S"><code class="o">laevatain.task</code>
+				<h2 class="Class u"><code class="EB">TaskRegistry</code></h2>
+				<div class="R"></div><span class="A"><p>The shared collection of submitted tasks which backs the progress view and status badges.</p></span></section>
+			<section class="S" id="global()">
+				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">global</code><code class="IB">()</code><i class="d"><code><a aria-label="laevatain.task.TaskRegistry" href="api/laevatain.task.TaskRegistry.html">TaskRegistry</a></code></i></h2>
+				<table class="K">
+					<tr class="V">
 						<td><code><a aria-label="laevatain.task.TaskRegistry" href="api/laevatain.task.TaskRegistry.html">TaskRegistry</a></code></td>
 						<td><span><p>the process-wide registry</p></span></td>
 					</tr>
 				</table>
 			</section>
-			<section class="p" id="tasks()">
-				<h2 class="K"><i class="PUBLIC"></i><code class="N">tasks</code><code class="l">()</code><i class="T"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code></code></code></i></h2>
-				<table class="x">
-					<tr class="o">
+			<section class="S" id="tasks()">
+				<h2 class="FB"><i class="PUBLIC"></i><code class="EB">tasks</code><code class="IB">()</code><i class="d"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code></code></code></i></h2>
+				<table class="K">
+					<tr class="V">
 						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code></code></code></td>
 						<td><span><p>a snapshot with active tasks first and newer tasks above older ones</p></span></td>
 					</tr>
 				</table>
 			</section>
-			<section class="p" id="activeCount()">
-				<h2 class="K"><i class="PUBLIC"></i><code class="N">activeCount</code><code class="l">()</code><i class="T"><code>int</code></i></h2>
-				<table class="x">
-					<tr class="o">
+			<section class="S" id="activeCount()">
+				<h2 class="FB"><i class="PUBLIC"></i><code class="EB">activeCount</code><code class="IB">()</code><i class="d"><code>int</code></i></h2>
+				<table class="K">
+					<tr class="V">
 						<td><code>int</code></td>
 						<td><span><p>the number of root tasks which are waiting to run or running; groups count as one</p></span></td>
 					</tr>
 				</table>
 			</section>
-			<section class="p" id="finishedCount()">
-				<h2 class="K"><i class="PUBLIC"></i><code class="N">finishedCount</code><code class="l">()</code><i class="T"><code>int</code></i></h2>
-				<table class="x">
-					<tr class="o">
+			<section class="S" id="finishedCount()">
+				<h2 class="FB"><i class="PUBLIC"></i><code class="EB">finishedCount</code><code class="IB">()</code><i class="d"><code>int</code></i></h2>
+				<table class="K">
+					<tr class="V">
 						<td><code>int</code></td>
 						<td><span><p>the number of finished root tasks still kept by the registry</p></span></td>
 					</tr>
 				</table>
 			</section>
-			<section class="p" id="add(laevatain.task.Task)">
-				<h2 class="K"><i class="PUBLIC"></i><code class="N">add</code><code class="l">(<code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code><code class="parameterName">task</code>)</code><i class="T"><code>void</code></i></h2>
-				<table class="x">
-					<tr class="BB">
+			<section class="S" id="add(laevatain.task.Task)">
+				<h2 class="FB"><i class="PUBLIC"></i><code class="EB">add</code><code class="IB">(<code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code><code class="parameterName">task</code>)</code><i class="d"><code>void</code></i></h2>
+				<table class="K">
+					<tr class="z">
 						<td><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code><code class="parameterName">task</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Adds a task to the registry. Duplicate registrations are ignored.</p></span></section>
-			<section class="p" id="remove(laevatain.task.Task)">
-				<h2 class="K"><i class="PUBLIC"></i><code class="N">remove</code><code class="l">(<code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code><code class="parameterName">task</code>)</code><i class="T"><code>void</code></i></h2>
-				<table class="x">
-					<tr class="BB">
+			<section class="S" id="remove(laevatain.task.Task)">
+				<h2 class="FB"><i class="PUBLIC"></i><code class="EB">remove</code><code class="IB">(<code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code><code class="parameterName">task</code>)</code><i class="d"><code>void</code></i></h2>
+				<table class="K">
+					<tr class="z">
 						<td><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code><code class="parameterName">task</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Removes a task and its descendants from the registry together.</p></span></section>
-			<section class="p" id="clearFinished()">
-				<h2 class="K"><i class="PUBLIC"></i><code class="N">clearFinished</code><code class="l">()</code><i class="T"><code>void</code></i></h2><span class="A"><p>Immediately removes finished top-level tasks together with their children.</p></span></section>
-			<section class="p" id="cancelAll()">
-				<h2 class="K"><i class="PUBLIC"></i><code class="N">cancelAll</code><code class="l">()</code><i class="T"><code>void</code></i></h2><span class="A"><p>Requests cancellation of every registered task.</p></span></section>
-			<section class="p" id="onChanged(java.util.function.Consumer)">
-				<h2 class="K"><i class="PUBLIC"></i><code class="N">onChanged</code><code class="l">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code></code></code></code></code><code class="parameterName">listener</code>)</code><i class="T"><code><a aria-label="laevatain.task.Task.Subscription" href="api/laevatain.task.Task.Subscription.html">Subscription</a></code></i></h2>
-				<table class="x">
-					<tr class="BB">
+			<section class="S" id="clearFinished()">
+				<h2 class="FB"><i class="PUBLIC"></i><code class="EB">clearFinished</code><code class="IB">()</code><i class="d"><code>void</code></i></h2><span class="A"><p>Immediately removes finished top-level tasks together with their children.</p></span></section>
+			<section class="S" id="cancelAll()">
+				<h2 class="FB"><i class="PUBLIC"></i><code class="EB">cancelAll</code><code class="IB">()</code><i class="d"><code>void</code></i></h2><span class="A"><p>Requests cancellation of every registered task.</p></span></section>
+			<section class="S" id="onChanged(java.util.function.Consumer)">
+				<h2 class="FB"><i class="PUBLIC"></i><code class="EB">onChanged</code><code class="IB">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code></code></code></code></code><code class="parameterName">listener</code>)</code><i class="d"><code><a aria-label="laevatain.task.Task.Subscription" href="api/laevatain.task.Task.Subscription.html">Subscription</a></code></i></h2>
+				<table class="K">
+					<tr class="z">
 						<td><code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code></code></code></code></code><code class="parameterName">listener</code></td>
 						<td></td>
 					</tr>
-					<tr class="o">
+					<tr class="V">
 						<td><code><a aria-label="laevatain.task.Task.Subscription" href="api/laevatain.task.Task.Subscription.html">Subscription</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Subscribes to registry changes. The listener is called on the event dispatch thread with a
 snapshot of the current tasks, and receives an initial callback when registered.</p></span></section>
 		</article>
-		<aside class="HB">
-			<div class="R">
-				<h5 class="AB">Static Methods</h5>
+		<aside class="e">
+			<div class="M">
+				<h5 class="BB">Static Methods</h5>
 				<ul>
-					<li class="k"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.task.TaskRegistry.html#global()">global</a></code><code class="l">()</code><i class="IB"><code><a aria-label="laevatain.task.TaskRegistry" href="api/laevatain.task.TaskRegistry.html">TaskRegistry</a></code></i></li>
+					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.task.TaskRegistry.html#global()">global</a></code><code class="IB">()</code><i class="m"><code><a aria-label="laevatain.task.TaskRegistry" href="api/laevatain.task.TaskRegistry.html">TaskRegistry</a></code></i></li>
 				</ul>
-				<h5 class="AB">Methods</h5>
+				<h5 class="BB">Methods</h5>
 				<ul>
-					<li class="k"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskRegistry.html#tasks()">tasks</a></code><code class="l">()</code><i class="IB"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code></code></code></i></li>
-					<li class="k"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskRegistry.html#activeCount()">activeCount</a></code><code class="l">()</code><i class="IB"><code>int</code></i></li>
-					<li class="k"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskRegistry.html#finishedCount()">finishedCount</a></code><code class="l">()</code><i class="IB"><code>int</code></i></li>
-					<li class="k"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskRegistry.html#add(laevatain.task.Task)">add</a></code><code class="l">(<code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code><code class="parameterName">task</code>)</code><i class="IB"><code>void</code></i></li>
-					<li class="k"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskRegistry.html#remove(laevatain.task.Task)">remove</a></code><code class="l">(<code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code><code class="parameterName">task</code>)</code><i class="IB"><code>void</code></i></li>
-					<li class="k"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskRegistry.html#clearFinished()">clearFinished</a></code><code class="l">()</code><i class="IB"><code>void</code></i></li>
-					<li class="k"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskRegistry.html#cancelAll()">cancelAll</a></code><code class="l">()</code><i class="IB"><code>void</code></i></li>
-					<li class="k"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskRegistry.html#onChanged(java.util.function.Consumer)">onChanged</a></code><code class="l">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code></code></code></code></code><code class="parameterName">listener</code>)</code><i class="IB"><code><a aria-label="laevatain.task.Task.Subscription" href="api/laevatain.task.Task.Subscription.html">Subscription</a></code></i></li>
+					<li class="b"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskRegistry.html#tasks()">tasks</a></code><code class="IB">()</code><i class="m"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code></code></code></i></li>
+					<li class="b"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskRegistry.html#activeCount()">activeCount</a></code><code class="IB">()</code><i class="m"><code>int</code></i></li>
+					<li class="b"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskRegistry.html#finishedCount()">finishedCount</a></code><code class="IB">()</code><i class="m"><code>int</code></i></li>
+					<li class="b"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskRegistry.html#add(laevatain.task.Task)">add</a></code><code class="IB">(<code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code><code class="parameterName">task</code>)</code><i class="m"><code>void</code></i></li>
+					<li class="b"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskRegistry.html#remove(laevatain.task.Task)">remove</a></code><code class="IB">(<code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code><code class="parameterName">task</code>)</code><i class="m"><code>void</code></i></li>
+					<li class="b"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskRegistry.html#clearFinished()">clearFinished</a></code><code class="IB">()</code><i class="m"><code>void</code></i></li>
+					<li class="b"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskRegistry.html#cancelAll()">cancelAll</a></code><code class="IB">()</code><i class="m"><code>void</code></i></li>
+					<li class="b"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskRegistry.html#onChanged(java.util.function.Consumer)">onChanged</a></code><code class="IB">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>?</code></code></code></code></code></code></code><code class="parameterName">listener</code>)</code><i class="m"><code><a aria-label="laevatain.task.Task.Subscription" href="api/laevatain.task.Task.Subscription.html">Subscription</a></code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="KB">
+		<footer class="x">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

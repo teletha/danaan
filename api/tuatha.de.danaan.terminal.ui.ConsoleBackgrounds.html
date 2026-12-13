@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="LB">
-		<header class="q" date="2026-12-13">
-			<h1 class="r"><a href="index.html"><code>Danaan</code></a></h1>
-			<nav class="s"><a href="api/main.html" id="API"><svg class="package">
+	<body class="w">
+		<header class="p" date="2026-12-13">
+			<h1 class="c"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="q"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,44 +35,44 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="i"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="t"></nav>
-		<article class="Z" id="Article">
-			<section class="p"><code class="V">tuatha.de.danaan.terminal.ui</code>
-				<h2 class="Class a"><code class="N">ConsoleBackgrounds</code></h2>
-				<div class="GB"></div><span class="A"><p>Loads and scales the picture shown behind the terminal text.</p></span></section>
-			<section class="p" id="load(java.lang.String)">
-				<h2 class="K"><i class="PUBLIC STATIC"></i><code class="N">load</code><code class="l">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">source</code>)</code><i class="T"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
-				<table class="x">
-					<tr class="BB">
+		<nav class="L"></nav>
+		<article class="j" id="Article">
+			<section class="S"><code class="o">tuatha.de.danaan.terminal.ui</code>
+				<h2 class="Class u"><code class="EB">ConsoleBackgrounds</code></h2>
+				<div class="R"></div><span class="A"><p>Loads and scales the picture shown behind the terminal text.</p></span></section>
+			<section class="S" id="load(java.lang.String)">
+				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">load</code><code class="IB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">source</code>)</code><i class="d"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
+				<table class="K">
+					<tr class="z">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">source</code></td>
 						<td><span><p>a classpath resource name, a file path or an archive entry path, possibly empty</p></span></td>
 					</tr>
-					<tr class="o">
+					<tr class="V">
 						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></td>
 						<td><span><p>the decoded picture, or null when the source is empty or unreadable</p></span></td>
 					</tr>
 				</table><span class="A"><p>Reads the picture from the classpath first, so a bundled default still works from a packaged
 install, then from the filesystem for a user chosen picture. A synthetic path below a
 supported archive resolves through the archive reader, so a grid photo can be used directly.</p></span></section>
-			<section class="p" id="loadAsync(java.lang.String,int,java.util.function.Consumer)">
-				<h2 class="K"><i class="PUBLIC STATIC"></i><code class="N">loadAsync</code><code class="l">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">source</code>, <code>int</code><code class="parameterName">maxEdge</code>, <code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></code></code><code class="parameterName">whenReady</code>)</code><i class="T"><code>void</code></i></h2>
-				<table class="x">
-					<tr class="BB">
+			<section class="S" id="loadAsync(java.lang.String,int,java.util.function.Consumer)">
+				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">loadAsync</code><code class="IB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">source</code>, <code>int</code><code class="parameterName">maxEdge</code>, <code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></code></code><code class="parameterName">whenReady</code>)</code><i class="d"><code>void</code></i></h2>
+				<table class="K">
+					<tr class="z">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">source</code></td>
 						<td><span><p>a classpath resource name, a file path or an archive entry path</p></span></td>
 					</tr>
-					<tr class="BB">
+					<tr class="z">
 						<td><code>int</code><code class="parameterName">maxEdge</code></td>
 						<td><span><p>the longest edge of the delivered picture, or 0 to keep the decoded size</p></span></td>
 					</tr>
-					<tr class="BB">
+					<tr class="z">
 						<td><code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></code></code><code class="parameterName">whenReady</code></td>
 						<td><span><p>receives the picture, or null when the source cannot be read, on the EDT</p></span></td>
 					</tr>
@@ -82,70 +82,70 @@ resolution. The decode and the first reduction both run on a background thread, 
 result is reduced to <code>maxEdge</code> before it reaches the UI. Requests for the same source
 and size share one decode, so the light and dark previews do not read a picture twice.
 </p></span></section>
-			<section class="p" id="cover(java.awt.image.BufferedImage,int,int)">
-				<h2 class="K"><i class="PUBLIC STATIC"></i><code class="N">cover</code><code class="l">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="T"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
-				<table class="x">
-					<tr class="BB">
+			<section class="S" id="cover(java.awt.image.BufferedImage,int,int)">
+				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">cover</code><code class="IB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="d"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
+				<table class="K">
+					<tr class="z">
 						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code></td>
 						<td></td>
 					</tr>
-					<tr class="BB">
+					<tr class="z">
 						<td><code>int</code><code class="parameterName">width</code></td>
 						<td></td>
 					</tr>
-					<tr class="BB">
+					<tr class="z">
 						<td><code>int</code><code class="parameterName">height</code></td>
 						<td></td>
 					</tr>
-					<tr class="o">
+					<tr class="V">
 						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Scales the picture to cover the target, centring the cropped overflow.</p></span></section>
-			<section class="p" id="cover(java.awt.image.BufferedImage,int,int,float,float)">
-				<h2 class="K"><i class="PUBLIC STATIC"></i><code class="N">cover</code><code class="l">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>, <code>float</code><code class="parameterName">xAnchor</code>, <code>float</code><code class="parameterName">yAnchor</code>)</code><i class="T"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
-				<table class="x">
-					<tr class="BB">
+			<section class="S" id="cover(java.awt.image.BufferedImage,int,int,float,float)">
+				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">cover</code><code class="IB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>, <code>float</code><code class="parameterName">xAnchor</code>, <code>float</code><code class="parameterName">yAnchor</code>)</code><i class="d"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
+				<table class="K">
+					<tr class="z">
 						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code></td>
 						<td></td>
 					</tr>
-					<tr class="BB">
+					<tr class="z">
 						<td><code>int</code><code class="parameterName">width</code></td>
 						<td></td>
 					</tr>
-					<tr class="BB">
+					<tr class="z">
 						<td><code>int</code><code class="parameterName">height</code></td>
 						<td></td>
 					</tr>
-					<tr class="BB">
+					<tr class="z">
 						<td><code>float</code><code class="parameterName">xAnchor</code></td>
 						<td><span><p>0 keeps the left edge, 0.5 centres and 1 keeps the right edge</p></span></td>
 					</tr>
-					<tr class="BB">
+					<tr class="z">
 						<td><code>float</code><code class="parameterName">yAnchor</code></td>
 						<td><span><p>0 keeps the top edge, 0.5 centres and 1 keeps the bottom edge</p></span></td>
 					</tr>
-					<tr class="o">
+					<tr class="V">
 						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Scales the picture to cover the target and anchors the cropped overflow.</p></span></section>
-			<section class="p" id="contain(java.awt.image.BufferedImage,int,int)">
-				<h2 class="K"><i class="PUBLIC STATIC"></i><code class="N">contain</code><code class="l">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="T"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
-				<table class="x">
-					<tr class="BB">
+			<section class="S" id="contain(java.awt.image.BufferedImage,int,int)">
+				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">contain</code><code class="IB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="d"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
+				<table class="K">
+					<tr class="z">
 						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code></td>
 						<td></td>
 					</tr>
-					<tr class="BB">
+					<tr class="z">
 						<td><code>int</code><code class="parameterName">width</code></td>
 						<td></td>
 					</tr>
-					<tr class="BB">
+					<tr class="z">
 						<td><code>int</code><code class="parameterName">height</code></td>
 						<td></td>
 					</tr>
-					<tr class="o">
+					<tr class="V">
 						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></td>
 						<td></td>
 					</tr>
@@ -153,22 +153,22 @@ and size share one decode, so the light and dark previews do not read a picture 
 The margins stay transparent so the caller can paint the terminal background below the
 picture, exactly where the glyph cells are not covered by it.
 </p></span></section>
-			<section class="p" id="fit(java.awt.image.BufferedImage,int,int)">
-				<h2 class="K"><i class="PUBLIC STATIC"></i><code class="N">fit</code><code class="l">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="T"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
-				<table class="x">
-					<tr class="BB">
+			<section class="S" id="fit(java.awt.image.BufferedImage,int,int)">
+				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">fit</code><code class="IB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="d"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
+				<table class="K">
+					<tr class="z">
 						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code></td>
 						<td></td>
 					</tr>
-					<tr class="BB">
+					<tr class="z">
 						<td><code>int</code><code class="parameterName">width</code></td>
 						<td></td>
 					</tr>
-					<tr class="BB">
+					<tr class="z">
 						<td><code>int</code><code class="parameterName">height</code></td>
 						<td></td>
 					</tr>
-					<tr class="o">
+					<tr class="V">
 						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></td>
 						<td></td>
 					</tr>
@@ -177,35 +177,35 @@ One bilinear pass from a full size wallpaper to a small preview tile leaves moir
 detail. The source is halved first and the last step uses Catmull-Rom, the same pipeline the
 library uses for its thumbnails.
 </p></span></section>
-			<section class="p" id="overlayAlpha(int)">
-				<h2 class="K"><i class="PUBLIC STATIC"></i><code class="N">overlayAlpha</code><code class="l">(<code>int</code><code class="parameterName">opacity</code>)</code><i class="T"><code>float</code></i></h2>
-				<table class="x">
-					<tr class="BB">
+			<section class="S" id="overlayAlpha(int)">
+				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">overlayAlpha</code><code class="IB">(<code>int</code><code class="parameterName">opacity</code>)</code><i class="d"><code>float</code></i></h2>
+				<table class="K">
+					<tr class="z">
 						<td><code>int</code><code class="parameterName">opacity</code></td>
 						<td><span><p>the picture opacity in percent, clipped to 0..100</p></span></td>
 					</tr>
-					<tr class="o">
+					<tr class="V">
 						<td><code>float</code></td>
 						<td><span><p>the overlay alpha: 1 hides the picture, 0 leaves it fully visible</p></span></td>
 					</tr>
 				</table><span class="A"><p>Converts the picture&apos;s opacity to the alpha of the cell backgrounds drawn over it, so the
 terminal text keeps its contrast while the picture still shows through.</p></span></section>
 		</article>
-		<aside class="HB">
-			<div class="R">
-				<h5 class="AB">Static Methods</h5>
+		<aside class="e">
+			<div class="M">
+				<h5 class="BB">Static Methods</h5>
 				<ul>
-					<li class="k"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.terminal.ui.ConsoleBackgrounds.html#load(java.lang.String)">load</a></code><code class="l">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">source</code>)</code><i class="IB"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
-					<li class="k"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.terminal.ui.ConsoleBackgrounds.html#loadAsync(java.lang.String,int,java.util.function.Consumer)">loadAsync</a></code><code class="l">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">source</code>, <code>int</code><code class="parameterName">maxEdge</code>, <code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></code></code><code class="parameterName">whenReady</code>)</code><i class="IB"><code>void</code></i></li>
-					<li class="k"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.terminal.ui.ConsoleBackgrounds.html#cover(java.awt.image.BufferedImage,int,int)">cover</a></code><code class="l">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="IB"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
-					<li class="k"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.terminal.ui.ConsoleBackgrounds.html#cover(java.awt.image.BufferedImage,int,int,float,float)">cover</a></code><code class="l">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>, <code>float</code><code class="parameterName">xAnchor</code>, <code>float</code><code class="parameterName">yAnchor</code>)</code><i class="IB"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
-					<li class="k"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.terminal.ui.ConsoleBackgrounds.html#contain(java.awt.image.BufferedImage,int,int)">contain</a></code><code class="l">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="IB"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
-					<li class="k"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.terminal.ui.ConsoleBackgrounds.html#fit(java.awt.image.BufferedImage,int,int)">fit</a></code><code class="l">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="IB"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
-					<li class="k"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.terminal.ui.ConsoleBackgrounds.html#overlayAlpha(int)">overlayAlpha</a></code><code class="l">(<code>int</code><code class="parameterName">opacity</code>)</code><i class="IB"><code>float</code></i></li>
+					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.terminal.ui.ConsoleBackgrounds.html#load(java.lang.String)">load</a></code><code class="IB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">source</code>)</code><i class="m"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
+					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.terminal.ui.ConsoleBackgrounds.html#loadAsync(java.lang.String,int,java.util.function.Consumer)">loadAsync</a></code><code class="IB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">source</code>, <code>int</code><code class="parameterName">maxEdge</code>, <code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></code></code><code class="parameterName">whenReady</code>)</code><i class="m"><code>void</code></i></li>
+					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.terminal.ui.ConsoleBackgrounds.html#cover(java.awt.image.BufferedImage,int,int)">cover</a></code><code class="IB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="m"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
+					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.terminal.ui.ConsoleBackgrounds.html#cover(java.awt.image.BufferedImage,int,int,float,float)">cover</a></code><code class="IB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>, <code>float</code><code class="parameterName">xAnchor</code>, <code>float</code><code class="parameterName">yAnchor</code>)</code><i class="m"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
+					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.terminal.ui.ConsoleBackgrounds.html#contain(java.awt.image.BufferedImage,int,int)">contain</a></code><code class="IB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="m"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
+					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.terminal.ui.ConsoleBackgrounds.html#fit(java.awt.image.BufferedImage,int,int)">fit</a></code><code class="IB">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="m"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
+					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.terminal.ui.ConsoleBackgrounds.html#overlayAlpha(int)">overlayAlpha</a></code><code class="IB">(<code>int</code><code class="parameterName">opacity</code>)</code><i class="m"><code>float</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="KB">
+		<footer class="x">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
