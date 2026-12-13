@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="w">
-		<header class="p" date="2026-12-13">
-			<h1 class="c"><a href="index.html"><code>Danaan</code></a></h1>
-			<nav class="q"><a href="api/main.html" id="API"><svg class="package">
+	<body class="t">
+		<header class="i" date="2026-12-13">
+			<h1 class="W"><a href="index.html"><code>Danaan</code></a></h1>
+			<nav class="P"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,173 +35,173 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="j"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="L"></nav>
-		<article class="j" id="Article">
-			<section class="S"><code class="o">tuatha.de.danaan.sync</code>
-				<h2 class="Class u"><code class="EB">GitSyncService</code></h2>
-				<div class="R"></div><span class="A"><p>Runs automatic synchronization and publishes its results to the UI.</p><p>
+		<nav class="v"></nav>
+		<article class="T" id="Article">
+			<section class="FB"><code class="n">tuatha.de.danaan.sync</code>
+				<h2 class="Class R"><code class="EB">GitSyncService</code></h2>
+				<div class="CB"></div><span class="A"><p>Runs automatic synchronization and publishes its results to the UI.</p><p>
 The periodic pass only pulls: it fetches the remote and integrates it, leaving local changes
 uncommitted and unpushed. A manual pass (<code><a aria-label="tuatha.de.danaan.sync.GitSyncService" href="api/tuatha.de.danaan.sync.GitSyncService.html#syncNow()">#syncNow()</a></code>) commits local changes, fetches,
 integrates and pushes. Conflicts are saved to <code><a aria-label="tuatha.de.danaan.sync.GitSyncPending" href="api/tuatha.de.danaan.sync.GitSyncPending.html">GitSyncPending</a></code>; the user only chooses a
 side per file, after which the next pass finishes the merge and push automatically.
 </p></span></section>
-			<section class="S" id="start()">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">start</code><code class="IB">()</code><i class="d"><code>void</code></i></h2><span class="A"><p>Starts the scheduler. An immediate pull runs only when automatic sync is already enabled.</p></span></section>
-			<section class="S" id="stop()">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">stop</code><code class="IB">()</code><i class="d"><code>void</code></i></h2><span class="A"><p>Stops the scheduler and any running synchronization.</p></span></section>
-			<section class="S" id="syncNow()">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">syncNow</code><code class="IB">()</code><i class="d"><code>void</code></i></h2><span class="A"><p>Runs a synchronization immediately, even when automatic sync is disabled.</p></span></section>
-			<section class="S" id="choose(java.nio.file.Path,java.lang.String,tuatha.de.danaan.sync.GitSyncEngine.Side)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">choose</code><code class="IB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">repository</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">path</code>, <code><a aria-label="tuatha.de.danaan.sync.GitSyncEngine.Side" href="api/tuatha.de.danaan.sync.GitSyncEngine.Side.html">Side</a></code><code class="parameterName">side</code>)</code><i class="d"><code>void</code></i></h2>
-				<table class="K">
-					<tr class="z">
+			<section class="FB" id="start()">
+				<h2 class="X"><i class="PUBLIC STATIC"></i><code class="EB">start</code><code class="J">()</code><i class="U"><code>void</code></i></h2><span class="A"><p>Starts the scheduler. An immediate pull runs only when automatic sync is already enabled.</p></span></section>
+			<section class="FB" id="stop()">
+				<h2 class="X"><i class="PUBLIC STATIC"></i><code class="EB">stop</code><code class="J">()</code><i class="U"><code>void</code></i></h2><span class="A"><p>Stops the scheduler and any running synchronization.</p></span></section>
+			<section class="FB" id="syncNow()">
+				<h2 class="X"><i class="PUBLIC STATIC"></i><code class="EB">syncNow</code><code class="J">()</code><i class="U"><code>void</code></i></h2><span class="A"><p>Runs a synchronization immediately, even when automatic sync is disabled.</p></span></section>
+			<section class="FB" id="choose(java.nio.file.Path,java.lang.String,tuatha.de.danaan.sync.GitSyncEngine.Side)">
+				<h2 class="X"><i class="PUBLIC STATIC"></i><code class="EB">choose</code><code class="J">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">repository</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">path</code>, <code><a aria-label="tuatha.de.danaan.sync.GitSyncEngine.Side" href="api/tuatha.de.danaan.sync.GitSyncEngine.Side.html">Side</a></code><code class="parameterName">side</code>)</code><i class="U"><code>void</code></i></h2>
+				<table class="V">
+					<tr class="s">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">repository</code></td>
 						<td></td>
 					</tr>
-					<tr class="z">
+					<tr class="s">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">path</code></td>
 						<td></td>
 					</tr>
-					<tr class="z">
+					<tr class="s">
 						<td><code><a aria-label="tuatha.de.danaan.sync.GitSyncEngine.Side" href="api/tuatha.de.danaan.sync.GitSyncEngine.Side.html">Side</a></code><code class="parameterName">side</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Saves a side decision and immediately resumes the pending merge.</p></span></section>
-			<section class="S" id="isRunning()">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">isRunning</code><code class="IB">()</code><i class="d"><code>boolean</code></i></h2>
-				<table class="K">
-					<tr class="V">
+			<section class="FB" id="isRunning()">
+				<h2 class="X"><i class="PUBLIC STATIC"></i><code class="EB">isRunning</code><code class="J">()</code><i class="U"><code>boolean</code></i></h2>
+				<table class="V">
+					<tr class="HB">
 						<td><code>boolean</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="S" id="lastReport()">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">lastReport</code><code class="IB">()</code><i class="d"><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Report" href="api/tuatha.de.danaan.sync.GitSyncService.Report.html">Report</a></code></i></h2>
-				<table class="K">
-					<tr class="V">
+			<section class="FB" id="lastReport()">
+				<h2 class="X"><i class="PUBLIC STATIC"></i><code class="EB">lastReport</code><code class="J">()</code><i class="U"><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Report" href="api/tuatha.de.danaan.sync.GitSyncService.Report.html">Report</a></code></i></h2>
+				<table class="V">
+					<tr class="HB">
 						<td><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Report" href="api/tuatha.de.danaan.sync.GitSyncService.Report.html">Report</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="S" id="logFile()">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">logFile</code><code class="IB">()</code><i class="d"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></h2>
-				<table class="K">
-					<tr class="V">
+			<section class="FB" id="logFile()">
+				<h2 class="X"><i class="PUBLIC STATIC"></i><code class="EB">logFile</code><code class="J">()</code><i class="U"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></h2>
+				<table class="V">
+					<tr class="HB">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="S" id="message(java.lang.Throwable)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">message</code><code class="IB">(<code><a aria-label="java.lang.Throwable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Throwable.html">Throwable</a></code><code class="parameterName">error</code>)</code><i class="d"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="K">
-					<tr class="z">
+			<section class="FB" id="message(java.lang.Throwable)">
+				<h2 class="X"><i class="PUBLIC STATIC"></i><code class="EB">message</code><code class="J">(<code><a aria-label="java.lang.Throwable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Throwable.html">Throwable</a></code><code class="parameterName">error</code>)</code><i class="U"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="V">
+					<tr class="s">
 						<td><code><a aria-label="java.lang.Throwable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Throwable.html">Throwable</a></code><code class="parameterName">error</code></td>
 						<td></td>
 					</tr>
-					<tr class="V">
+					<tr class="HB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="S" id="addListener(tuatha.de.danaan.sync.GitSyncService.Listener)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">addListener</code><code class="IB">(<code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Listener" href="api/tuatha.de.danaan.sync.GitSyncService.Listener.html">Listener</a></code><code class="parameterName">listener</code>)</code><i class="d"><code>void</code></i></h2>
-				<table class="K">
-					<tr class="z">
+			<section class="FB" id="addListener(tuatha.de.danaan.sync.GitSyncService.Listener)">
+				<h2 class="X"><i class="PUBLIC STATIC"></i><code class="EB">addListener</code><code class="J">(<code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Listener" href="api/tuatha.de.danaan.sync.GitSyncService.Listener.html">Listener</a></code><code class="parameterName">listener</code>)</code><i class="U"><code>void</code></i></h2>
+				<table class="V">
+					<tr class="s">
 						<td><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Listener" href="api/tuatha.de.danaan.sync.GitSyncService.Listener.html">Listener</a></code><code class="parameterName">listener</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="S" id="removeListener(tuatha.de.danaan.sync.GitSyncService.Listener)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">removeListener</code><code class="IB">(<code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Listener" href="api/tuatha.de.danaan.sync.GitSyncService.Listener.html">Listener</a></code><code class="parameterName">listener</code>)</code><i class="d"><code>void</code></i></h2>
-				<table class="K">
-					<tr class="z">
+			<section class="FB" id="removeListener(tuatha.de.danaan.sync.GitSyncService.Listener)">
+				<h2 class="X"><i class="PUBLIC STATIC"></i><code class="EB">removeListener</code><code class="J">(<code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Listener" href="api/tuatha.de.danaan.sync.GitSyncService.Listener.html">Listener</a></code><code class="parameterName">listener</code>)</code><i class="U"><code>void</code></i></h2>
+				<table class="V">
+					<tr class="s">
 						<td><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Listener" href="api/tuatha.de.danaan.sync.GitSyncService.Listener.html">Listener</a></code><code class="parameterName">listener</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="S" id="hasPendingDecisions(java.lang.String)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">hasPendingDecisions</code><code class="IB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">root</code>)</code><i class="d"><code>boolean</code></i></h2>
-				<table class="K">
-					<tr class="z">
+			<section class="FB" id="hasPendingDecisions(java.lang.String)">
+				<h2 class="X"><i class="PUBLIC STATIC"></i><code class="EB">hasPendingDecisions</code><code class="J">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">root</code>)</code><i class="U"><code>boolean</code></i></h2>
+				<table class="V">
+					<tr class="s">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">root</code></td>
 						<td></td>
 					</tr>
-					<tr class="V">
+					<tr class="HB">
 						<td><code>boolean</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Whether any repository below <code>root</code> still has conflicts waiting for a decision.</p></span></section>
-			<section class="S" id="scan(java.nio.file.Path)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">scan</code><code class="IB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">root</code>)</code><i class="d"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.RepositoryStatus" href="api/tuatha.de.danaan.sync.GitSyncService.RepositoryStatus.html">RepositoryStatus</a></code></code></code></i></h2>
-				<table class="K">
-					<tr class="z">
+			<section class="FB" id="scan(java.nio.file.Path)">
+				<h2 class="X"><i class="PUBLIC STATIC"></i><code class="EB">scan</code><code class="J">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">root</code>)</code><i class="U"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.RepositoryStatus" href="api/tuatha.de.danaan.sync.GitSyncService.RepositoryStatus.html">RepositoryStatus</a></code></code></code></i></h2>
+				<table class="V">
+					<tr class="s">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">root</code></td>
 						<td></td>
 					</tr>
-					<tr class="V">
+					<tr class="HB">
 						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.RepositoryStatus" href="api/tuatha.de.danaan.sync.GitSyncService.RepositoryStatus.html">RepositoryStatus</a></code></code></code></td>
 						<td></td>
 					</tr>
-					<tr class="Z">
+					<tr class="N">
 						<td><code><a aria-label="java.io.IOException 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/IOException.html">IOException</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Reads the current state of every direct repository below the folder.</p></span></section>
-			<section class="S" id="scan(java.nio.file.Path,laevatain.task.TaskContext)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="EB">scan</code><code class="IB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">root</code>, <code><a aria-label="laevatain.task.TaskContext" href="api/laevatain.task.TaskContext.html">TaskContext</a></code><code class="parameterName">context</code>)</code><i class="d"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.RepositoryStatus" href="api/tuatha.de.danaan.sync.GitSyncService.RepositoryStatus.html">RepositoryStatus</a></code></code></code></i></h2>
-				<table class="K">
-					<tr class="z">
+			<section class="FB" id="scan(java.nio.file.Path,laevatain.task.TaskContext)">
+				<h2 class="X"><i class="PUBLIC STATIC"></i><code class="EB">scan</code><code class="J">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">root</code>, <code><a aria-label="laevatain.task.TaskContext" href="api/laevatain.task.TaskContext.html">TaskContext</a></code><code class="parameterName">context</code>)</code><i class="U"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.RepositoryStatus" href="api/tuatha.de.danaan.sync.GitSyncService.RepositoryStatus.html">RepositoryStatus</a></code></code></code></i></h2>
+				<table class="V">
+					<tr class="s">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">root</code></td>
 						<td></td>
 					</tr>
-					<tr class="z">
+					<tr class="s">
 						<td><code><a aria-label="laevatain.task.TaskContext" href="api/laevatain.task.TaskContext.html">TaskContext</a></code><code class="parameterName">context</code></td>
 						<td></td>
 					</tr>
-					<tr class="V">
+					<tr class="HB">
 						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.RepositoryStatus" href="api/tuatha.de.danaan.sync.GitSyncService.RepositoryStatus.html">RepositoryStatus</a></code></code></code></td>
 						<td></td>
 					</tr>
-					<tr class="Z">
+					<tr class="N">
 						<td><code><a aria-label="java.io.IOException 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/IOException.html">IOException</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Reads repository states, reporting each one and reacting to cancellation.</p></span></section>
 		</article>
-		<aside class="e">
-			<div class="M">
-				<h5 class="BB">Static Methods</h5>
+		<aside class="w">
+			<div class="K">
+				<h5 class="m">Static Methods</h5>
 				<ul>
-					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#start()">start</a></code><code class="IB">()</code><i class="m"><code>void</code></i></li>
-					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#stop()">stop</a></code><code class="IB">()</code><i class="m"><code>void</code></i></li>
-					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#syncNow()">syncNow</a></code><code class="IB">()</code><i class="m"><code>void</code></i></li>
-					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#choose(java.nio.file.Path,java.lang.String,tuatha.de.danaan.sync.GitSyncEngine.Side)">choose</a></code><code class="IB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">repository</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">path</code>, <code><a aria-label="tuatha.de.danaan.sync.GitSyncEngine.Side" href="api/tuatha.de.danaan.sync.GitSyncEngine.Side.html">Side</a></code><code class="parameterName">side</code>)</code><i class="m"><code>void</code></i></li>
-					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#isRunning()">isRunning</a></code><code class="IB">()</code><i class="m"><code>boolean</code></i></li>
-					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#lastReport()">lastReport</a></code><code class="IB">()</code><i class="m"><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Report" href="api/tuatha.de.danaan.sync.GitSyncService.Report.html">Report</a></code></i></li>
-					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#logFile()">logFile</a></code><code class="IB">()</code><i class="m"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></li>
-					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#message(java.lang.Throwable)">message</a></code><code class="IB">(<code><a aria-label="java.lang.Throwable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Throwable.html">Throwable</a></code><code class="parameterName">error</code>)</code><i class="m"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
-					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#addListener(tuatha.de.danaan.sync.GitSyncService.Listener)">addListener</a></code><code class="IB">(<code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Listener" href="api/tuatha.de.danaan.sync.GitSyncService.Listener.html">Listener</a></code><code class="parameterName">listener</code>)</code><i class="m"><code>void</code></i></li>
-					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#removeListener(tuatha.de.danaan.sync.GitSyncService.Listener)">removeListener</a></code><code class="IB">(<code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Listener" href="api/tuatha.de.danaan.sync.GitSyncService.Listener.html">Listener</a></code><code class="parameterName">listener</code>)</code><i class="m"><code>void</code></i></li>
-					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#hasPendingDecisions(java.lang.String)">hasPendingDecisions</a></code><code class="IB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">root</code>)</code><i class="m"><code>boolean</code></i></li>
-					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#scan(java.nio.file.Path)">scan</a></code><code class="IB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">root</code>)</code><i class="m"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.RepositoryStatus" href="api/tuatha.de.danaan.sync.GitSyncService.RepositoryStatus.html">RepositoryStatus</a></code></code></code></i></li>
-					<li class="b"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#scan(java.nio.file.Path,laevatain.task.TaskContext)">scan</a></code><code class="IB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">root</code>, <code><a aria-label="laevatain.task.TaskContext" href="api/laevatain.task.TaskContext.html">TaskContext</a></code><code class="parameterName">context</code>)</code><i class="m"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.RepositoryStatus" href="api/tuatha.de.danaan.sync.GitSyncService.RepositoryStatus.html">RepositoryStatus</a></code></code></code></i></li>
+					<li class="KB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#start()">start</a></code><code class="J">()</code><i class="S"><code>void</code></i></li>
+					<li class="KB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#stop()">stop</a></code><code class="J">()</code><i class="S"><code>void</code></i></li>
+					<li class="KB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#syncNow()">syncNow</a></code><code class="J">()</code><i class="S"><code>void</code></i></li>
+					<li class="KB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#choose(java.nio.file.Path,java.lang.String,tuatha.de.danaan.sync.GitSyncEngine.Side)">choose</a></code><code class="J">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">repository</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">path</code>, <code><a aria-label="tuatha.de.danaan.sync.GitSyncEngine.Side" href="api/tuatha.de.danaan.sync.GitSyncEngine.Side.html">Side</a></code><code class="parameterName">side</code>)</code><i class="S"><code>void</code></i></li>
+					<li class="KB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#isRunning()">isRunning</a></code><code class="J">()</code><i class="S"><code>boolean</code></i></li>
+					<li class="KB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#lastReport()">lastReport</a></code><code class="J">()</code><i class="S"><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Report" href="api/tuatha.de.danaan.sync.GitSyncService.Report.html">Report</a></code></i></li>
+					<li class="KB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#logFile()">logFile</a></code><code class="J">()</code><i class="S"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></li>
+					<li class="KB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#message(java.lang.Throwable)">message</a></code><code class="J">(<code><a aria-label="java.lang.Throwable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Throwable.html">Throwable</a></code><code class="parameterName">error</code>)</code><i class="S"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="KB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#addListener(tuatha.de.danaan.sync.GitSyncService.Listener)">addListener</a></code><code class="J">(<code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Listener" href="api/tuatha.de.danaan.sync.GitSyncService.Listener.html">Listener</a></code><code class="parameterName">listener</code>)</code><i class="S"><code>void</code></i></li>
+					<li class="KB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#removeListener(tuatha.de.danaan.sync.GitSyncService.Listener)">removeListener</a></code><code class="J">(<code><a aria-label="tuatha.de.danaan.sync.GitSyncService.Listener" href="api/tuatha.de.danaan.sync.GitSyncService.Listener.html">Listener</a></code><code class="parameterName">listener</code>)</code><i class="S"><code>void</code></i></li>
+					<li class="KB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#hasPendingDecisions(java.lang.String)">hasPendingDecisions</a></code><code class="J">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">root</code>)</code><i class="S"><code>boolean</code></i></li>
+					<li class="KB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#scan(java.nio.file.Path)">scan</a></code><code class="J">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">root</code>)</code><i class="S"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.RepositoryStatus" href="api/tuatha.de.danaan.sync.GitSyncService.RepositoryStatus.html">RepositoryStatus</a></code></code></code></i></li>
+					<li class="KB"><i class="PUBLIC STATIC"></i><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html#scan(java.nio.file.Path,laevatain.task.TaskContext)">scan</a></code><code class="J">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">root</code>, <code><a aria-label="laevatain.task.TaskContext" href="api/laevatain.task.TaskContext.html">TaskContext</a></code><code class="parameterName">context</code>)</code><i class="S"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.sync.GitSyncService.RepositoryStatus" href="api/tuatha.de.danaan.sync.GitSyncService.RepositoryStatus.html">RepositoryStatus</a></code></code></code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="x">
+		<footer class="u">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
