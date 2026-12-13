@@ -120,8 +120,11 @@ public final class FileTransfer {
             Map<Path, Conflict> overrides, Map<Path, String> customNames) {
         List<Row> rows = new ArrayList<>();
         Set<Path> reserved = new HashSet<>();
-        boolean destinationValid = destination != null && Files.isDirectory(destination);
-        boolean destinationIsArchive = destinationValid && FileBrowser.archiveLocation(destination) != null;
+        // A missing destination is fine: the transfer creates it. An existing file is not.
+        boolean destinationValid = destination != null
+                && (!Files.exists(destination) || Files.isDirectory(destination));
+        boolean destinationIsArchive = destinationValid && Files.exists(destination)
+                && FileBrowser.archiveLocation(destination) != null;
         for (Item item : items) {
             Path source = item.source().toAbsolutePath().normalize();
             String custom = customNames.get(item.source());

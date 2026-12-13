@@ -565,6 +565,7 @@ public final class FileOperations {
      */
     private static void captureDirectories(List<Path> sources, Path target, List<Path> directories)
             throws IOException {
+        Files.createDirectories(target);
         for (Path source : sources) {
             if (Files.isDirectory(source, LinkOption.NOFOLLOW_LINKS)) {
                 Path name = source.getFileName();
@@ -626,6 +627,9 @@ public final class FileOperations {
 
     /** Moves one file, retrying without attributes where the provider does not support them. */
     private static void moveFile(Path source, Path destination, boolean replace) throws IOException {
+        if (destination.getParent() != null) {
+            Files.createDirectories(destination.getParent());
+        }
         try {
             if (replace) {
                 Files.move(source, destination, StandardCopyOption.COPY_ATTRIBUTES,
@@ -673,6 +677,9 @@ public final class FileOperations {
                     }
                 });
             } else {
+                if (destination.getParent() != null) {
+                    Files.createDirectories(destination.getParent());
+                }
                 if (replace) {
                     Files.copy(source, destination, StandardCopyOption.COPY_ATTRIBUTES,
                             StandardCopyOption.REPLACE_EXISTING);

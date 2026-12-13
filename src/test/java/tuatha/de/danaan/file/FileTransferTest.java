@@ -153,12 +153,25 @@ class FileTransferTest {
     @Test
     void invalidDestinationMarksEveryRow() throws Exception {
         Path source = file("a.txt", "a");
+        Path destinationAsFile = Files.writeString(temporary.resolve("dest-file"), "not a folder");
 
-        List<Row> rows = FileTransfer.plan(Mode.COPY, List.of(item(source)), temporary.resolve("missing"),
-                Conflict.SKIP, Map.of(), Map.of());
+        List<Row> rows = FileTransfer.plan(Mode.COPY, List.of(item(source)), destinationAsFile, Conflict.SKIP,
+                Map.of(), Map.of());
 
         assertEquals(Status.ERROR, rows.get(0).status());
         assertEquals(Problem.INVALID_DESTINATION, rows.get(0).problem());
+    }
+
+    @Test
+    void missingDestinationIsPlannedAsCreation() throws Exception {
+        Path source = file("a.txt", "a");
+        Path destination = temporary.resolve("new/nested");
+
+        List<Row> rows = FileTransfer.plan(Mode.COPY, List.of(item(source)), destination, Conflict.SKIP, Map.of(),
+                Map.of());
+
+        assertEquals(Status.OK, rows.get(0).status());
+        assertEquals(destination.resolve("a.txt"), rows.get(0).destination());
     }
 
     @Test
@@ -203,7 +216,8 @@ class FileTransferTest {
         Files.createDirectories(sourceDirectory.resolve("empty"));
         Files.writeString(sourceDirectory.resolve("note.txt"), "note");
         Path sourceFile = file("single.txt", "single");
-        Path destination = Files.createDirectories(temporary.resolve("target"));
+        // The destination and its parent do not exist yet: the move creates them.
+        Path destination = temporary.resolve("created/target");
 
         Task<Void> task = new FileOperations().moveAsTask(List.of(sourceDirectory, sourceFile),
                 List.of(destination.resolve("renamed-project"), destination.resolve("single.txt")), false);

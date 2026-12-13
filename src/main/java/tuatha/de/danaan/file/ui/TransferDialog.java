@@ -29,14 +29,16 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
-import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
+import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.Timer;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.table.AbstractTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
 
 import com.formdev.flatlaf.ui.FlatLineBorder;
 
@@ -45,6 +47,7 @@ import laevatain.composite.ARXSettingsPane;
 import laevatain.component.ARXDialog;
 import laevatain.component.ARXFileChooser;
 import laevatain.component.ARXLabel;
+import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXTextField;
 import laevatain.component.ARXToggle;
 import laevatain.component.ARXToggleButton;
@@ -60,6 +63,7 @@ import tuatha.de.danaan.file.FileTransfer.Status;
 import tuatha.de.danaan.setting.FavoriteFolders;
 import tuatha.de.danaan.setting.RecentDestinations;
 import tuatha.de.danaan.setting.TransferSettings;
+import tuatha.de.danaan.util.FileIcons;
 
 /**
  * The copy/move prompt of the file manager, laid out like a settings page: section labels over
@@ -73,11 +77,11 @@ final class TransferDialog {
     private static final String CHOOSER_KEY = "fileManagerTarget";
 
     /** The outcome of resolving the typed destination path. */
-    private record Parsed(Path destination, String problem) {
+    private record Parsed(Path destination, String problem, boolean createFolder) {
     }
 
     /** The outcome of one background planning pass, used only for the error line. */
-    private record Calculation(List<Row> rows, String problem) {
+    private record Calculation(List<Row> rows, String problem, String note) {
     }
 
     private final List<FileTransfer.Item> items;
@@ -105,6 +109,13 @@ final class TransferDialog {
     private final Timer debounce = new Timer(150, event -> calculate());
 
     private SwingWorker<Calculation, Void> calculation;
+
+    /** The latest planned rows, shown in the file list. */
+    private List<Row> currentRows = List.of();
+
+    private final TransferModel model = new TransferModel();
+
+    private ARXScrollPane tableScroll;
 
     private boolean submitted;
 
@@ -164,6 +175,18 @@ final class TransferDialog {
         destinationControl.add(subLabel("最近使用した場所"), "growx, wmin 0, gaptop 4");
         destinationControl.add(tagStrip(recentTags()), "growx, wmin 0");
 
+        JTable table = new JTable(model);
+        table.setRowHeight(28);
+        table.setShowGrid(false);
+        table.setFillsViewportHeight(true);
+        table.getTableHeader().setReorderingAllowed(false);
+        var tableColumns = table.getColumnModel();
+        tableColumns.getColumn(0).setPreferredWidth(480);
+        tableColumns.getColumn(0).setCellRenderer(new NameRenderer());
+        tableScroll = new ARXScrollPane(table);
+        tableScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
+        updateTableHeight();
+
         SettingsCard card = new SettingsCard();
         var destinationRow = ARXSettingsPane.row(ARXSettingsPane.Text.of(mode == Mode.MOVE ? "移動先" : "コピー先"),
                 (String) null, destinationControl);
@@ -186,15 +209,21 @@ final class TransferDialog {
                 openAfterControl);
         centerCaptionOnControl(openAfterRow, openAfterControl.getPreferredSize().height);
         card.add(openAfterRow, "growx");
-        content.add(card, "growx, gaptop 4");
+        JPanel headingRow = new JPanel(new MigLayout("insets 0, fillx, gap 10", "[grow,fill][]"));
+        headingRow.setOpaque(false);
+        headingRow.add(new ARXLabel("対象ファイル").font(Theme.font(Font.BOLD, 12)).color(Theme.TEXT));
+        headingRow.add(new ARXLabel(move ? items.size() + "件を移動します。"
+                : items.size() + "件をコピーします。元のファイルは残ります。")
+                .font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED));
+        content.add(headingRow, "growx, wmin 0");
+        content.add(tableScroll, "growx, wmin 0");
+        content.add(card, "growx, gaptop 10");
         error.setVisible(false);
         content.add(error, "growx, wmin 0, hidemode 3");
 
         dialog = new ARXDialog(owner, content)
-                .title(move ? "フォルダに移動" : "フォルダにコピー")
+                .title(move ? "ファイルを移動" : "ファイルをコピー")
                 .icon(move ? Icons.of("mdi:export") : Icons.clipboard())
-                .subtitle(move ? items.size() + "件を移動します。元のファイルは削除されます。"
-                        : items.size() + "件をコピーします。元のファイルは残ります。")
                 .topAligned()
                 .gap(8)
                 .size(560, -1)
@@ -336,21 +365,25 @@ final class TransferDialog {
     /** Resolves the typed destination text to a folder, or explains why it cannot be used. */
     private Parsed parseDestination(String text) {
         if (text.isBlank()) {
-            return new Parsed(null, mode == Mode.MOVE ? "移動先フォルダを選んでください。" : "コピー先フォルダを選んでください。");
+            return new Parsed(null, mode == Mode.MOVE ? "移動先フォルダを選んでください。" : "コピー先フォルダを選んでください。",
+                    false);
         }
         Path target;
         try {
             target = Path.of(text).toAbsolutePath().normalize();
         } catch (RuntimeException e) {
-            return new Parsed(null, "パスが正しくありません。");
+            return new Parsed(null, "パスが正しくありません。", false);
         }
         if (FileBrowser.archiveLocation(target) != null) {
-            return new Parsed(target, mode == Mode.MOVE ? "アーカイブ内には移動できません。" : "アーカイブ内にはコピーできません。");
+            return new Parsed(target, mode == Mode.MOVE ? "アーカイブ内には移動できません。" : "アーカイブ内にはコピーできません。",
+                    false);
         }
         if (!Files.isDirectory(target)) {
-            return new Parsed(target, "フォルダがありません: " + target);
+            // A missing folder is created by the transfer; an existing file cannot become one.
+            return Files.exists(target) ? new Parsed(target, "フォルダではありません: " + target, false)
+                    : new Parsed(target, null, true);
         }
-        return new Parsed(target, null);
+        return new Parsed(target, null, false);
     }
 
     private void queueReplan() {
@@ -370,10 +403,11 @@ final class TransferDialog {
             protected Calculation doInBackground() {
                 Parsed parsed = parseDestination(text);
                 if (parsed.problem() != null) {
-                    return new Calculation(List.of(), parsed.problem());
+                    return new Calculation(List.of(), parsed.problem(), null);
                 }
                 return new Calculation(
-                        FileTransfer.plan(mode, items, parsed.destination(), policy, Map.of(), Map.of()), null);
+                        FileTransfer.plan(mode, items, parsed.destination(), policy, Map.of(), Map.of()), null,
+                        parsed.createFolder() ? "フォルダを作成します: " + parsed.destination() : null);
             }
 
             @Override
@@ -394,9 +428,14 @@ final class TransferDialog {
         calculation.execute();
     }
 
-    /** Shows the error line only while it carries a message, so a clean dialog stays compact. */
+    /** Shows the message line only while it carries a message, so a clean dialog stays compact. */
     private void setError(String message) {
+        setMessage(message, true);
+    }
+
+    private void setMessage(String message, boolean alert) {
         boolean show = message != null && !message.isBlank();
+        error.setForeground(alert ? Theme.DANGER : Theme.MUTED);
         error.setText(show ? message : " ");
         if (error.isVisible() != show) {
             error.setVisible(show);
@@ -407,13 +446,23 @@ final class TransferDialog {
     }
 
     private void showPreview(Calculation result) {
+        currentRows = result.problem() == null ? result.rows() : List.of();
+        model.fireTableDataChanged();
+        updateTableHeight();
+        if (dialog != null) {
+            dialog.relayout();
+        }
         if (result.problem() != null) {
             setError(result.problem());
             return;
         }
         var problemRow = result.rows().stream().filter(row -> row.status() == Status.ERROR).findFirst()
                 .orElse(null);
-        setError(problemRow == null || problemRow.problem() == null ? null : problemRow.problem().label());
+        if (problemRow != null && problemRow.problem() != null) {
+            setError(problemRow.problem().label());
+        } else {
+            setMessage(result.note(), false);
+        }
     }
 
     private boolean submit() {
@@ -450,6 +499,62 @@ final class TransferDialog {
         TransferSettings.conflict(conflictToggle.getSelectedItem());
         onConfirm.accept(plan);
         return true;
+    }
+
+    /** Sizes the file list to at most eight rows; further rows scroll inside it. */
+    private void updateTableHeight() {
+        int visible = Math.max(1, Math.min(8, Math.max(1, currentRows.size())));
+        var size = new Dimension(520, 30 + visible * 28 + 4);
+        tableScroll.setPreferredSize(size);
+        // MigLayout caches component sizes; without a revalidate the stale one-row height sticks,
+        // and the minimum keeps the layout from shrinking the list when the dialog is clamped.
+        tableScroll.setMinimumSize(size);
+        if (tableScroll.getParent() != null) {
+            tableScroll.getParent().revalidate();
+        }
+    }
+
+    /** The planned rows, shown by source name. */
+    private final class TransferModel extends AbstractTableModel {
+
+        @Override
+        public int getRowCount() {
+            return currentRows.size();
+        }
+
+        @Override
+        public int getColumnCount() {
+            return 1;
+        }
+
+        @Override
+        public String getColumnName(int column) {
+            return "名前";
+        }
+
+        @Override
+        public Object getValueAt(int index, int column) {
+            return currentRows.get(index).item().name();
+        }
+    }
+
+    /** The source name with its icon; rows that will not run are muted. */
+    private final class NameRenderer extends DefaultTableCellRenderer {
+
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean selected, boolean focused,
+                int rowIndex, int column) {
+            super.getTableCellRendererComponent(table, value, selected, focused, rowIndex, column);
+            Row row = currentRows.get(table.convertRowIndexToModel(rowIndex));
+            setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 8));
+            setIcon(row.item().directory() ? Icons.folder(16, Theme.MUTED)
+                    : FileIcons.icon(row.item().source(), 16));
+            if (!selected) {
+                setForeground(row.executable() ? Theme.TEXT : Theme.MUTED);
+            }
+            setToolTipText(row.item().source().toString());
+            return this;
+        }
     }
 
     /** The settings card chrome: surface fill, hairline outline, rows stacked with hairlines between. */
