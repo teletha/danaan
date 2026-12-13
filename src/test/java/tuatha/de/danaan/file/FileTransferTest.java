@@ -351,16 +351,17 @@ class FileTransferTest {
 
         Task<Void> task = new FileOperations().copyAsTask(sources, destinations, false);
         CountDownLatch done = new CountDownLatch(1);
-        List<String> secondaries = new ArrayList<>();
-        task.onProgress(progress -> secondaries.add(String.valueOf(progress.secondary())));
+        List<String> items = new ArrayList<>();
+        task.onProgress(progress -> items.add(String.valueOf(progress.item())));
         task.onDone(finished -> done.countDown());
         VirtualThreadPool.shared().submit(task);
 
         assertTrue(done.await(60, TimeUnit.SECONDS));
         assertEquals(TaskState.SUCCEEDED, task.state(), () -> String.valueOf(task.error()));
-        // While files are moving the toast says so, rather than leaving a moving bar at "0 finished".
-        assertTrue(secondaries.stream().anyMatch(text -> text.contains("転送中")),
-                () -> "no transfer-in-progress line: " + secondaries);
+        // While several files are moving at once the toast names one and says how many others are with
+        // it, instead of leaving a moving bar on "0 finished".
+        assertTrue(items.stream().anyMatch(text -> text.contains("ほか")),
+                () -> "no in-progress line on the item: " + items);
         assertEquals("完了 60 / 60", task.progress().message());
         try (var stream = Files.list(destination)) {
             assertEquals(60, stream.toList().size());

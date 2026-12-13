@@ -591,14 +591,16 @@ public final class FileOperations {
             long done = size > 0 ? progress.completedSize() : progress.completedFiles();
             long total = size > 0 ? size : progress.totalFiles;
             int moving = progress.inflightFiles();
-            context.item(progress.location == null ? null : progress.location.name());
+            String name = progress.location == null ? null : progress.location.name();
+            // Several files move at once; naming the longest-running one and saying how many others are
+            // along with it is truer than naming whichever started last.
+            context.item(name == null ? null
+                    : 1 < moving ? name + " ほか " + (moving - 1) + " 件"
+                    : name);
             // A deletion carries no size, so the byte segment is only worth showing when there is one.
-            // The files being moved go on the same line: the counts below mean finished files, and a
-            // bar which is clearly moving with "0 / 3" under it looks stalled.
             context.secondary(size > 0
                     ? SizeFormat.format(progress.completedSize()) + " / " + SizeFormat.format(size)
-                            + (moving > 0 ? " · 転送中 " + moving : "")
-                    : moving > 0 ? "転送中 " + moving : null);
+                    : null);
             long elapsed = TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - startNanos);
             double fraction = total > 0 ? (double) done / total : 0;
             // Times tick once a second together, so the remaining estimate does not jitter with
