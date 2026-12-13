@@ -257,6 +257,9 @@ class FileTransferTest {
         assertEquals(TaskState.SUCCEEDED, task.state(), () -> String.valueOf(task.error()));
         assertEquals(content.length, task.progress().done());
         assertEquals(content.length, task.progress().total());
+        // The toast shows what is moving, so the name has to survive the whole transfer, not only the
+        // moment a file finishes - which for a large file may never come while the user is watching.
+        assertEquals("large.bin", task.progress().currentItem());
         assertEquals(-1, Files.mismatch(source, destination));
     }
 
