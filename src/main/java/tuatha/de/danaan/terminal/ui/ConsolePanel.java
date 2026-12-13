@@ -70,6 +70,9 @@ public final class ConsolePanel extends JPanel {
 
     private final List<ConsoleTab> tabs = new ArrayList<>();
 
+    /** Includes recently closed tabs whose shell cleanup is still running. */
+    private final List<CompletableFuture<Void>> pendingTerminations = new ArrayList<>();
+
     /** Supplies the folder a new console starts in when no tab is active. */
     private final Supplier<Path> defaultDirectory;
 
@@ -125,6 +128,7 @@ public final class ConsolePanel extends JPanel {
         this.defaultDirectory = defaultDirectory;
         this.activityActivator = activityActivator == null ? () -> {
         } : activityActivator;
+        TerminalSurface.bindKillShortcut(this, () -> killProcesses(active));
         setLayout(new MigLayout("insets 0, hideMode 3"));
         setBackground(Theme.BACKGROUND);
         host.setOpaque(true);
@@ -559,14 +563,8 @@ public final class ConsolePanel extends JPanel {
         processPoll.stop();
         activityAnimation.stop();
         for (ConsoleTab tab : List.copyOf(tabs)) {
-            if (tab.surface != null) {
-                tab.surface.close();
-            }
+            closeSurface(tab);
         }
-        List<CompletableFuture<Void>> terminations = tabs.stream()
-                .filter(tab -> tab.surface != null)
-                .map(tab -> tab.surface.termination())
-                .toList();
         // The open tabs stay in the settings: quitting must not erase the layout being restored.
         tabs.clear();
         tabList.clear();
@@ -574,7 +572,7 @@ public final class ConsolePanel extends JPanel {
         host.removeAll();
         showEmptyState();
         refreshUnread();
-        return terminations;
+        return List.copyOf(pendingTerminations);
     }
 
     /** The vertical tab strip on the left, mirroring the file manager's folder rail. */
@@ -661,9 +659,7 @@ public final class ConsolePanel extends JPanel {
         }
         tabs.remove(index);
         tabList.remove(tab.id);
-        if (tab.surface != null) {
-            tab.surface.close();
-        }
+        closeSurface(tab);
         if (tabs.isEmpty()) {
             active = null;
             host.removeAll();
@@ -675,6 +671,14 @@ public final class ConsolePanel extends JPanel {
         }
         save();
         refreshUnread();
+    }
+
+    private void closeSurface(ConsoleTab tab) {
+        if (tab.surface != null) {
+            pendingTerminations.removeIf(CompletableFuture::isDone);
+            pendingTerminations.add(tab.surface.termination());
+            tab.surface.close();
+        }
     }
 
     private void move(String id, int index) {
@@ -747,9 +751,19 @@ public final class ConsolePanel extends JPanel {
             if (tab != null) {
                 menu.menu("コンソールを複製する").action(() -> duplicate(tab));
                 menu.separator();
+                menu.menu(I.translate(TerminalSurface.KILL_PROCESSES_LABEL))
+                        .shortcut(tab == active ? TerminalSurface.killShortcutText() : "")
+                        .disableWhen(tab.surface == null || !tab.surface.canKillProcesses())
+                        .action(() -> killProcesses(tab));
                 menu.menu("コンソールを閉じる").action(() -> close(tab));
             }
         });
+    }
+
+    private void killProcesses(ConsoleTab tab) {
+        if (tab != null && tab.surface != null) {
+            tab.surface.killProcesses();
+        }
     }
 
     /** Opens another shell in the same folder and focuses it. */

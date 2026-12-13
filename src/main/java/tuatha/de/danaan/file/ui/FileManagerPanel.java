@@ -41,9 +41,11 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -258,6 +260,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private final JPanel statusBar = new JPanel(new BorderLayout(8, 0));
 
     private long request;
+
+    /** The scroll offset and selection last seen at a location, kept separately for each tab. */
+    private record ViewState(Point scroll, List<Path> selection) {
+    }
+
+    private final Map<String, ViewState> viewStates = new HashMap<>();
+
+    private FileTab lastTab;
 
     private FileLocation lastTabLocation;
 
@@ -1162,8 +1172,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         FileLocation location = active == null ? null : active.current();
         if (terminalButton != null) terminalButton.setEnabled(terminalLocation() != null);
         boolean focusFiles = location instanceof FileLocation.Folder && !location.equals(lastTabLocation);
-        lastTabLocation = location;
         refresh(selection);
+        lastTab = active;
+        lastTabLocation = location;
         if (focusFiles) {
             listScroll.getViewport().getView().requestFocusInWindow();
         }
@@ -1561,6 +1572,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private void refresh(String selection) {
+        // The old listing is still on screen here, so this is the last chance to remember it.
+        if (lastTab != null && lastTabLocation != null) {
+            viewStates.put(viewStateKey(lastTab, lastTabLocation), captureViewState());
+        }
         FileTab active = tabs.active();
         homeReady = false;
         long id = ++request;
@@ -1598,6 +1613,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 homeReady = true;
                 updateViewport();
                 status.setText(entries.size() + " 箇所" + elapsed(started) + (error == null ? "" : "  ·  読み込みに失敗しました"));
+                restoreViewState(active, location, null, id);
             });
             return;
         }
@@ -1632,6 +1648,36 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                     .size(), humanSize(bytes)) + elapsed(started)
                     + (error == null ? "" : "  ·  読み込みに失敗しました"));
             capacity.setText(driveCapacity(location));
+            restoreViewState(active, location, selection, id);
+        });
+    }
+
+    private static String viewStateKey(FileTab tab, FileLocation location) {
+        return tab.id() + "\t" + location.key();
+    }
+
+    private ViewState captureViewState() {
+        return new ViewState(new Point(listScroll.getViewport().getViewPosition()), selectedPaths());
+    }
+
+    /** Reapplies the remembered offset once the new listing has laid out, unless it is stale. */
+    private void restoreViewState(FileTab tab, FileLocation location, String selection, long id) {
+        ViewState state = viewStates.get(viewStateKey(tab, location));
+        SwingUtilities.invokeLater(() -> {
+            if (id != request) {
+                return;
+            }
+            JViewport viewport = listScroll.getViewport();
+            if (state == null) {
+                // A location seen for the first time starts at the top, not at the previous one.
+                viewport.setViewPosition(new Point(0, 0));
+            } else {
+                restoreSelection(state.selection());
+                viewport.setViewPosition(new Point(state.scroll()));
+            }
+            if (selection != null) {
+                selectPreviousFolder(selection);
+            }
         });
     }
 
@@ -1641,10 +1687,16 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             if (selection.equals(FileBrowser.displayPath(entry.path()))) {
                 restoreSelection(List.of(entry.path()));
                 if (view == View.DETAILS) {
-                    table.scrollRectToVisible(table.getCellRect(table.getSelectedRow(), 0, true));
+                    Rectangle row = table.getCellRect(table.getSelectedRow(), 0, true);
+                    if (!table.getVisibleRect().contains(row)) {
+                        table.scrollRectToVisible(row);
+                    }
                 } else {
                     JList<FileBrowser.Entry> list = activeList();
-                    list.ensureIndexIsVisible(list.getSelectedIndex());
+                    Rectangle row = list.getCellBounds(list.getSelectedIndex(), list.getSelectedIndex());
+                    if (row != null && !list.getVisibleRect().contains(row)) {
+                        list.ensureIndexIsVisible(list.getSelectedIndex());
+                    }
                 }
                 return;
             }

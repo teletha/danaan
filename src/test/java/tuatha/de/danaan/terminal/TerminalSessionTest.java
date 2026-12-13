@@ -20,6 +20,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
@@ -88,13 +89,16 @@ class TerminalSessionTest {
         Files.writeString(script,
                 "[Console]::Write([char]27 + ']777;notify;OpenCode;Session done' + [char]7)\r\n");
         List<String> notifications = new CopyOnWriteArrayList<>();
-        try (TerminalSession session = TerminalSession.open(directory, new Size(80, 24, 9, 18))) {
+        TerminalSession session = TerminalSession.open(directory, new Size(80, 24, 9, 18));
+        try (session) {
             session.onNotification((title, body) -> notifications.add(title + "|" + body));
             await(session, () -> session.state() == State.RUNNING);
             command(session, "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \""
                     + script.toString().replace('\\', '/') + "\"");
             await(session, () -> !notifications.isEmpty());
             assertEquals(List.of("OpenCode|Session done"), notifications);
+        } finally {
+            session.termination().get(5, TimeUnit.SECONDS);
         }
     }
 
@@ -102,11 +106,37 @@ class TerminalSessionTest {
     @Timeout(60)
     @EnabledOnOs(OS.WINDOWS)
     @EnabledIfSystemProperty(named = "danaan.test.terminal", matches = "true")
-    void closingSessionTerminatesItsShell() throws Exception {
+    void stopsOnlyTheChosenConsolesProcessesAndKeepsItsShellUsable() throws Exception {
+        assumeTrue(GhosttyNative.supported());
+        Path firstFolder = Files.createDirectory(directory.resolve("first"));
+        Path otherFolder = Files.createDirectory(directory.resolve("other"));
+        Size size = new Size(120, 24, 9, 18);
+        TerminalSession first = TerminalSession.open(firstFolder, size);
+        TerminalSession other = TerminalSession.open(otherFolder, size);
+        try (first; other; RunningCommand firstCommand = runProcessTree(first, firstFolder);
+                RunningCommand otherCommand = runProcessTree(other, otherFolder)) {
+            assertTrue(first.killProcesses());
+            assertFalse(firstCommand.program().isAlive());
+            assertFalse(firstCommand.child().isAlive());
+            assertTrue(otherCommand.program().isAlive());
+            assertTrue(otherCommand.child().isAlive());
+            assertEquals(State.RUNNING, first.state());
+            command(first, "powershell.exe -NoProfile -Command \"'DANAAN_' + 'AFTER_KILL'\"");
+            await(first, () -> screen(first).contains("DANAAN_AFTER_KILL"));
+        } finally {
+            CompletableFuture.allOf(first.termination(), other.termination()).get(5, TimeUnit.SECONDS);
+        }
+    }
+
+    @Test
+    @Timeout(60)
+    @EnabledOnOs(OS.WINDOWS)
+    @EnabledIfSystemProperty(named = "danaan.test.terminal", matches = "true")
+    void closingSessionTerminatesItsShellAndRunningDescendants() throws Exception {
         assumeTrue(GhosttyNative.supported());
         Set<Long> children = ProcessHandle.current().children().map(ProcessHandle::pid).collect(Collectors.toSet());
-        try (TerminalSession session = TerminalSession.open(directory, new Size(80, 24, 9, 18))) {
-            await(session, () -> session.state() == State.RUNNING);
+        try (TerminalSession session = TerminalSession.open(directory, new Size(120, 24, 9, 18));
+                RunningCommand running = runProcessTree(session, directory)) {
             ProcessHandle shell = ProcessHandle.current().children()
                     .filter(child -> !children.contains(child.pid()))
                     .filter(child -> {
@@ -118,6 +148,40 @@ class TerminalSessionTest {
             session.termination().get(5, TimeUnit.SECONDS);
             assertEquals(State.CLOSED, session.state());
             assertFalse(shell.isAlive());
+            assertFalse(running.program().isAlive());
+            assertFalse(running.child().isAlive());
+        }
+    }
+
+    private static RunningCommand runProcessTree(TerminalSession session, Path folder) throws Exception {
+        Path script = Files.writeString(folder.resolve("process-tree.ps1"), """
+                $child = Start-Process -FilePath "$PSHOME\\powershell.exe" -WindowStyle Hidden -PassThru `
+                    -ArgumentList '-NoProfile -Command "Start-Sleep -Seconds 60"'
+                "$PID $($child.Id)" | Set-Content -Encoding Ascii pids.tmp
+                Move-Item pids.tmp pids.txt
+                Start-Sleep -Seconds 60
+                """);
+        await(session, () -> session.state() == State.RUNNING);
+        command(session, "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \""
+                + script.toString().replace('\\', '/') + "\"");
+        Path marker = folder.resolve("pids.txt");
+        await(session, () -> Files.isRegularFile(marker));
+        String[] pids = Files.readString(marker).strip().split(" ");
+        return new RunningCommand(ProcessHandle.of(Long.parseLong(pids[0])).orElseThrow(),
+                ProcessHandle.of(Long.parseLong(pids[1])).orElseThrow());
+    }
+
+    /** Also cleans up the test commands if an assertion fails before shutdown. */
+    private record RunningCommand(ProcessHandle program, ProcessHandle child) implements AutoCloseable {
+
+        @Override
+        public void close() throws Exception {
+            for (ProcessHandle process : List.of(program, child)) {
+                if (process.isAlive()) {
+                    process.destroyForcibly();
+                    process.onExit().get(5, TimeUnit.SECONDS);
+                }
+            }
         }
     }
 

@@ -37,7 +37,21 @@ import tuatha.de.danaan.util.PathUtil;
 /** Searches a cached snapshot while a single background worker refreshes it. */
 final class ApplicationIndex implements AutoCloseable {
 
-    private static final Set<String> EXTENSIONS = Set.of("exe", "lnk", "bat", "cmd");
+    private record Entry(Path path, String name, String searchPath) {
+
+        Entry(Path path) {
+            this(path, fileName(path), searchKey(path.toString()));
+        }
+
+        int matchRank(String term) {
+            if (searchPath.equals(term)) {
+                return 0;
+            }
+            return name.contains(term) ? 1 : 2;
+        }
+    }
+
+    private static final Set<String> EXTENSIONS = Set.of("exe", "lnk", "bat", "cmd", "vbs");
 
     private final ScheduledExecutorService worker = Executors.newSingleThreadScheduledExecutor(runnable -> {
         Thread thread = new Thread(runnable, "danaan-launcher-index");
@@ -54,7 +68,7 @@ final class ApplicationIndex implements AutoCloseable {
 
     private final LaunchHistory history;
 
-    private volatile List<Path> items = List.of();
+    private volatile List<Entry> items = List.of();
 
     private Future<?> pending;
 
@@ -74,7 +88,8 @@ final class ApplicationIndex implements AutoCloseable {
             try {
                 List<ScanLocation> roots = locations.get();
                 items = Files.readAllLines(source).stream().map(ApplicationIndex::parsePath)
-                        .filter(path -> path != null && searchable(path) && inRoots(path, roots)).distinct().toList();
+                        .filter(path -> path != null && searchable(path) && inRoots(path, roots))
+                        .distinct().map(Entry::new).toList();
                 SwingUtilities.invokeLater(onChange);
             } catch (IOException e) {
                 System.err.println("Launcher index: " + e.getMessage());
@@ -96,9 +111,16 @@ final class ApplicationIndex implements AutoCloseable {
     }
 
     List<Path> search(String query, int limit) {
-        String term = query.toLowerCase(Locale.ROOT);
-        return items.stream().filter(path -> name(path).contains(term)).sorted(history.ranking()
-                .thenComparing(ApplicationIndex::name).thenComparing(Path::toString)).limit(limit).toList();
+        String term = searchKey(query);
+        return items.stream().filter(entry -> entry.searchPath().contains(term))
+                .sorted(Comparator.comparingInt((Entry entry) -> entry.matchRank(term))
+                        .thenComparing(Entry::path, history.ranking())
+                        .thenComparing(Entry::name).thenComparing(entry -> entry.path().toString()))
+                .limit(limit).map(Entry::path).toList();
+    }
+
+    static boolean matchesFileName(Path path, String query) {
+        return fileName(path).contains(searchKey(query));
     }
 
     private void scan(Runnable onDone) {
@@ -135,7 +157,7 @@ final class ApplicationIndex implements AutoCloseable {
         if (Thread.currentThread().isInterrupted()) {
             return;
         }
-        items = List.copyOf(found);
+        items = found.stream().map(Entry::new).toList();
         try {
             Files.createDirectories(cache.getParent());
             Path temporary = cache.resolveSibling("apps.tmp");
@@ -168,8 +190,12 @@ final class ApplicationIndex implements AutoCloseable {
         return path.isAbsolute() && path.getFileName() != null && EXTENSIONS.contains(PathUtil.extension(path));
     }
 
-    private static String name(Path path) {
+    private static String fileName(Path path) {
         return path.getFileName().toString().toLowerCase(Locale.ROOT);
+    }
+
+    private static String searchKey(String text) {
+        return text.toLowerCase(Locale.ROOT).replace('\\', '/');
     }
 
     @Override

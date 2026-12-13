@@ -56,11 +56,13 @@ import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JViewport;
 import javax.swing.KeyStroke;
 import javax.swing.LayoutFocusTraversalPolicy;
 import javax.swing.ListSelectionModel;
@@ -93,6 +95,7 @@ import laevatain.component.ARXTextField;
 import laevatain.preference.Icons;
 import laevatain.preference.Preferences;
 import laevatain.preference.Theme;
+import laevatain.util.OpaquePainting;
 import tuatha.de.danaan.Toybox;
 import tuatha.de.danaan.file.WindowsDisplayMode;
 import tuatha.de.danaan.file.WindowsShellExecute;
@@ -370,13 +373,17 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         });
 
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        if (!isOpaque()) {
+            // Viewport blitting can paint newly exposed rows without going through the RGB backing.
+            scroll.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE);
+        }
         scroll.setVisible(false);
         status.putClientProperty("html.disable", true);
         status.setOpaque(true);
         status.setBackground(Theme.SURFACE);
         status.setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 6));
         status.setVisible(false);
-        JPanel content = new JPanel(new BorderLayout(0, 6));
+        JPanel content = new ContentPanel();
         content.setOpaque(false);
         content.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
         content.add(input, BorderLayout.NORTH);
@@ -576,13 +583,24 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
                         matches.addElement(candidate);
                     }
                 }
+                if (matches.isEmpty()) {
+                    index.search(text, 30).forEach(matches::addElement);
+                }
             } else {
                 addBareMatches(text);
             }
         }
         if (!matches.isEmpty()) {
-            results.setSelectedIndex(Math.max(0, matches.indexOf(selected)));
-            results.ensureIndexIsVisible(results.getSelectedIndex());
+            int row = matches.indexOf(selected);
+            Object first = matches.firstElement();
+            // A path-only match must not take Enter away from a directly typed file or folder.
+            if (row < 0 && (!(first instanceof Path path) || ApplicationIndex.matchesFileName(path, text))) {
+                row = 0;
+            }
+            if (row >= 0) {
+                results.setSelectedIndex(row);
+                results.ensureIndexIsVisible(row);
+            }
         }
         scroll.setVisible(!matches.isEmpty());
         resizeToContents();
@@ -697,6 +715,7 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
     }
 
     private void launch(String text, Path selected) {
+        Path suggested = selected == null && !matches.isEmpty() && matches.firstElement() instanceof Path path ? path : null;
         launch(() -> {
             if (selected != null) {
                 open(selected);
@@ -704,10 +723,12 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
                 Desktop.getDesktop().browse(URI.create(text));
             } else {
                 Path path = existingPath(text);
-                if (path == null) {
-                    new ProcessBuilder(text.split("\\s+")).start();
-                } else {
+                if (path != null) {
                     open(path);
+                } else if (suggested != null) {
+                    open(suggested);
+                } else {
+                    new ProcessBuilder(text.split("\\s+")).start();
                 }
             }
         });
@@ -801,6 +822,37 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         scroll.setPreferredSize(new Dimension(0, Math.min(6, matches.size()) * results.getFixedCellHeight() + 4));
         setSize(settings.width.get(), getContentPane().getPreferredSize().height);
         validate();
+    }
+
+    private final class ContentPanel extends JPanel {
+
+        ContentPanel() {
+            super(new BorderLayout(0, 6));
+        }
+
+        @Override
+        protected boolean isPaintingOrigin() {
+            return !LauncherWindow.this.isOpaque();
+        }
+
+        @Override
+        protected void paintChildren(Graphics graphics) {
+            super.paintChildren(graphics);
+            if (!LauncherWindow.this.isOpaque()) {
+                // Keep the rounded corners and gaps transparent; only back the text areas.
+                paintInterior(graphics, input);
+                paintInterior(graphics, scroll);
+                paintInterior(graphics, status);
+            }
+        }
+
+        private void paintInterior(Graphics graphics, JComponent child) {
+            if (child.isVisible()) {
+                Rectangle area = SwingUtilities.calculateInnerArea(child, null);
+                area.translate(child.getX(), child.getY());
+                OpaquePainting.paint(graphics, area, child.getBackground(), super::paintChildren);
+            }
+        }
     }
 
     /** Reset the Windows IME on focus, like Diana, without waiting on the Swing thread. */

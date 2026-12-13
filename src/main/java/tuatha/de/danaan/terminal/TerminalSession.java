@@ -19,17 +19,21 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
@@ -105,6 +109,8 @@ public final class TerminalSession implements AutoCloseable {
 
     private static final long FRAME_INTERVAL = TimeUnit.MILLISECONDS.toNanos(25);
 
+    private static final int CONSOLE_CLOSE_GRACE = 500;
+
     /** OSC framing bytes and the largest command accepted before it is treated as noise. */
     private static final int ESCAPE = 0x1B;
 
@@ -142,8 +148,8 @@ public final class TerminalSession implements AutoCloseable {
     private volatile TerminalFrame frame;
     private volatile String error;
     private volatile int exitCode;
-    /** The shell's process id, used to look for a program running inside the console. */
-    private volatile long shellPid;
+    /** The process identity captured when the shell starts, before its PID can be reused. */
+    private volatile ProcessHandle shellProcess;
 
     private TerminalSession(Path directory, Size size) {
         this.directory = Objects.requireNonNull(directory);
@@ -180,12 +186,12 @@ public final class TerminalSession implements AutoCloseable {
      * process-tree lookup: the pseudo console does not expose the foreground process directly.
      */
     public boolean isRunning(String command) {
-        long pid = shellPid;
-        if (pid <= 0 || command == null || command.isBlank()) {
+        ProcessHandle shell = shellProcess;
+        if (shell == null || !shell.isAlive() || command == null || command.isBlank()) {
             return false;
         }
         String needle = command.toLowerCase(Locale.ROOT);
-        return ProcessHandle.of(pid).map(handle -> handle.descendants().anyMatch(child -> {
+        return shell.descendants().anyMatch(child -> {
             if (!child.isAlive()) {
                 return false;
             }
@@ -193,7 +199,43 @@ public final class TerminalSession implements AutoCloseable {
                 return true;
             }
             return child.info().commandLine().map(line -> line.toLowerCase(Locale.ROOT).contains(needle)).orElse(false);
-        })).orElse(false);
+        });
+    }
+
+    /** Force-stops the shell's running descendants and keeps the shell open. Call off the EDT. */
+    public boolean killProcesses() {
+        try {
+            return state() != State.RUNNING || terminateProcesses(descendants());
+        } catch (RuntimeException e) {
+            I.warn("danaan", e);
+            return false;
+        }
+    }
+
+    private List<ProcessHandle> descendants() {
+        ProcessHandle shell = shellProcess;
+        return shell == null || !shell.isAlive() ? List.of() : shell.descendants().toList();
+    }
+
+    private static boolean terminateProcesses(List<ProcessHandle> processes) {
+        try {
+            List<CompletableFuture<ProcessHandle>> exits = new ArrayList<>();
+            boolean allRequested = true;
+            for (ProcessHandle child : processes) {
+                if (child.destroyForcibly()) {
+                    exits.add(child.onExit());
+                } else if (child.isAlive()) {
+                    allRequested = false;
+                }
+            }
+            CompletableFuture.allOf(exits.toArray(CompletableFuture[]::new)).get(750, TimeUnit.MILLISECONDS);
+            return allRequested;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException | TimeoutException | RuntimeException e) {
+            I.warn("danaan", e);
+        }
+        return false;
     }
 
     public State state() {
@@ -303,11 +345,10 @@ public final class TerminalSession implements AutoCloseable {
             try (GhosttyTerminal terminal = new GhosttyTerminal(bindings, size, this::send, this::notification)) {
                 if (!closed.get()) {
                     PtyProcess shell = startShell(cwd, size);
-                    shellPid = shell.pid();
                     try {
                         exitCode = runShell(terminal, shell, size);
                     } finally {
-                        shellPid = 0;
+                        shellProcess = null;
                     }
                     state = State.EXITED;
                 }
@@ -328,6 +369,7 @@ public final class TerminalSession implements AutoCloseable {
         Thread reader = null;
         Thread writer = null;
         try {
+            shellProcess = ProcessHandle.of(shell.pid()).filter(handle -> shell.isAlive()).orElse(null);
             reader = start("danaan-terminal-output", () -> readOutput(shell.getInputStream()));
             writer = start("danaan-terminal-input", () -> writeInput(shell.getOutputStream()));
             frame = terminal.frame();
@@ -345,16 +387,32 @@ public final class TerminalSession implements AutoCloseable {
             if (reader != null) {
                 reader.interrupt();
             }
-            // Keep draining the output pipe during ConPTY shutdown: closing the pseudo console
-            // can block if its last output has nowhere to go. pty4j closes the pipe handles.
-            shell.destroyForcibly();
-            shell.waitFor(1, TimeUnit.SECONDS);
+            closeShell(shell);
             if (reader != null) {
                 reader.join(1000);
             }
             if (writer != null) {
                 writer.join(200);
             }
+        }
+    }
+
+    private void closeShell(PtyProcess shell) throws InterruptedException {
+        CompletableFuture<Boolean> processesStopped;
+        try {
+            // Capture the tree before the shell exits. Give ConPTY time to close attached clients,
+            // then terminate survivors, including children that opened a console of their own.
+            List<ProcessHandle> children = descendants();
+            processesStopped = children.isEmpty() ? CompletableFuture.completedFuture(true)
+                    : CompletableFuture.supplyAsync(() -> terminateProcesses(children),
+                            CompletableFuture.delayedExecutor(CONSOLE_CLOSE_GRACE, TimeUnit.MILLISECONDS));
+        } finally {
+            // The reader keeps draining the output pipe while pty4j closes the pseudo console.
+            shell.destroyForcibly();
+        }
+        shell.waitFor(1, TimeUnit.SECONDS);
+        if (!processesStopped.join()) {
+            I.warn("danaan", "Some console processes could not be terminated: " + directory);
         }
     }
 

@@ -9,7 +9,6 @@
  */
 package laevatain.component;
 
-import java.awt.AlphaComposite;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -19,7 +18,6 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
 import java.awt.Insets;
@@ -30,9 +28,6 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.geom.AffineTransform;
-import java.awt.geom.NoninvertibleTransformException;
-import java.awt.image.BufferedImage;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
@@ -64,6 +59,7 @@ import laevatain.preference.Theme;
 import laevatain.task.Task;
 import laevatain.task.TaskProgress;
 import laevatain.task.TaskState;
+import laevatain.util.OpaquePainting;
 import laevatain.util.ThemedColor;
 import net.miginfocom.swing.MigLayout;
 
@@ -878,8 +874,7 @@ public final class ARXToast {
 
         @Override
         protected void paintChildren(Graphics graphics) {
-            if (!screen || !(graphics instanceof Graphics2D target)
-                    || !AlphaComposite.SrcOver.equals(target.getComposite())) {
+            if (!screen) {
                 super.paintChildren(graphics);
                 return;
             }
@@ -893,40 +888,9 @@ public final class ARXToast {
                     area.add(bounds);
                 }
             }
-            Rectangle clip = target.getClipBounds();
-            if (clip != null) {
-                area = area.intersection(clip);
-            }
-            if (area.isEmpty()) {
-                return;
-            }
-
-            AffineTransform toDevice = target.getTransform();
-            Rectangle pixels = toDevice.createTransformedShape(area).getBounds();
-            AffineTransform toPanel;
-            try {
-                toPanel = toDevice.createInverse();
-            } catch (NoninvertibleTransformException e) {
+            if (!OpaquePainting.paint(graphics, area, BACKGROUND, super::paintChildren)) {
                 super.paintChildren(graphics);
-                return;
             }
-            toPanel.translate(pixels.x, pixels.y);
-
-            BufferedImage backing = new BufferedImage(pixels.width, pixels.height, BufferedImage.TYPE_INT_RGB);
-            Graphics2D content = backing.createGraphics();
-            try {
-                content.setColor(BACKGROUND);
-                content.fillRect(0, 0, pixels.width, pixels.height);
-                content.setRenderingHints(target.getRenderingHints());
-                content.translate(-pixels.x, -pixels.y);
-                content.transform(toDevice);
-                content.clip(area);
-                super.paintChildren(content);
-            } finally {
-                content.dispose();
-            }
-            // Cancel the target transform so these device pixels are copied without resampling.
-            target.drawImage(backing, toPanel, this);
         }
     }
 

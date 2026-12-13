@@ -26,6 +26,7 @@ import java.awt.Shape;
 import java.awt.Toolkit;
 import java.awt.Window;
 import java.awt.datatransfer.StringSelection;
+import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.InputMethodEvent;
 import java.awt.event.KeyAdapter;
@@ -54,12 +55,14 @@ import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
+import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
+import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.event.PopupMenuEvent;
@@ -67,6 +70,7 @@ import javax.swing.event.PopupMenuListener;
 
 import kiss.Disposable;
 import kiss.I;
+import laevatain.action.ActionPresentation;
 import laevatain.component.ARXToast;
 import laevatain.preference.Theme;
 import tuatha.de.danaan.setting.ConsoleSettings;
@@ -76,6 +80,10 @@ import tuatha.de.danaan.terminal.TerminalSession;
 
 /** One shell session with its terminal canvas, ready to embed in a window or a tab. */
 final class TerminalSurface extends JPanel {
+
+    static final String KILL_PROCESSES_LABEL = "Force stop running processes";
+
+    private static final KeyStroke KILL_SHORTCUT = KeyStroke.getKeyStroke("control Q");
 
     /** Identical notices from several opencode TUIs are collapsed into one toast. */
     private static final long DUPLICATE_NOTIFICATION_WINDOW = 1000;
@@ -98,6 +106,7 @@ final class TerminalSurface extends JPanel {
     private final CompletableFuture<Void> closedAndTerminated = new CompletableFuture<>();
     private TerminalFrame lastFrame;
     private boolean closed;
+    private boolean killingProcesses;
     private boolean exitControlsShown;
     private char pendingHighSurrogate;
     /** A program to run as soon as the shell is ready, e.g. opencode restored with its tab. */
@@ -143,6 +152,7 @@ final class TerminalSurface extends JPanel {
         message.setForeground(Theme.MUTED);
         body.add(message, BorderLayout.CENTER);
         add(body, BorderLayout.CENTER);
+        bindKillShortcut(this, this::killProcesses);
         poll = new Timer(40, event -> refresh());
         ConsoleSettings console = ConsoleSettings.get();
         settingsSubscriptions.add(console.fontFamily.observe()
@@ -308,6 +318,42 @@ final class TerminalSurface extends JPanel {
     boolean isRunning(String command) {
         TerminalSession current = session;
         return current != null && current.isRunning(command);
+    }
+
+    static void bindKillShortcut(JComponent component, Runnable handler) {
+        component.getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KILL_SHORTCUT, KILL_PROCESSES_LABEL);
+        component.getActionMap().put(KILL_PROCESSES_LABEL, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                handler.run();
+            }
+        });
+    }
+
+    static String killShortcutText() {
+        return ActionPresentation.keyText(KILL_SHORTCUT);
+    }
+
+    boolean canKillProcesses() {
+        return !killingProcesses && session != null && session.state() == TerminalSession.State.RUNNING;
+    }
+
+    void killProcesses() {
+        if (!canKillProcesses()) {
+            return;
+        }
+        TerminalSession current = session;
+        killingProcesses = true;
+        Thread.ofVirtual().name("danaan-console-kill").start(() -> {
+            boolean stopped = current.killProcesses();
+            SwingUtilities.invokeLater(() -> {
+                killingProcesses = false;
+                if (!stopped && session == current && hostWindow != null) {
+                    new ARXToast(SwingUtilities.getRootPane(hostWindow)).show(ARXToast.Severity.WARNING,
+                            I.translate("Could not stop all console processes.").get());
+                }
+            });
+        });
     }
 
     /** Queues a command which is sent once the shell reports that it is running. */
@@ -632,7 +678,7 @@ final class TerminalSurface extends JPanel {
         private final JMenuItem copyItem = new JMenuItem(I.translate("Copy").get());
         private final JMenuItem selectAllItem = new JMenuItem(I.translate("Select all").get());
         private final JMenuItem pasteItem = new JMenuItem(I.translate("Paste").get());
-        /** Copy and paste are also available from the right-click menu. */
+        private final JMenuItem killItem = new JMenuItem(I.translate(KILL_PROCESSES_LABEL).get());
         private final JPopupMenu contextMenu = new JPopupMenu();
         /** The IME preedit, drawn at the terminal cursor until it is committed. */
         private String composition = "";
@@ -690,15 +736,20 @@ final class TerminalSurface extends JPanel {
             copyItem.addActionListener(event -> copySelection());
             selectAllItem.addActionListener(event -> selectAll());
             pasteItem.addActionListener(event -> pasteClipboard());
+            killItem.setAccelerator(KILL_SHORTCUT);
+            killItem.addActionListener(event -> killProcesses());
             contextMenu.add(copyItem);
             contextMenu.add(selectAllItem);
             contextMenu.addSeparator();
             contextMenu.add(pasteItem);
+            contextMenu.addSeparator();
+            contextMenu.add(killItem);
             contextMenu.addPopupMenuListener(new PopupMenuListener() {
                 @Override
                 public void popupMenuWillBecomeVisible(PopupMenuEvent event) {
                     copyItem.setEnabled(hasSelection());
                     selectAllItem.setEnabled(frame != null);
+                    killItem.setEnabled(canKillProcesses());
                 }
 
                 @Override
@@ -791,6 +842,10 @@ final class TerminalSurface extends JPanel {
             addMouseMotionListener(mouse);
             addKeyListener(new KeyAdapter() {
                 @Override public void keyPressed(KeyEvent event) {
+                    if (KILL_SHORTCUT.equals(KeyStroke.getKeyStrokeForEvent(event))) {
+                        // Let the console binding handle this before the app-wide Quit accelerator.
+                        return;
+                    }
                     TerminalSession current = session;
                     if (current == null) return;
                     boolean shift = event.isShiftDown(), alt = event.isAltDown(), control = event.isControlDown();
