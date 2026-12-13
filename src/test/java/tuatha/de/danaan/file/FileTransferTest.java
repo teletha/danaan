@@ -15,11 +15,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -243,6 +246,8 @@ class FileTransferTest {
         Path source = file("large.bin", "");
         Files.write(source, content);
         Path destination = temporary.resolve("copied.bin");
+        // JUnit 6 caches @TempDir values, so a previous run's output may still sit here.
+        Files.deleteIfExists(destination);
 
         Task<Void> task = new FileOperations().copyAsTask(List.of(source), List.of(destination), false);
         CountDownLatch done = new CountDownLatch(1);
@@ -254,6 +259,126 @@ class FileTransferTest {
         assertEquals(content.length, task.progress().done());
         assertEquals(content.length, task.progress().total());
         assertEquals(-1, Files.mismatch(source, destination));
+    }
+
+    @Test
+    void copiesManyFilesAndPreservesEmptyDirectories() throws Exception {
+        Path folder = Files.createDirectories(temporary.resolve("folder"));
+        Files.createDirectories(folder.resolve("empty/nested"));
+        Files.writeString(folder.resolve("a.txt"), "a");
+        for (int index = 0; index < 40; index++) {
+            Files.writeString(folder.resolve("file-" + index + ".txt"), "content-" + index);
+        }
+        // JUnit 6 caches @TempDir values, so the destination gets a unique name per run.
+        Path destination = Files.createDirectories(temporary.resolve("out-" + Long.toHexString(System.nanoTime())));
+
+        Task<Void> task = new FileOperations().copyTask(List.of(folder), destination, false);
+        CountDownLatch done = new CountDownLatch(1);
+        task.onDone(finished -> done.countDown());
+        VirtualThreadPool.shared().submit(task);
+
+        assertTrue(done.await(20, TimeUnit.SECONDS));
+        assertEquals(TaskState.SUCCEEDED, task.state(), () -> String.valueOf(task.error()));
+        Path copied = destination.resolve("folder");
+        try (var walked = Files.walk(copied)) {
+            List<String> seen = walked.filter(Files::isRegularFile).map(path -> path.getFileName().toString()).sorted()
+                    .toList();
+            assertEquals(41, seen.size(), "copied files: " + seen);
+        }
+        assertEquals("content-39", Files.readString(copied.resolve("file-39.txt")));
+        assertTrue(Files.isDirectory(copied.resolve("empty/nested")), "empty directories survive");
+        assertTrue(Files.isDirectory(folder.resolve("empty/nested")), "the source keeps its tree on copy");
+        assertEquals(task.progress().total(), task.progress().done());
+    }
+
+    @Test
+    void movesTreesAcrossExplicitDestinationsAndRemovesSourceDirectories() throws Exception {
+        Path folder = Files.createDirectories(temporary.resolve("payload"));
+        Files.createDirectories(folder.resolve("deep/empty"));
+        Files.writeString(folder.resolve("deep/keep.txt"), "keep");
+        Path destination = Files.createDirectories(
+                temporary.resolve("drop-" + Long.toHexString(System.nanoTime())));
+
+        Task<Void> task = new FileOperations().moveTask(List.of(folder), destination, false);
+        CountDownLatch done = new CountDownLatch(1);
+        task.onDone(finished -> done.countDown());
+        VirtualThreadPool.shared().submit(task);
+
+        assertTrue(done.await(20, TimeUnit.SECONDS));
+        assertEquals(TaskState.SUCCEEDED, task.state(), () -> String.valueOf(task.error()));
+        assertFalse(Files.exists(folder), "the moved tree is gone");
+        assertEquals("keep", Files.readString(destination.resolve("payload/deep/keep.txt")));
+        assertTrue(Files.isDirectory(destination.resolve("payload/deep/empty")));
+    }
+
+    @Test
+    void skipsExistingDestinationsWithoutFailingTheJob() throws Exception {
+        Path folder = Files.createDirectories(temporary.resolve("sources"));
+        Files.writeString(folder.resolve("new.txt"), "new");
+        Files.writeString(folder.resolve("clash.txt"), "incoming");
+        Path destination = Files.createDirectories(
+                temporary.resolve("existing-" + Long.toHexString(System.nanoTime())));
+        Files.writeString(destination.resolve("clash.txt"), "kept");
+
+        Task<Void> task = new FileOperations().copyTask(List.of(folder.resolve("new.txt"),
+                folder.resolve("clash.txt")), destination, false);
+        CountDownLatch done = new CountDownLatch(1);
+        task.onDone(finished -> done.countDown());
+        VirtualThreadPool.shared().submit(task);
+
+        assertTrue(done.await(20, TimeUnit.SECONDS));
+        assertEquals(TaskState.SUCCEEDED, task.state(), () -> String.valueOf(task.error()));
+        assertEquals("new", Files.readString(destination.resolve("new.txt")));
+        assertEquals("kept", Files.readString(destination.resolve("clash.txt")), "skip keeps the original");
+    }
+
+    @Test
+    void reportsProgressForEveryFileOfAParallelCopy() throws Exception {
+        Path folder = Files.createDirectories(temporary.resolve("bulk"));
+        long sum = 0;
+        for (int index = 0; index < 60; index++) {
+            byte[] content = new byte[64 * 1024];
+            Files.write(folder.resolve("blob-" + index + ".bin"), content);
+            sum += content.length;
+        }
+        final long bytes = sum;
+        Path destination = Files.createDirectories(
+                temporary.resolve("bulk-out-" + Long.toHexString(System.nanoTime())));
+        List<TransferEngine.Root> roots = new ArrayList<>();
+        try (var stream = Files.list(folder)) {
+            stream.forEach(file -> roots.add(new TransferEngine.Root(file, destination.resolve(file.getFileName()))));
+        }
+
+        AtomicLong transferred = new AtomicLong();
+        AtomicInteger completed = new AtomicInteger();
+        TransferEngine.run(roots, TransferEngine.Action.COPY, false, false, new TransferEngine.ProgressSink() {
+            @Override
+            public void planned(long totalBytes, int totalFiles) {
+                assertEquals(bytes, totalBytes);
+                assertEquals(60, totalFiles);
+            }
+
+            @Override
+            public void transferred(long count) {
+                transferred.addAndGet(count);
+            }
+
+            @Override
+            public void itemStarted(String item) {
+            }
+
+            @Override
+            public void fileDone(String item) {
+                completed.incrementAndGet();
+            }
+        }, () -> {
+        });
+
+        assertEquals(60, completed.get());
+        assertEquals(bytes, transferred.get());
+        try (var stream = Files.list(destination)) {
+            assertEquals(60, stream.toList().size());
+        }
     }
 
     private Path file(String name, String content) throws Exception {
