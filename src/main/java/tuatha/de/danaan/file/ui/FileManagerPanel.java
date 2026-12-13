@@ -446,7 +446,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             return;
         }
         boolean replace = movable.stream().anyMatch(path -> Files.exists(target.resolve(path.getFileName())));
-        Runnable move = () -> startFileTask(operations.moveTask(movable, target, replace), "移動");
+        Runnable move = () -> startFileTask(operations.moveTask(movable, target, replace), "ファイルを移動中");
         if (replace) {
             new ARXDialog(this, new ARXLabel("同名の項目が既にあります。置換しますか？"))
                     .title("ファイル操作").focusConfirmation().confirm(move).show();
@@ -1244,7 +1244,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             task = move ? operations.moveAsTask(plan.sources(), plan.destinations(), true)
                     : operations.copyAsTask(plan.sources(), plan.destinations(), true);
         }
-        startFileTask(task, move ? "移動" : "コピー", () -> {
+        startFileTask(task, move ? "ファイルを移動中" : "ファイルをコピー中", () -> {
             if (plan.openDestination()) {
                 openFavoriteTab(plan.destination());
             }
@@ -1378,7 +1378,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         } else {
             task = operations.copyTask(sources, target, true);
         }
-        startFileTask(task, cut ? "移動" : "コピー", () -> {
+        startFileTask(task, cut ? "ファイルを移動中" : "ファイルをコピー中", () -> {
             if (cut) {
                 try {
                     FileClipboard.clearIfSame(clipboard, transferable);

@@ -213,7 +213,7 @@ public class Task<V> {
     public void setProgress(long done, long total, String message) {
         TaskProgress current = progress.get();
         TaskProgress next = new TaskProgress(done, total, message == null ? current.status() : message, current
-                .item(), current.secondary());
+                .item(), current.secondary(), current.elapsed(), current.remaining());
         if (!next.equals(current)) {
             progress.set(next);
             if (message != null && !message.isBlank()) {
@@ -237,6 +237,26 @@ public class Task<V> {
     public void setSecondary(String value) {
         TaskProgress current = progress.get();
         TaskProgress next = current.withSecondary(value);
+        if (!next.equals(current)) {
+            progress.set(next);
+            publish();
+        }
+    }
+
+    /** Publishes the elapsed-time figure, or clears it when {@code value} is blank. */
+    public void setElapsed(String value) {
+        TaskProgress current = progress.get();
+        TaskProgress next = current.withElapsed(value);
+        if (!next.equals(current)) {
+            progress.set(next);
+            publish();
+        }
+    }
+
+    /** Publishes the estimated remaining-time figure, or clears it when {@code value} is blank. */
+    public void setRemaining(String value) {
+        TaskProgress current = progress.get();
+        TaskProgress next = current.withRemaining(value);
         if (!next.equals(current)) {
             progress.set(next);
             publish();
@@ -385,6 +405,16 @@ public class Task<V> {
         @Override
         public void secondary(String value) {
             setSecondary(value);
+        }
+
+        @Override
+        public void elapsed(String value) {
+            setElapsed(value);
+        }
+
+        @Override
+        public void remaining(String value) {
+            setRemaining(value);
         }
 
         @Override

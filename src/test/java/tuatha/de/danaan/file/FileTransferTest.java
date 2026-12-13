@@ -234,6 +234,28 @@ class FileTransferTest {
         assertEquals("single", Files.readString(destination.resolve("single.txt")));
     }
 
+    @Test
+    void copyAsTaskReportsByteProgressToCompletion() throws Exception {
+        byte[] content = new byte[4 * 1024 * 1024];
+        for (int index = 0; index < content.length; index++) {
+            content[index] = (byte) index;
+        }
+        Path source = file("large.bin", "");
+        Files.write(source, content);
+        Path destination = temporary.resolve("copied.bin");
+
+        Task<Void> task = new FileOperations().copyAsTask(List.of(source), List.of(destination), false);
+        CountDownLatch done = new CountDownLatch(1);
+        task.onDone(finished -> done.countDown());
+        VirtualThreadPool.shared().submit(task);
+
+        assertTrue(done.await(10, TimeUnit.SECONDS));
+        assertEquals(TaskState.SUCCEEDED, task.state(), () -> String.valueOf(task.error()));
+        assertEquals(content.length, task.progress().done());
+        assertEquals(content.length, task.progress().total());
+        assertEquals(-1, Files.mismatch(source, destination));
+    }
+
     private Path file(String name, String content) throws Exception {
         Path source = Files.createDirectories(temporary.resolve("src-" + name.replace('.', '_')))
                 .resolve(name);

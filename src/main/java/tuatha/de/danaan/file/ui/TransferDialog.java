@@ -94,9 +94,12 @@ final class TransferDialog {
 
     private final ARXTextField destinationField = new ARXTextField(24);
 
-    /** The browse button living inside the destination field's right edge, blended into the field. */
-    private final ARXButton browseButton = new ARXButton("参照…", Icons.folder(14, Theme.MUTED),
-            ARXButton.Variant.SECONDARY, this::browse, true).focusable(true);
+    /**
+     * The browse button living inside the destination field's right edge, blended into the field.
+     * It never takes keyboard focus, so it cannot flash its solid focused fill inside the field.
+     */
+    private final ARXButton browseButton = new ARXButton("参照", Icons.folder(14, Theme.MUTED),
+            ARXButton.Variant.SECONDARY, this::browse, true);
 
     private final int browseReserve;
 
@@ -501,9 +504,9 @@ final class TransferDialog {
         return true;
     }
 
-    /** Sizes the file list to at most eight rows; further rows scroll inside it. */
+    /** Sizes the file list to at least five rows (and at most eight; further rows scroll). */
     private void updateTableHeight() {
-        int visible = Math.max(1, Math.min(8, Math.max(1, currentRows.size())));
+        int visible = Math.max(5, Math.min(8, currentRows.size()));
         var size = new Dimension(520, 30 + visible * 28 + 4);
         tableScroll.setPreferredSize(size);
         // MigLayout caches component sizes; without a revalidate the stale one-row height sticks,

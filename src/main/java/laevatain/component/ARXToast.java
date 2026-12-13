@@ -161,7 +161,7 @@ public final class ARXToast {
     private static final int DEFAULT_MARGIN = 20;
 
     /** Smallest notice width, so short messages still read as a card. */
-    private static final int MIN_WIDTH = 240;
+    private static final int MIN_WIDTH = 300;
 
     private static final int MAX_WIDTH = 420;
 
@@ -645,7 +645,11 @@ public final class ARXToast {
         clearContent();
         JPanel panel = content();
         ToastText status = detail(taskStatus(task, "準備中…"));
+        JLabel counts = trailingLabel();
+        counts.setHorizontalAlignment(SwingConstants.RIGHT);
         JLabel secondary = trailingLabel();
+        JLabel elapsed = trailingLabel();
+        JLabel remaining = trailingLabel();
         JLabel item = itemLabel();
         JLabel percent = percentLabel();
         ARXButton cancel = cancelButton(task::cancel);
@@ -655,21 +659,25 @@ public final class ARXToast {
 
         JProgressBar bar = progressBar();
         panel.add(bar, "growx, wrap");
-        panel.add(status, "split 2, growx, wmin 0");
-        panel.add(secondary, "right, aligny center, shrinkx 0, wrap");
-        panel.add(item, "wrap, gaptop 1");
+        panel.add(item, "split 2, growx, pushx, wmin 0, aligny top");
+        panel.add(counts, "right, aligny top, shrinkx 0, wrap");
+        panel.add(secondary, "split 3, growx, wmin 0");
+        panel.add(elapsed, "right, aligny center, shrinkx 0");
+        panel.add(remaining, "right, aligny center, shrinkx 0, wrap");
 
         open(0);
         // Opening can close a previous toast. Attach the new listeners only after that cleanup,
         // and use completion for the final UI even when the task has already finished.
         taskSubscriptions = List.of(
-                task.onProgress(ignored -> applyTaskProgress(task, bar, percent, status, item, secondary, cancel)),
-                task.onDone(done -> applyTaskResult(done, bar, percent, status, item, secondary, cancel)));
-        applyTaskProgress(task, bar, percent, status, item, secondary, cancel);
+                task.onProgress(ignored -> applyTaskProgress(task, bar, percent, counts, item, elapsed, remaining,
+                        secondary, cancel)),
+                task.onDone(done -> applyTaskResult(done, bar, percent, status, counts, item, elapsed, remaining,
+                        secondary, cancel)));
+        applyTaskProgress(task, bar, percent, counts, item, elapsed, remaining, secondary, cancel);
     }
 
-    private void applyTaskProgress(Task<?> task, JProgressBar bar, JLabel percent, ToastText status, JLabel item,
-            JLabel secondary, ARXButton cancel) {
+    private void applyTaskProgress(Task<?> task, JProgressBar bar, JLabel percent, JLabel counts, JLabel item,
+            JLabel elapsed, JLabel remaining, JLabel secondary, ARXButton cancel) {
         TaskState state = task.state();
         if (state.isTerminal()) {
             return;
@@ -680,12 +688,14 @@ public final class ARXToast {
             bar.setValue(progress.percent());
         }
         percent.setText(progress.indeterminate() ? "" : progress.percent() + "%");
-        status.setText(switch (state) {
+        showTrailing(counts, switch (state) {
         case PENDING -> taskStatus(task, "準備中…");
         case CANCELLING -> "キャンセル中…";
         default -> taskStatus(task, "処理中…");
         });
         cancel.setEnabled(state != TaskState.CANCELLING);
+        showTrailing(elapsed, progress.currentElapsed());
+        showTrailing(remaining, progress.currentRemaining());
         showTrailing(secondary, progress.currentSecondary());
         showItem(item, progress.currentItem());
         reposition();
@@ -746,24 +756,38 @@ public final class ARXToast {
         return detail.isBlank() ? fallback : detail;
     }
 
-    private void applyTaskResult(Task<?> task, JProgressBar bar, JLabel percent, ToastText status,
-            JLabel item, JLabel secondary, ARXButton cancel) {
+    private void applyTaskResult(Task<?> task, JProgressBar bar, JLabel percent, ToastText status, JLabel counts,
+            JLabel item, JLabel elapsed, JLabel remaining, JLabel secondary, ARXButton cancel) {
         if (!isShowing()) {
             return;
         }
         String detail = task.detail();
         bar.setIndeterminate(false);
-        item.setVisible(false);
-        secondary.setVisible(false);
+        counts.setVisible(false);
+        elapsed.setVisible(false);
+        remaining.setVisible(false);
         cancel.setEnabled(false);
+        // In the result view the status message gets its own full-width row, with the file info
+        // (item + trailing figure) on the row below it for a cancellation.
+        JPanel panel = content();
+        panel.remove(status);
+        panel.remove(item);
+        panel.remove(secondary);
+        panel.add(status, "growx, wrap");
+        panel.add(item, "split 2, growx, wmin 0");
+        panel.add(secondary, "right, aligny center, shrinkx 0, wrap");
         switch (task.state()) {
         case SUCCEEDED -> {
+            item.setVisible(false);
+            secondary.setVisible(false);
             bar.setValue(100);
             percent.setText("100%");
             status.setText(detail.isBlank() ? "完了しました" : "完了: " + detail);
             closeSoon(1600);
         }
         case FAILED -> {
+            item.setVisible(false);
+            secondary.setVisible(false);
             percent.setText("");
             status.setText("失敗: " + (detail.isBlank() ? "操作に失敗しました" : detail));
             closeSoon(2200);
@@ -772,6 +796,8 @@ public final class ARXToast {
             bar.setValue(0);
             percent.setText("");
             status.setText("キャンセルされました");
+            showItem(item, task.progress().currentItem());
+            showTrailing(secondary, task.progress().currentSecondary());
             closeSoon(900);
         }
         default -> {
@@ -864,7 +890,7 @@ public final class ARXToast {
     private final class ToastPanel extends JPanel {
 
         ToastPanel() {
-            super(new MigLayout("insets 12 14, gap 10, fillx", "[grow,fill]"));
+            super(new MigLayout("insets 12 14, gap 10, fillx, hideMode 3", "[grow,fill]"));
         }
 
         @Override

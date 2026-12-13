@@ -35,6 +35,12 @@ public interface TaskContext {
     /** Changes a trailing figure such as the byte size; blank clears it. */
     void secondary(String secondary);
 
+    /** Changes the elapsed-time figure; blank clears it. */
+    void elapsed(String elapsed);
+
+    /** Changes the estimated remaining-time figure; blank clears it. */
+    void remaining(String remaining);
+
     /** Changes the status message without changing the progress values. */
     void message(String message);
 

@@ -11,27 +11,30 @@ package laevatain.task;
 
 /**
  * A progress snapshot: {@code done} units of {@code total}, a human readable status, the entry
- * currently being processed and an optional trailing figure. Keeping these apart lets every view
- * lay them out independently.
+ * currently being processed, an optional trailing figure, and optional elapsed/remaining times.
+ * Keeping these apart lets every view lay them out independently.
  */
-public record TaskProgress(long done, long total, String message, String item, String secondary) {
+public record TaskProgress(long done, long total, String message, String item, String secondary, String elapsed,
+        String remaining) {
 
     /** The initial state of every task, where the amount of work is not known yet. */
-    public static final TaskProgress INDETERMINATE = new TaskProgress(0, -1, null, null, null);
+    public static final TaskProgress INDETERMINATE = new TaskProgress(0, -1, null);
 
     public TaskProgress {
         item = blankToNull(item);
         secondary = blankToNull(secondary);
+        elapsed = blankToNull(elapsed);
+        remaining = blankToNull(remaining);
     }
 
     /** Creates a snapshot without a current item or trailing figure. */
     public TaskProgress(long done, long total, String message) {
-        this(done, total, message, null, null);
+        this(done, total, message, null, null, null, null);
     }
 
     /** Creates a snapshot with a current item but no trailing figure. */
     public TaskProgress(long done, long total, String message, String item) {
-        this(done, total, message, item, null);
+        this(done, total, message, item, null, null, null);
     }
 
     private static String blankToNull(String value) {
@@ -58,17 +61,27 @@ public record TaskProgress(long done, long total, String message, String item, S
 
     /** @return a copy with the given status message */
     public TaskProgress withMessage(String text) {
-        return new TaskProgress(done, total, text, item, secondary);
+        return new TaskProgress(done, total, text, item, secondary, elapsed, remaining);
     }
 
     /** @return a copy with the given current item, or without one when {@code value} is blank */
     public TaskProgress withItem(String value) {
-        return new TaskProgress(done, total, message, value, secondary);
+        return new TaskProgress(done, total, message, value, secondary, elapsed, remaining);
     }
 
     /** @return a copy with the given trailing figure, or without one when {@code value} is blank */
     public TaskProgress withSecondary(String value) {
-        return new TaskProgress(done, total, message, item, value);
+        return new TaskProgress(done, total, message, item, value, elapsed, remaining);
+    }
+
+    /** @return a copy with the given elapsed-time figure, or without one when {@code value} is blank */
+    public TaskProgress withElapsed(String value) {
+        return new TaskProgress(done, total, message, item, secondary, value, remaining);
+    }
+
+    /** @return a copy with the given remaining-time figure, or without one when {@code value} is blank */
+    public TaskProgress withRemaining(String value) {
+        return new TaskProgress(done, total, message, item, secondary, elapsed, value);
     }
 
     /** @return the status message, never null */
@@ -84,5 +97,15 @@ public record TaskProgress(long done, long total, String message, String item, S
     /** @return the trailing figure, or an empty string when there is none */
     public String currentSecondary() {
         return secondary == null ? "" : secondary;
+    }
+
+    /** @return the elapsed-time figure, or an empty string when there is none */
+    public String currentElapsed() {
+        return elapsed == null ? "" : elapsed;
+    }
+
+    /** @return the remaining-time figure, or an empty string when there is none */
+    public String currentRemaining() {
+        return remaining == null ? "" : remaining;
     }
 }
