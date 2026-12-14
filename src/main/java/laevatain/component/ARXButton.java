@@ -20,6 +20,7 @@ import java.awt.event.HierarchyEvent;
 import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JRootPane;
 import javax.swing.UIManager;
 
 import com.formdev.flatlaf.ui.FlatButtonUI;
@@ -72,8 +73,6 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
     /**
      * When true, holding focus does not promote the button to the theme's default-button colours.
      */
-    private boolean quiet;
-
     /** -1 follows the theme; a non-negative value becomes the padding, not merely its lower bound. */
     private int exactPadding = -1;
 
@@ -184,17 +183,47 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
 
     /**
      * <p>
-     * Keeps the neutral resting colours while the button holds focus. A button which activates the
-     * default action of a dialog wants to look like the default button once it is focused; an
-     * affordance inside a transient surface, such as a notice, only needs to be clickable, and should
-     * not become the loudest thing in the row because the pointer happened to leave after a click.
+     * Whether this is the button a keyboard Enter would activate, which is the only button worth
+     * painting in the theme's accent colours.
+     * </p>
+     * <p>
+     * Merely holding focus used to be enough, which made every button a click landed on become the
+     * loudest thing in its row - a toolbar icon, a notice toggle - long after the pointer moved away.
+     * A dialog's real default button keeps its emphasis, because that one does answer Enter.
      * </p>
      */
-    public ARXButton quiet() {
-        this.quiet = true;
-        applyStyle();
-        return this;
+    boolean defaultAction() {
+        if (getClientProperty("Button.isDefaultButton") == Boolean.TRUE) {
+            return true;
+        }
+        JRootPane root = getRootPane();
+
+        return root != null && root.getDefaultButton() == this;
     }
+
+    /**
+     * An icon-only button in the quiet idiom the settings panel uses: a fixed square so a row of them
+     * lines up, the words carried by the tooltip instead of a label, and padding small enough that the
+     * icon, not the button, is what you see.
+     *
+     * @param icon    The icon.
+     * @param tooltip The words, which may arrive with the language.
+     * @param action  Invoked on click.
+     * @return
+     */
+    public static ARXButton icon(Icon icon, Variable<String> tooltip, Runnable action) {
+        ARXButton button = new ARXButton((String) null, icon, Variant.SECONDARY, action).padding(ICON_PADDING);
+        button.setToolTipText(tooltip);
+        button.setPreferredSize(new Dimension(ICON_SIZE, ICON_SIZE));
+
+        return button;
+    }
+
+    /** The side of a quiet icon button, matching the settings panel. */
+    private static final int ICON_SIZE = 30;
+
+    /** Horizontal padding for an icon button, so the icon is not lost in a wide pill. */
+    private static final int ICON_PADDING = 6;
 
     /**
      * Sets the horizontal padding exactly rather than at least, for a control which must not grow the
@@ -313,7 +342,7 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
     }
 
     private Color fillAgainst(Color surface) {
-        if (!selected && isFocusOwner() && !quiet) {
+        if (!selected && defaultAction()) {
             Color primary = color("Button.defaultBackground", "Button.background");
             return backgroundForSurface(primary, surface, RESTING_CONTRAST);
         }
@@ -364,7 +393,7 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         if (selected) {
             return color(BUTTON_SELECTED_FOREGROUND, BUTTON_TINTED_FOREGROUND);
         }
-        if (isFocusOwner() && !quiet) {
+        if (defaultAction()) {
             return color("Button.defaultForeground", "Button.foreground");
         }
         if (!hovering && variant != Variant.DANGER) {

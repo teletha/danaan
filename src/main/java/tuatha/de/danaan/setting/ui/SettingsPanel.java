@@ -223,12 +223,9 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     }
 
     private ARXButton iconButton(Icon icon, String sentence, Runnable action) {
-        ARXButton button = new ARXButton((String) null, icon, ARXButton.Variant.SECONDARY, action);
-        // Translations arrive asynchronously (and may change with the language), so bind the live
-        // variable instead of freezing the English text with a single get().
-        button.setToolTipText(I.translate(sentence));
-        button.setPreferredSize(new Dimension(30, 30));
-        return button;
+        // Translations arrive asynchronously (and may change with the language), so the factory binds
+        // the live variable instead of freezing the English text with a single get().
+        return ARXButton.icon(icon, I.translate(sentence), action);
     }
 
     /** Saves every application preference to a file chosen by the user. */

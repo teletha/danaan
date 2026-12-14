@@ -34,8 +34,15 @@ import laevatain.preference.Theme;
 
 class ARXButtonTest {
 
+    /**
+     * <p>
+     * Focus alone is not a reason to shout. A toolbar icon or a notice toggle keeps its neutral fill
+     * after a click lands on it; only the button which Enter would actually activate - a dialog's
+     * default - wears the accent.
+     * </p>
+     */
     @Test
-    void usesNeutralRestingAndPrimaryFocusedFillsForEveryVariant() throws Exception {
+    void staysNeutralWhileFocusedAndAccentsOnlyTheDefaultAction() throws Exception {
         var previousLaf = UIManager.getLookAndFeel();
         Map<String, Object> previousDefaults = new LinkedHashMap<>();
         try {
@@ -47,12 +54,27 @@ class ARXButtonTest {
                 for (ARXButton.Variant variant : ARXButton.Variant.values()) {
                     FocusableButton button = new FocusableButton(variant);
                     assertEquals(Color.GRAY, button.getBackground(), variant + " resting fill");
+
+                    // A click lands focus here, and it must not change what the button looks like.
                     button.focused = true;
                     button.fireFocusEvent(FocusEvent.FOCUS_GAINED);
-                    assertEquals(Color.BLUE, button.getBackground(), variant + " focused fill");
+                    assertEquals(Color.GRAY, button.getBackground(), variant + " focused fill");
+
+                    // The client property a root pane sets on its default button, and nothing else does.
+                    button.putClientProperty("Button.isDefaultButton", Boolean.TRUE);
                     button.focused = false;
                     button.fireFocusEvent(FocusEvent.FOCUS_LOST);
-                    assertEquals(Color.GRAY, button.getBackground(), variant + " focus-lost fill");
+                    assertEquals(Color.BLUE, button.getBackground(), variant + " default-action fill");
+
+                    // The default action keeps its accent while something else holds the focus.
+                    button.focused = true;
+                    button.fireFocusEvent(FocusEvent.FOCUS_GAINED);
+                    assertEquals(Color.BLUE, button.getBackground(), variant + " default stays accented");
+
+                    button.putClientProperty("Button.isDefaultButton", null);
+                    button.focused = false;
+                    button.fireFocusEvent(FocusEvent.FOCUS_LOST);
+                    assertEquals(Color.GRAY, button.getBackground(), variant + " neutral once no longer default");
                 }
             });
         } finally {

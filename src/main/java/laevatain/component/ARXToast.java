@@ -731,8 +731,8 @@ public final class ARXToast {
     }
 
     private ARXButton detailToggle() {
-        // The theme's neutral button, kept quiet under focus: the notice should not end up with a loud
-        // accent pill just because the pointer clicked it and stayed.
+        // The house neutral button: a notice is about its progress, and a toggle which kept the
+        // accent look after being clicked competed with it.
         ARXButton button = new ARXButton("詳細", null, ARXButton.Variant.SECONDARY, () -> {
             detailsShown = !detailsShown;
             if (detailPanel != null) {
@@ -743,7 +743,7 @@ public final class ARXToast {
             }
             detailToggle.setText(detailsShown ? "閉じる" : "詳細");
             reposition();
-        }).focusable(true).opaque(false).quiet().padding(7);
+        }).focusable(true).opaque(false).padding(7);
         button.setFont(Theme.font(Font.PLAIN, 10));
         detailToggle = button;
         return button;
