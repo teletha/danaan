@@ -376,12 +376,18 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
             g.setColor(focusRing());
-            g.setStroke(new BasicStroke(1.2f));
-            float inset = 3f;
-            float width = Math.max(0, getWidth() - 2 * inset - 1);
-            float height = Math.max(0, getHeight() - 2 * inset - 1);
-            float diameter = Math.max(0, Math.min(themeArc() - 2f, height));
-            g.draw(new RoundRectangle2D.Float(inset, inset, width, height, diameter, diameter));
+            float stroke = 1.2f;
+            g.setStroke(new BasicStroke(stroke));
+            // Center the stroke half a pixel inward: drawing on the component edge would clip
+            // its outer half. The zero-width FlatLineBorder above paints the fill to that edge.
+            float inset = stroke / 2f;
+            float width = Math.max(0f, getWidth() - stroke);
+            float height = Math.max(0f, getHeight() - stroke);
+            float outerArc = Math.min(themeArc(), Math.min(getWidth(), getHeight()));
+            float diameter = Math.max(0f, outerArc - stroke);
+            if (width > 0f && height > 0f) {
+                g.draw(new RoundRectangle2D.Float(inset, inset, width, height, diameter, diameter));
+            }
         } finally {
             g.dispose();
         }

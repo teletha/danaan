@@ -1272,16 +1272,18 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                     if (plan.openDestination()) {
                         openFavoriteTab(plan.destination());
                     }
-                }, error -> retryFailed(plan, error), () -> details(transfer));
+                }, error -> retryFailed(plan, error), () -> details(transfer, !move));
     }
 
     /**
-     * The per-file rows behind a transfer notice: what is moving, how far each one has got, and which
-     * ones are settled. Read when the notice is expanded, so it costs nothing while it is not.
+     * The per-file rows behind an expanded transfer notice. A copy drops successful rows as they finish.
      */
-    private static List<ARXToast.Detail> details(Transfer transfer) {
+    private static List<ARXToast.Detail> details(Transfer transfer, boolean hideCompleted) {
         List<ARXToast.Detail> details = new ArrayList<>();
         for (Transfer.Unit unit : transfer.units()) {
+            if (hideCompleted && unit.state() == Transfer.Unit.State.DONE) {
+                continue;
+            }
             String value = unit.size() > 0
                     ? SizeFormat.format(unit.transferred()) + " / " + SizeFormat.format(unit.size())
                     : unit.state() == Transfer.Unit.State.FAILED ? "失敗" : "";

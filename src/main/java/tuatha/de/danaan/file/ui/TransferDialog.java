@@ -212,7 +212,7 @@ final class TransferDialog {
         centerCaptionOnControl(destinationRow, destinationField.getPreferredSize().height);
         card.add(destinationRow, "growx");
         card.add(ARXSettingsPane.divider(), "growx");
-        var conflictRow = ARXSettingsPane.row(ARXSettingsPane.Text.of("競合時の動作"), (String) null, conflictToggle);
+        var conflictRow = ARXSettingsPane.row(ARXSettingsPane.Text.of("同名の項目がある場合"), (String) null, conflictToggle);
         centerCaptionOnControl(conflictRow, conflictToggle.getPreferredSize().height);
         card.add(conflictRow, "growx");
         card.add(ARXSettingsPane.divider(), "growx");
@@ -527,9 +527,9 @@ final class TransferDialog {
         return true;
     }
 
-    /** Sizes the file list to at least five rows (and at most eight; further rows scroll). */
+    /** Sizes the file list to exactly six data rows, plus the header and border allowance; further rows scroll. */
     private void updateTableHeight() {
-        int visible = Math.max(5, Math.min(8, currentRows.size()));
+        int visible = 6;
         var size = new Dimension(520, 30 + visible * 28 + 4);
         tableScroll.setPreferredSize(size);
         // MigLayout caches component sizes; without a revalidate the stale one-row height sticks,
