@@ -139,6 +139,16 @@ public record Photo(long id, long folderId, String folderPath, Path path, String
     }
 
     /**
+     * Returns the file modification date in the same style as {@link #capturedLabel()}.
+     *
+     * @return for example "2026年7月23日 09:44"
+     */
+    public String modifiedLabel() {
+        followLanguage();
+        return DATE_TIME.format(modifiedLocal());
+    }
+
+    /**
      * Returns a short date used by timeline headers.
      *
      * @return for example "2026年7月23日"

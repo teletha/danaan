@@ -33,9 +33,9 @@ import tuatha.de.danaan.util.SizeFormat;
 /**
  * Shared, six-row preview of the files targeted by a file operation.
  */
-final class TargetFilesTable {
+public final class TargetFilesTable {
 
-    record Entry(Path path, String name, boolean directory, long size, long modified, boolean muted) {
+    public record Entry(Path path, String name, boolean directory, long size, long modified, boolean muted) {
     }
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm");
@@ -74,7 +74,7 @@ final class TargetFilesTable {
 
     private final ARXScrollPane scroll;
 
-    TargetFilesTable() {
+    public TargetFilesTable() {
         JTable table = new JTable(model);
         table.setRowHeight(28);
         table.setShowGrid(false);
@@ -120,11 +120,11 @@ final class TargetFilesTable {
         scroll.setMinimumSize(fixedSize);
     }
 
-    ARXScrollPane component() {
+    public ARXScrollPane component() {
         return scroll;
     }
 
-    void setRows(List<Entry> rows) {
+    public void setRows(List<Entry> rows) {
         entries.clear();
         entries.addAll(rows);
         model.fireTableDataChanged();

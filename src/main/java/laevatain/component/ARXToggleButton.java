@@ -36,6 +36,7 @@ import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 
 import laevatain.api.ComponentHelper;
+import laevatain.preference.Labeled;
 import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 
@@ -84,7 +85,7 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         setFont(UIManager.getFont("Button.font"));
         for (T item : this.items) {
-            JLabel label = new JLabel(String.valueOf(item), SwingConstants.CENTER);
+            JLabel label = new JLabel(caption(item), SwingConstants.CENTER);
             label.setOpaque(false);
             label.setFocusable(false);
             label.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -232,6 +233,20 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
         }
     }
 
+    /**
+     * The caption of an option: {@link Labeled} values are translated so the segmented control
+     * follows the interface language like every other settings control.
+     */
+    private static String caption(Object item) {
+        if (item instanceof Labeled labeled) {
+            String translated = kiss.I.translate(labeled.label()).get();
+            if (translated != null && !translated.isBlank()) {
+                return translated;
+            }
+        }
+        return String.valueOf(item);
+    }
+
     /** @return the number of options */
     public int getItemCount() {
         return items.size();
@@ -283,7 +298,7 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
         FontMetrics metrics = getFontMetrics(getFont());
         int segment = 0;
         for (T item : items) {
-            segment = Math.max(segment, metrics.stringWidth(String.valueOf(item)));
+            segment = Math.max(segment, metrics.stringWidth(caption(item)));
         }
         segment += LABEL_PADDING;
         int height = Theme.buttonHeight(getFont());
@@ -346,15 +361,14 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
                 g.drawLine(dividerX, 1, dividerX, height - 1);
             }
 
-            g.setColor(Theme.BORDER);
-            g.setStroke(new BasicStroke(1.2f));
-            g.draw(frame);
-
-            if (isFocusOwner()) {
-                g.setColor(isEnabled() ? Theme.ACCENT_DARK : Theme.MUTED);
-                g.setStroke(new BasicStroke(1.2f));
-                g.draw(new RoundRectangle2D.Float(3.5f, 3.5f, width - 7f, height - 7f, ARC - 3, ARC - 3));
-            }
+            // The frame itself carries the focus: a single accent outline replaces the pale
+            // hairline instead of adding a second, inset border inside it.
+            boolean focused = isFocusOwner();
+            float stroke = focused ? 1.8f : 1.2f;
+            float inset = stroke / 2f;
+            g.setColor(focused ? (isEnabled() ? Theme.ACCENT_DARK : Theme.MUTED) : Theme.BORDER);
+            g.setStroke(new BasicStroke(stroke));
+            g.draw(new RoundRectangle2D.Float(inset, inset, width - stroke, height - stroke, ARC, ARC));
         } finally {
             g.dispose();
         }

@@ -35,4 +35,23 @@ class LibrarySettingsTest {
             settings.confirmDelete.set(original);
         }
     }
+
+    @Test
+    void deleteModeDefaultsToLibraryAndRemembersTheLastChoice() {
+        LibrarySettings.DeleteMode original = LibrarySettings.deleteMode();
+        try {
+            assertEquals(LibrarySettings.DeleteMode.LIBRARY, LibrarySettings.get().deleteMode.defaultValue());
+
+            LibrarySettings.deleteMode(LibrarySettings.DeleteMode.DISK);
+            assertEquals(LibrarySettings.DeleteMode.DISK, LibrarySettings.deleteMode());
+
+            LibrarySettings.deleteMode(LibrarySettings.DeleteMode.LIBRARY);
+            assertEquals(LibrarySettings.DeleteMode.LIBRARY, LibrarySettings.deleteMode());
+
+            LibrarySettings.deleteMode(null);
+            assertEquals(LibrarySettings.DeleteMode.LIBRARY, LibrarySettings.deleteMode());
+        } finally {
+            LibrarySettings.deleteMode(original);
+        }
+    }
 }

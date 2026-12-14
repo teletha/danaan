@@ -125,6 +125,12 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
 
     private Photo photo;
 
+    /** Navigation positions whose photos were deleted and must no longer be visited. */
+    private final Set<Integer> deletedIndices = new HashSet<>();
+
+    /** Positions already shown, so a deletion can be mapped back to its slot after navigating away. */
+    private final Map<Long, Integer> indexById = new HashMap<>();
+
     private final ViewerListener listener;
 
     private final ImageViewer images;
@@ -141,7 +147,13 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
 
     private final ARXFlexPanel imageBottom = new ARXFlexPanel().gap(16).padding(8, 16, 8, 16);
 
-    private final JLabel metadata = new ARXLabel();
+    private final ARXLabel metadataName = metadataField(Color.WHITE);
+
+    private final ARXLabel metadataDimensions = metadataField(new Color(255, 255, 255, 165));
+
+    private final ARXLabel metadataSize = metadataField(new Color(255, 255, 255, 165));
+
+    private final ARXLabel metadataCaptured = metadataField(new Color(255, 255, 255, 165));
 
     private final JButton slideshowPlay = button(Icons.play(15, Color.WHITE), "スライドショー再生");
 
@@ -367,13 +379,16 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         slideshow.setOpaque(false);
         slideshow.add(slideshowPlay);
         slideshow.add(slideshowStop);
-        metadata.setForeground(Color.WHITE);
-        metadata.setFont(Theme.font(Font.PLAIN, 12));
-        metadata.setHorizontalAlignment(JLabel.CENTER);
+        metadataName.setHorizontalAlignment(JLabel.LEFT);
         imageBottom.setOpaque(true);
         imageBottom.setBackground(Theme.VIEWER);
         imageBottom.add(slideshow);
-        imageBottom.grow(metadata);
+        // The name takes the leftover room and truncates, so a long file name never pushes the
+        // other fields around; they stay pinned to the right edge.
+        imageBottom.add(metadataName, "growx, pushx, wmin 0");
+        imageBottom.add(metadataDimensions);
+        imageBottom.add(metadataSize);
+        imageBottom.add(metadataCaptured);
 
         bottomPanel = new ARXFlexPanel() {
             @Override
@@ -486,6 +501,13 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
                         dispose();
                     }
                 })
+                .bind(ActionId.VIEWER_DELETE, () -> {
+                    // Only catalog entries can be deleted; a file opened outside the library has
+                    // nothing to remove.
+                    if (photo != null && photo.catalogued()) {
+                        listener.onDelete(photo);
+                    }
+                })
                 .bind(ActionId.VIEWER_PLAY_PAUSE, this::togglePlayback)
                 .bind(ActionId.VIEWER_STOP_SLIDESHOW, this::performStopSlideshow)
                 .bind(ActionId.VIEWER_ZOOM_IN, () -> content.zoomBy(1.18))
@@ -523,17 +545,74 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         advance(delta);
     }
 
+    /**
+     * Drops a deleted photo from the navigation path. When it is the photo on screen the viewer
+     * moves to the next surviving one, or closes when none is left, so going back never lands on a
+     * file which no longer exists.
+     *
+     * @param photo the deleted photo
+     */
+    public void discard(Photo photo) {
+        if (closed || photo == null) {
+            return;
+        }
+        Integer removed = indexById.get(photo.id());
+        if (removed == null) {
+            return;
+        }
+        deletedIndices.add(removed);
+        if (this.photo == null || this.photo.id() != photo.id()) {
+            // Not on screen any more: keeping its slot out of the path is enough.
+            return;
+        }
+        if (remaining() == 0) {
+            dispose();
+            return;
+        }
+        int next = nextSurviving(index, 1);
+        if (next < 0) {
+            dispose();
+            return;
+        }
+        direction = 1;
+        showPhoto(next);
+    }
+
     private boolean advance(int delta) {
-        if (closed || itemCount < 2 || delta == 0 || (content == images && images.awaitingPaint())) {
+        if (closed || delta == 0 || remaining() < 2 || (content == images && images.awaitingPaint())) {
             return false;
         }
         int heading = Integer.signum(delta);
         if (pendingIndex >= 0 && direction == heading) {
             return false;
         }
+        int next = index;
+        for (int step = 0; step < Math.abs(delta); step++) {
+            next = nextSurviving(next, heading);
+            if (next < 0) {
+                return false;
+            }
+        }
         direction = heading;
-        showPhoto(Math.floorMod(index + delta, itemCount));
+        showPhoto(next);
         return true;
+    }
+
+    /** @return how many photos are still reachable, leaving out the deleted ones */
+    private int remaining() {
+        return itemCount - deletedIndices.size();
+    }
+
+    /** The nearest surviving position in the given direction, or -1 when every one was deleted. */
+    private int nextSurviving(int from, int heading) {
+        int candidate = from;
+        for (int guard = 0; guard < itemCount; guard++) {
+            candidate = Math.floorMod(candidate + heading, itemCount);
+            if (!deletedIndices.contains(candidate)) {
+                return candidate;
+            }
+        }
+        return -1;
     }
 
     private void showPhoto(int next) {
@@ -551,6 +630,9 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         index = next;
         pendingIndex = -1;
         photo = loaded.photo();
+        if (photo != null && photo.catalogued()) {
+            indexById.put(photo.id(), next);
+        }
         if (loaded.error() != null) {
             selectContent(images);
             String title = photo == null ? I.translate("Could not open the file").get() : "画像を読み込めません";
@@ -578,12 +660,26 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     }
 
     private void updateOverlay() {
-        metadata.setText(photo == null ? "" : photo.fileName() + "     ·     " + photo.sizeLabel() + "     ·     " + photo.capturedLabel());
+        boolean present = photo != null;
+        metadataName.setText(present ? photo.fileName() : "");
+        metadataName.setVisible(present);
+        boolean sized = present && photo.width() > 0 && photo.height() > 0;
+        metadataDimensions.setText(sized ? photo.dimensionsLabel() : "");
+        metadataDimensions.setVisible(sized);
+        metadataSize.setText(present ? photo.sizeLabel() : "");
+        metadataSize.setVisible(present);
+        metadataCaptured.setText(present ? photo.capturedLabel() : "");
+        metadataCaptured.setVisible(present);
         boolean video = content == videos;
         imageBottom.setVisible(!video);
         videos.controls().setVisible(video && videos.ready());
         overlay.revalidate();
         overlay.repaint();
+    }
+
+    /** One field of the bottom metadata bar, rendered at the viewer's small caption size. */
+    private static ARXLabel metadataField(Color color) {
+        return new ARXLabel().font(Theme.font(Font.PLAIN, 12)).color(color);
     }
 
     private void updateSlideshowButtons(boolean running) {
@@ -889,6 +985,11 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     @Override
     public ViewerListener listener() {
         return listener;
+    }
+
+    /** @return the photo currently on screen, or null while the first frame is still loading */
+    public Photo photo() {
+        return photo;
     }
 
     /**

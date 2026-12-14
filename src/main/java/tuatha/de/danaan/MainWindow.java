@@ -66,13 +66,10 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
-import javax.swing.DefaultListCellRenderer;
-import javax.swing.DefaultListModel;
 import javax.swing.JCheckBox;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JList;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JOptionPane;
@@ -109,7 +106,6 @@ import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
 import laevatain.component.ARXSplitPane;
 import laevatain.component.ARXToast;
-import laevatain.component.ARXWrapLabel;
 import laevatain.preference.Icons;
 import laevatain.preference.Preferences;
 import laevatain.preference.Theme;
@@ -139,6 +135,7 @@ import tuatha.de.danaan.media.store.ImageHashes;
 import tuatha.de.danaan.media.store.Library;
 import tuatha.de.danaan.media.store.LibraryTasks;
 import tuatha.de.danaan.media.ui.DanbooruDialog;
+import tuatha.de.danaan.media.ui.PhotoDeleteDialog;
 import tuatha.de.danaan.media.ui.PhotoGrid;
 import tuatha.de.danaan.media.ui.PhotoInspector;
 import tuatha.de.danaan.media.ui.ScanFoldersDialog;
@@ -335,7 +332,7 @@ public final class MainWindow extends JFrame {
                 .showMessageDialog(this, "ライブラリ操作に失敗しました: " + error.getMessage(), "Danaan", JOptionPane.ERROR_MESSAGE));
         this.scanner = scanner;
         this.cache = new ThumbnailCache(library);
-        this.inspector = new PhotoInspector();
+        this.inspector = new PhotoInspector(cache);
         this.grid = new PhotoGrid(cache);
         // Use the field's default search glyph so the toolbar and the settings panel match in size.
         this.search = new ARXSearchField("検索", null);
@@ -584,7 +581,7 @@ public final class MainWindow extends JFrame {
         bar.add(Box.createVerticalStrut(8));
         activityButtons.add(new ActivityButton("files", Icons.folder(20, Theme.MUTED), "ファイル", fileManager));
         activityButtons.add(new ActivityButton("console", Icons.of("mdi:console", 20, Theme.MUTED), "コンソール", consolePanel));
-        activityButtons.add(new ActivityButton("viewer", Icons.grid(20, Theme.MUTED), "写真ライブラリ", sidebarSplit));
+        activityButtons.add(new ActivityButton("viewer", Icons.image(20, Theme.MUTED), "写真ライブラリ", sidebarSplit));
         activityButtons.add(new ActivityButton("git", Icons.of("mdi:source-branch", 20, Theme.MUTED), "Git管理", gitPanel));
         activityButtons.add(new ActivityButton("tasks", Icons.clock(20, Theme.MUTED), I.translate("Tasks").get(), tasksPanel));
         activityButtons.add(new ActivityButton("settings", Icons.settings(20, Theme.MUTED), "設定", settingsPanel));
@@ -1637,8 +1634,8 @@ public final class MainWindow extends JFrame {
             }
         }));
         grid.setOnSortOrder(this::changeSortOrder);
-        grid.setOnRemove(this::removeFromLibrary);
-        grid.setOnDeleteFromDisk(this::deleteFromDisk);
+        grid.setOnRemove(this::deletePhotos);
+        grid.setOnDeleteFromDisk(this::deletePhotos);
         grid.setOnOpen(this::openViewer);
         grid.setOnContextMenu(this::showPhotoMenu);
         inspector.setListener(new PhotoInspector.Listener() {
@@ -2258,13 +2255,10 @@ public final class MainWindow extends JFrame {
                     .disableWhen(photo.archived())
                     .action(() -> deleteFolderDuplicates(photo));
             m.separator();
-            m.menu(text(ActionId.LIBRARY_REMOVE.label(), count), Icons.close())
+            // One entry for both outcomes: the dialog's toggle decides whether the files stay.
+            m.menu("写真を削除…", Icons.trash(14, Theme.DANGER))
                     .shortcut(PRESENTATION.shortcutText(ActionId.LIBRARY_REMOVE))
-                    .action(() -> removeFromLibrary(targets));
-            m.menu(text(ActionId.LIBRARY_DELETE_FROM_DISK.label(), count), Icons.trash(14, Theme.DANGER))
-                    .shortcut(PRESENTATION.shortcutText(ActionId.LIBRARY_DELETE_FROM_DISK))
-                    .disableWhen(targets.stream().anyMatch(Photo::archived))
-                    .action(() -> deleteFromDisk(targets));
+                    .action(() -> deletePhotos(targets));
         });
         menu.show(grid, point.x, point.y);
     }
@@ -2286,7 +2280,7 @@ public final class MainWindow extends JFrame {
                 new ARXToast(this).show(ARXToast.Severity.INFO, "重複画像", "このフォルダに重複画像は見つかりませんでした。");
                 return;
             }
-            deleteFromDisk(duplicates);
+            deletePhotos(duplicates);
         });
     }
 
@@ -2310,130 +2304,81 @@ public final class MainWindow extends JFrame {
         statusMessage.setText(I.translate("Console background updated").get());
     }
 
-    /** Removes catalog entries only; the files on disk are left alone. */
-    private void removeFromLibrary(List<Photo> photos) {
-        if (photos.isEmpty()) {
+    /**
+     * Deletes the selected photos after the shared confirmation, which also chooses whether the
+     * original files stay on disk.
+     */
+    private void deletePhotos(List<Photo> photos) {
+        deletePhotos(photos, LibrarySettings.confirmDelete());
+    }
+
+    /**
+     * Deletes without showing the confirmation, used by the viewer where Delete already is an
+     * explicit request. The remembered mode still decides whether the files are removed too.
+     */
+    private void deletePhotosWithoutPrompt(List<Photo> photos) {
+        deletePhotos(photos, false);
+    }
+
+    /**
+     * Runs the deletion, optionally after the confirmation. When it is skipped the remembered mode
+     * decides, so turning the dialog off does not change what a delete does.
+     */
+    private void deletePhotos(List<Photo> photos, boolean confirm) {
+        if (photos.isEmpty() || confirm && photoDeleteConfirmation != null && photoDeleteConfirmation.isShowing()) {
             return;
         }
-        Runnable deletion = () -> {
+        Runnable fromLibrary = () -> {
             List<Long> ids = photos.stream().map(Photo::id).toList();
             tasks.deletePhotos(ids, () -> {
                 inspectorPhoto = null;
                 inspector.show(null);
                 refreshAll();
+                moveViewerPastDeletion(photos);
             });
         };
-        if (!LibrarySettings.confirmDelete()) {
-            deletion.run();
-            return;
-        }
-        String description = photos.size() > 1 ? photos.size() + " 枚の写真をライブラリから削除します。" : photos.get(0).fileName() + " をライブラリから削除します。";
-        confirmPhotoDeletion("写真を削除", description + "\n写真ファイル自体は削除されません。", photos, deletion);
-    }
-
-    /** Removes the original files as well as their catalog entries. Cannot be undone. */
-    private void deleteFromDisk(List<Photo> photos) {
-        if (photos.isEmpty()) {
-            return;
-        }
         // File deletion and the batch catalog delete both run on the task thread.
-        Runnable deletion = () -> tasks.deleteFromDisk(photos, result -> {
+        Runnable fromDisk = () -> tasks.deleteFromDisk(photos, result -> {
             int deleted = result == null ? 0 : result.deleted();
             int failed = result == null ? photos.size() : result.failed();
             inspectorPhoto = null;
             inspector.show(null);
             refreshAll();
+            moveViewerPastDeletion(photos);
             statusMessage.setText(failed == 0 ? deleted + " 枚をディスクから削除しました" : deleted + " 枚を削除し、" + failed + " 枚は削除できませんでした");
         });
-        if (!LibrarySettings.confirmDelete()) {
-            deletion.run();
+        if (!confirm) {
+            (PhotoDeleteDialog.effectiveMode(photos).deletesFromDisk() ? fromDisk : fromLibrary).run();
             return;
         }
-        String description = photos.size() > 1 ? photos.size() + " 枚の画像ファイルをディスクから完全に削除します。"
-                : photos.get(0).fileName() + " をディスクから完全に削除します。";
-        confirmPhotoDeletion("ディスクから削除", description + "\nこの操作は取り消せません。ライブラリからも削除されます。", photos, deletion);
+        photoDeleteConfirmation = PhotoDeleteDialog.show(deletionOwner(photos), photos, (mode, neverAsk) -> {
+            // The choice is kept only when the user actually deletes; cancelling leaves the setting
+            // as it was, so an accidental tick cannot turn every future confirmation off.
+            if (neverAsk) {
+                LibrarySettings.get().confirmDelete.set(false);
+            }
+            (mode.deletesFromDisk() ? fromDisk : fromLibrary).run();
+        });
     }
 
     /**
-     * Shows the styled delete confirmation over the main window. The deletion runs only when the
-     * user confirms; callers run it directly when confirmation is switched off.
+     * Hosts the confirmation over the viewer when it shows one of the deleted photos, so the prompt
+     * is not hidden behind the full-screen window; otherwise it stays on the main window.
      */
-    private void confirmPhotoDeletion(String title, String message, List<Photo> photos, Runnable deletion) {
-        // Explicit gaps keep the rhythm even when the message wraps to a different line count:
-        // 12 above each block, 3 under the list caption, and the dialog's own 4 before the buttons.
-        JPanel content = new JPanel(new MigLayout("insets 0, gap 0 0, wrap 1", "[grow,fill]"));
-        content.setOpaque(false);
+    private Component deletionOwner(List<Photo> photos) {
+        Photo shown = viewer == null || !viewer.isShowing() ? null : viewer.photo();
+        return shown != null && photos.stream().anyMatch(photo -> photo.id() == shown.id()) ? viewer : this;
+    }
 
-        ARXWrapLabel note = new ARXWrapLabel().font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED);
-        note.setSource(message);
-        // Prime the wrap width inside the 460px dialog (20px panel padding on each side) so the
-        // label reports its real height before the dialog measures itself; otherwise it is measured
-        // as if every word took a line of its own and the panel ends up far taller than its content.
-        note.setSize(420, 1);
-        note.setSize(420, note.getPreferredSize().height);
-        content.add(note, "growx, wmin 0");
-
-        DefaultListModel<String> names = new DefaultListModel<>();
-        photos.stream().map(Photo::fileName).forEach(names::addElement);
-        JList<String> targets = new JList<>(names);
-        int rows = Math.min(6, Math.max(3, photos.size()));
-        Font cellFont = Theme.font(Font.PLAIN, 13);
-        int cellHeight = targets.getFontMetrics(cellFont).getHeight() + 14;
-        targets.setVisibleRowCount(rows);
-        targets.setFixedCellHeight(cellHeight);
-        targets.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
-        targets.setFocusable(false);
-        targets.setBackground(Theme.SIDEBAR);
-        targets.setCellRenderer(new DefaultListCellRenderer() {
-            @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focused) {
-                JLabel cell = (JLabel) super.getListCellRendererComponent(list, value, index, false, false);
-                cell.setFont(cellFont);
-                cell.setBackground(Theme.SIDEBAR);
-                cell.setForeground(Theme.TEXT);
-                cell.setBorder(BorderFactory.createEmptyBorder(7, 10, 7, 10));
-                return cell;
-            }
-        });
-        ARXScrollPane listScroll = new ARXScrollPane(targets);
-        listScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
-        listScroll.setBackground(Theme.SIDEBAR);
-        // A long file name must not widen the dialog: the list keeps a narrow preferred width and
-        // only its height follows the row count, while MigLayout grows it to the dialog's width.
-        listScroll.setPreferredSize(new Dimension(200, rows * cellHeight + 2));
-
-        JPanel listBox = new JPanel(new MigLayout("insets 0, gap 0 0, wrap 1", "[grow,fill]"));
-        listBox.setOpaque(false);
-        listBox.add(new ARXLabel("削除する写真").font(Theme.font(Font.BOLD, 12)).color(Theme.MUTED), "wmin 0");
-        listBox.add(listScroll, "growx, wmin 0, gaptop 3");
-        content.add(listBox, "growx, wmin 0, gaptop 12");
-
-        // The choice is kept only when the user actually deletes; cancelling leaves the setting as
-        // it was, so an accidental tick cannot turn every future confirmation off.
-        ARXCheckBox neverAsk = new ARXCheckBox("今後、削除時に問い合わせをしない").font(Theme.font(Font.PLAIN, 12));
-        neverAsk.setOpaque(false);
-        content.add(neverAsk, "growx, wmin 0, gaptop 12");
-        Runnable confirmed = () -> {
-            if (neverAsk.isSelected()) {
-                LibrarySettings.get().confirmDelete.set(false);
-            }
-            deletion.run();
-        };
-
-        if (photoDeleteConfirmation != null && photoDeleteConfirmation.isShowing()) {
-            photoDeleteConfirmation.closeImmediately();
+    /**
+     * After a deletion, removes every deleted photo the viewer has shown from its navigation path,
+     * so going back cannot land on a file which no longer exists.
+     */
+    private void moveViewerPastDeletion(List<Photo> deleted) {
+        if (viewer == null || !viewer.isShowing()) {
+            return;
         }
-        photoDeleteConfirmation = new ARXDialog(this, content).title(title)
-                .icon(Icons.of("mdi:trash-can", 18, Theme.DANGER))
-                .topAligned().gap(4).size(460, -1)
-                .confirm("削除", Icons.foreground("mdi:trash-can", 16), confirmed)
-                .confirmVariant(ARXButton.Variant.DANGER)
-                // Cancelling must be the easy way out of a destructive confirmation.
-                .focusCancellation();
-        photoDeleteConfirmation.show();
-        // Wrapped labels report a different height before and after they get their final width;
-        // recompute the panel bounds once the content has been laid out so no dead space remains.
-        SwingUtilities.invokeLater(photoDeleteConfirmation::relayout);
+        deleted.forEach(viewer::discard);
     }
 
     private void setFavorites(List<Photo> photos, boolean favorite) {
@@ -2507,6 +2452,14 @@ public final class MainWindow extends JFrame {
             public void onFavorite(Photo updated, boolean favorite) {
                 if (updated.catalogued()) {
                     tasks.setFavorites(List.of(updated.id()), favorite, MainWindow.this::refreshAll);
+                }
+            }
+
+            @Override
+            public void onDelete(Photo photo) {
+                if (photo != null) {
+                    // The viewer's Delete key is explicit enough; skip the confirmation.
+                    deletePhotosWithoutPrompt(List.of(photo));
                 }
             }
 

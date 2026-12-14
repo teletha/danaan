@@ -148,7 +148,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     private static final String FONTS = "fonts";
 
-    private static final String DATA_SCAN = "dataScan";
+    private static final String LIBRARY = "library";
 
     private static final String GIT_MANAGEMENT = "gitManagement";
 
@@ -207,7 +207,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         if (LauncherWindow.supported()) {
             launcherSection();
         }
-        dataScanSection();
+        librarySection();
         gitManagementSection();
         notificationSection();
         systemSection();
@@ -624,15 +624,15 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         }
     }
 
-    /** The data scan section: how the library finds, indexes and deletes images. */
-    private void dataScanSection() {
+    /** The library section: how it finds, indexes and deletes images. */
+    private void librarySection() {
         // The archive choice and thumbnail position are generated from their Preferences fields;
         // a newly registered archive is indexed on the next scan without a restart.
         ARXButton manage = new ARXButton(I.translate("Manage watched folders"), Icons
                 .folder(15, Theme.MUTED), ARXButton.Variant.SECONDARY, listener::onManageFolders);
         manage.setFont(Theme.font(Font.PLAIN, 12));
-        ARXSettingsPane.Section section = pane.addSection(DATA_SCAN, ARXSettingsPane.Text.of("Data scan"), ARXSettingsPane.Text
-                .of("Choose how the library scans, indexes and deletes images."), Icons.refresh());
+        ARXSettingsPane.Section section = pane.addSection(LIBRARY, ARXSettingsPane.Text.of("Library"), ARXSettingsPane.Text
+                .of("Choose how the library scans, indexes and deletes images."), Icons.image());
         List<ARXSettingsPane.Row> rows = new ArrayList<>();
         rows.addAll(PreferenceControls.rows(ArchiveSettings.get()));
         rows.addAll(PreferenceControls.rows(VideoThumbnailSettings.get()));

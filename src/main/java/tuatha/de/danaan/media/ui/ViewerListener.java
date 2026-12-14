@@ -22,6 +22,14 @@ public interface ViewerListener {
     }
 
     /**
+     * Called when the viewer asks to delete the photo on screen.
+     *
+     * @param photo the displayed photo
+     */
+    default void onDelete(Photo photo) {
+    }
+
+    /**
      * Called when a photo's favorite flag changes.
      *
      * @param photo the updated photo
