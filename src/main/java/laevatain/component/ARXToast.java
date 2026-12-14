@@ -731,8 +731,8 @@ public final class ARXToast {
     }
 
     private ARXButton detailToggle() {
-        // A quiet affordance: it blends into the notice until the pointer comes near, because the
-        // progress it sits beside is what the notice is for.
+        // The theme's neutral button, kept quiet under focus: the notice should not end up with a loud
+        // accent pill just because the pointer clicked it and stayed.
         ARXButton button = new ARXButton("詳細", null, ARXButton.Variant.SECONDARY, () -> {
             detailsShown = !detailsShown;
             if (detailPanel != null) {
@@ -743,9 +743,8 @@ public final class ARXToast {
             }
             detailToggle.setText(detailsShown ? "閉じる" : "詳細");
             reposition();
-        }, true).focusable(true).opaque(false);
+        }).focusable(true).opaque(false).quiet().padding(7);
         button.setFont(Theme.font(Font.PLAIN, 10));
-        button.setMargin(new Insets(1, 5, 1, 5));
         detailToggle = button;
         return button;
     }

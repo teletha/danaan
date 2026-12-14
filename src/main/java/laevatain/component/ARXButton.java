@@ -70,6 +70,14 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
     private int horizontalPadding = -1;
 
     /**
+     * When true, holding focus does not promote the button to the theme's default-button colours.
+     */
+    private boolean quiet;
+
+    /** -1 follows the theme; a non-negative value becomes the padding, not merely its lower bound. */
+    private int exactPadding = -1;
+
+    /**
      * When true, the resting state blends into the enclosing panel and only hover paints a colour.
      */
     private final boolean blendWithParent;
@@ -174,6 +182,30 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         return minWidth(minWidth);
     }
 
+    /**
+     * <p>
+     * Keeps the neutral resting colours while the button holds focus. A button which activates the
+     * default action of a dialog wants to look like the default button once it is focused; an
+     * affordance inside a transient surface, such as a notice, only needs to be clickable, and should
+     * not become the loudest thing in the row because the pointer happened to leave after a click.
+     * </p>
+     */
+    public ARXButton quiet() {
+        this.quiet = true;
+        applyStyle();
+        return this;
+    }
+
+    /**
+     * Sets the horizontal padding exactly rather than at least, for a control which must not grow the
+     * row it sits in. A negative value follows the active theme again.
+     */
+    public ARXButton padding(int horizontal) {
+        this.exactPadding = horizontal;
+        applyStyle();
+        return this;
+    }
+
     /** Ensures the button is at least {@code width} pixels wide, whatever the label needs. */
     public ARXButton minWidth(int width) {
         this.minWidth = width;
@@ -263,7 +295,9 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         // A zero-width flat line border supplies the arc FlatLaf paints the background with. The
         // active theme is expected to publish its padding under BUTTON_PADDING.
         Insets padding = UIManager.getInsets(BUTTON_PADDING);
-        if (horizontalPadding >= 0) {
+        if (exactPadding >= 0) {
+            padding = new Insets(padding.top, exactPadding, padding.bottom, exactPadding);
+        } else if (horizontalPadding >= 0) {
             padding = new Insets(padding.top, Math.max(padding.left, horizontalPadding), padding.bottom,
                     Math.max(padding.right, horizontalPadding));
         }
@@ -279,7 +313,7 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
     }
 
     private Color fillAgainst(Color surface) {
-        if (!selected && isFocusOwner()) {
+        if (!selected && isFocusOwner() && !quiet) {
             Color primary = color("Button.defaultBackground", "Button.background");
             return backgroundForSurface(primary, surface, RESTING_CONTRAST);
         }
@@ -330,7 +364,7 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         if (selected) {
             return color(BUTTON_SELECTED_FOREGROUND, BUTTON_TINTED_FOREGROUND);
         }
-        if (isFocusOwner()) {
+        if (isFocusOwner() && !quiet) {
             return color("Button.defaultForeground", "Button.foreground");
         }
         if (!hovering && variant != Variant.DANGER) {
