@@ -16,7 +16,7 @@
 - **Music player** — local audio rides the same libmpv core and viewer shell, so transport, volume, speed, and resume behave exactly as they do for video.
 - **Git manager** — treat a workspace folder of repositories as one dashboard: status, ahead/behind counts, modified and untracked files, commit/push/pull, credentials, and a sync log. Background passes pull automatically, manual passes commit and push, and conflicts are resolved one file at a time.
 - **Terminal multiplexer** — run multiple shell sessions in a vertical tab strip, rendered by libghostty-vt over pty4j with themes, backgrounds, fonts, selection, unread markers, and notifications. Console tabs remember the OpenCode session open in their directory, so a coding conversation can be restored with the tab.
-- **Utility toy box** — a growing set of small tools: searchable settings with one-file backup and import, theme and app-icon pickers, display-mode switching, a tag manager, archive browsing, an action/shortcut editor, a UI inspector, a live component showcase, and an update checker.
+- **Utility toy box** — a growing set of small tools: searchable settings with one-file backup and import, a theme picker, display-mode switching, a tag manager, archive browsing, an action/shortcut editor, a UI inspector, a live component showcase, and an update checker.
 
 Everything is built on a reusable Swing component kit (laevatain), a shared action registry with rebindable shortcuts, FlatLaf themes with dark mode and live font scaling, English/Japanese localization, and a task system with progress, cancellation, and notifications. Danaan runs on Java 25, keeps its catalog in a local SQLite file, and needs no cloud account.
 <p align="right"><a href="#top">back to top</a></p>

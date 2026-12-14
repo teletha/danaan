@@ -11,6 +11,7 @@ package tuatha.de.danaan;
 
 import static tuatha.de.danaan.action.DanaanActions.*;
 
+import java.awt.BasicStroke;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -172,6 +173,17 @@ public final class MainWindow extends JFrame {
     /** How many thumbnails of the visible page are decoded before its first paint. */
     private static final int THUMBNAIL_WARMUP = 36;
 
+    /**
+     * Window icon plate and glyph shades. The light plate holds a dark glyph, which stays readable
+     * on the light title bar Windows gives Java frames even when the application is in dark mode,
+     * and on a dark title bar or task bar as well.
+     */
+    private static final Color WINDOW_ICON_PLATE = new Color(0xF7F8FA);
+
+    private static final Color WINDOW_ICON_BORDER = new Color(0xDDE3EA);
+
+    private static final Color WINDOW_ICON_GLYPH = new Color(0x243043);
+
     private final Library library;
 
     /** Serialises UI-originated catalog work off the EDT and delivers results back to it. */
@@ -251,11 +263,6 @@ public final class MainWindow extends JFrame {
     private TasksPanel tasksPanel;
 
     private ActivityButton activeActivity;
-
-    /**
-     * The number of photos in the current library view, shown while the library activity is active.
-     */
-    private int photoCount;
 
     private javax.swing.JSplitPane split;
 
@@ -489,20 +496,6 @@ public final class MainWindow extends JFrame {
             }
 
             @Override
-            public void onAppIconChanged() {
-                setIconImages(AppIcon.applicationImages());
-                for (ActivityButton activity : activityButtons) {
-                    if (activity.detachedWindow != null) {
-                        // Detached windows keep their activity glyph, not the application icon.
-                        activity.detachedWindow.setIconImages(windowImages(activity.icon));
-                    }
-                }
-                if (viewer != null) {
-                    viewer.setIconImages(activityImages("viewer"));
-                }
-            }
-
-            @Override
             public void onManageFolders() {
                 openScanFolders(activityWindow(settingsPanel));
             }
@@ -585,7 +578,7 @@ public final class MainWindow extends JFrame {
         bar.add(Box.createVerticalStrut(8));
         activityButtons.add(new ActivityButton("files", Icons.folder(20, Theme.MUTED), "ファイル", fileManager));
         activityButtons.add(new ActivityButton("console", Icons.of("mdi:console", 20, Theme.MUTED), "コンソール", consolePanel));
-        activityButtons.add(new ActivityButton("viewer", Icons.image(20, Theme.MUTED), "写真ライブラリ", sidebarSplit));
+        activityButtons.add(new ActivityButton("viewer", Icons.image(20, Theme.MUTED), "ライブラリ", sidebarSplit));
         activityButtons.add(new ActivityButton("git", Icons.of("mdi:source-branch", 20, Theme.MUTED), "Git管理", gitPanel));
         activityButtons.add(new ActivityButton("tasks", Icons.clock(20, Theme.MUTED), I.translate("Tasks").get(), tasksPanel));
         activityButtons.add(new ActivityButton("settings", Icons.settings(20, Theme.MUTED), "設定", settingsPanel));
@@ -640,6 +633,7 @@ public final class MainWindow extends JFrame {
             consolePanel.deactivate();
         }
         activeActivity = activity;
+        setIconImages(activity == null ? AppIcon.applicationImages() : windowImages(activity.icon));
         String id = activity == null ? EMPTY_ACTIVITY : activity.id;
         ((CardLayout) panes.getLayout()).show(panes, id);
         for (ActivityButton button : activityButtons) {
@@ -681,7 +675,7 @@ public final class MainWindow extends JFrame {
     private void createDetachedWindow(ActivityButton activity, Rectangle savedBounds) {
         GraphicsDevice display = savedBounds == null ? null : screenShowing(savedBounds);
         GraphicsConfiguration screen = display == null ? getGraphicsConfiguration() : display.getDefaultConfiguration();
-        JFrame window = new JFrame("Danaan — " + activity.caption, screen);
+        JFrame window = new JFrame(activity.caption, screen);
         window.setIconImages(windowImages(activity.icon));
         window.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         window.addWindowListener(new WindowAdapter() {
@@ -746,25 +740,54 @@ public final class MainWindow extends JFrame {
         int[] sizes = {16, 20, 32, 48, 128};
         List<Image> images = new ArrayList<>(sizes.length);
         for (int size : sizes) {
-            if (icon instanceof FlatSVGIcon svg) {
-                // Vector sources stay crisp at every native size.
-                images.add(svg.derive(size, size).getImage());
-            } else {
-                BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
-                Graphics2D graphics = image.createGraphics();
-                try {
-                    graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                    graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-                    graphics.scale(size / (double) Math.max(1, icon.getIconWidth()),
-                            size / (double) Math.max(1, icon.getIconHeight()));
-                    icon.paintIcon(null, graphics, 0, 0);
-                } finally {
-                    graphics.dispose();
-                }
-                images.add(image);
-            }
+            images.add(windowImage(icon, size));
         }
         return images;
+    }
+
+    /**
+     * Draws one activity glyph on a small contrast plate at an exact native pixel size. The plate
+     * and glyph keep fixed shades instead of {@link Theme} colours: the title bar and task bar
+     * belong to the operating system, which can stay light while the application switches to dark
+     * mode. A themed glyph turns pale in dark mode and then disappears on that light chrome, while
+     * a dark glyph on a light plate reads on either one. The glyph nearly fills the plate so the
+     * icon keeps the weight it had when it was a bare glyph.
+     */
+    private static BufferedImage windowImage(javax.swing.Icon icon, int size) {
+        BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = image.createGraphics();
+        try {
+            graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            graphics.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+            graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            int arc = Math.max(3, Math.round(size * 0.22f));
+            graphics.setColor(WINDOW_ICON_PLATE);
+            graphics.fillRoundRect(0, 0, size, size, arc, arc);
+            graphics.setColor(WINDOW_ICON_BORDER);
+            graphics.setStroke(new BasicStroke(1f));
+            graphics.drawRoundRect(0, 0, size - 1, size - 1, arc, arc);
+            int glyph = Math.max(1, Math.round(size * 0.9f));
+            int offset = (size - glyph) / 2;
+            Graphics2D scaled = (Graphics2D) graphics.create();
+            try {
+                scaled.translate(offset, offset);
+                scaled.scale(glyph / (double) Math.max(1, icon.getIconWidth()),
+                        glyph / (double) Math.max(1, icon.getIconHeight()));
+                if (icon instanceof FlatSVGIcon svg) {
+                    // Copy before retinting: the toolbar glyph keeps its themed colour.
+                    FlatSVGIcon tinted = new FlatSVGIcon(svg);
+                    tinted.setColorFilter(new FlatSVGIcon.ColorFilter(ignored -> WINDOW_ICON_GLYPH));
+                    tinted.paintIcon(null, scaled, 0, 0);
+                } else {
+                    icon.paintIcon(null, scaled, 0, 0);
+                }
+            } finally {
+                scaled.dispose();
+            }
+        } finally {
+            graphics.dispose();
+        }
+        return image;
     }
 
     private void saveDetachedBounds(ActivityButton activity, JFrame window) {
@@ -829,14 +852,13 @@ public final class MainWindow extends JFrame {
     }
 
     /**
-     * The title describes the active activity instead of always reporting the photo library size.
+     * The title is the active activity's name instead of the application name and a description.
      */
     private void updateWindowTitle() {
         if (activeActivity == null) {
             setTitle("Danaan");
         } else {
-            String caption = "viewer".equals(activeActivity.id) ? photoCount + " 枚の写真" : activeActivity.caption;
-            setTitle("Danaan — " + caption);
+            setTitle(activeActivity.caption);
         }
     }
 
@@ -2934,7 +2956,6 @@ public final class MainWindow extends JFrame {
         sidebar.setData(data.stats(), data.visibleFolders(), data.mode(), data.folderId());
         statusCount.setText(data.stats().photos() + " 枚  ·  " + Photo.formatSize(data.stats().bytes()));
         updateSelectionInfo();
-        photoCount = data.stats().photos();
         updateWindowTitle();
         showInspector(grid.selectedPhoto());
         if (data.stats().folders() == 0 && data.mode() == Sidebar.Mode.ALL) {

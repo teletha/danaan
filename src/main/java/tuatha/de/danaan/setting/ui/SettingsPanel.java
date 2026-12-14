@@ -35,7 +35,6 @@ import java.util.Map;
 import java.util.Set;
 
 import javax.swing.BorderFactory;
-import javax.swing.DefaultListCellRenderer;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -43,7 +42,6 @@ import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JLayeredPane;
-import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
@@ -74,7 +72,6 @@ import laevatain.preference.ThemeSettings;
 import laevatain.util.InspectorSupport;
 import laevatain.util.Language;
 import net.miginfocom.swing.MigLayout;
-import tuatha.de.danaan.AppIcon;
 import tuatha.de.danaan.action.ActionId;
 import tuatha.de.danaan.action.DanaanActions;
 import tuatha.de.danaan.launcher.LauncherWindow;
@@ -115,10 +112,6 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         }
 
         void onThemeChanged();
-
-        /** Called when the selected window icon changes; windows can refresh their icon here. */
-        default void onAppIconChanged() {
-        }
 
         void onManageFolders();
 
@@ -470,36 +463,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         }
         ARXSettingsPane.Section section = pane.addSection(APPEARANCE, ARXSettingsPane.Text.of("Appearance"), ARXSettingsPane.Text
                 .of("Choose how the application is coloured."), Icons.of("bxs:color"));
-        // The window icon is selected here and applied at once; the preview makes each design
-        // recognisable even before it is chosen.
-        ARXComboBox<AppIcon> appIcons = new ARXComboBox<>(AppIcon.values());
-        appIcons.setSelectedItem(AppIcon.current());
-        appIcons.setFont(Theme.font(Font.PLAIN, 13));
-        appIcons.setPreferredSize(new Dimension(160, 30));
-        appIcons.setRenderer(new DefaultListCellRenderer() {
-            @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focused) {
-                super.getListCellRendererComponent(list, value, index, selected, focused);
-                if (value instanceof AppIcon icon) {
-                    setText(I.translate(icon.label()).get());
-                    setIcon(icon.thumbnail(20));
-                }
-                return this;
-            }
-        });
-        appIcons.addActionListener(event -> {
-            if (appIcons.getSelectedItem() instanceof AppIcon chosen) {
-                AppIcon.select(chosen);
-                listener.onAppIconChanged();
-            }
-        });
-        ARXSettingsPane.Row appIconRow = ARXSettingsPane
-                .row(ARXSettingsPane.Text.of("App icon"), ARXSettingsPane.Text
-                        .of("Choose the icon shown in the window and taskbar."), appIcons)
-                .keywords("app", "icon", "logo", "taskbar", "window");
-        // The brightness filter stays beside the app icon, just above the tiles; the
-        // expand/collapse
-        // control lives in the grid's own header, at the top right of the cards it controls.
+        // The brightness filter sits above the tiles; the expand/collapse control lives in the
+        // grid's own header, at the top right of the cards it controls.
         themeScope = new ARXComboBox<>();
         themeScope.setSources(THEMES);
         themeScope.setFont(Theme.font(Font.PLAIN, 13));
@@ -510,7 +475,6 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .keywords("theme", "selection", "filter", "brightness", "light", "dark");
         ConsoleSettings console = ConsoleSettings.get();
         List<ARXSettingsPane.Row> controls = new ArrayList<>(PreferenceControls.rows(Language.get()));
-        controls.add(appIconRow);
         controls.add(filterRow);
         controls.add(consoleBackgroundRow("Console background (light)", "Picture behind the terminal text in light themes.", "light", console.backgroundImageLight, console.backgroundOpacityLight, console.backgroundFitLight, console.backgroundPositionLight));
         controls.add(consoleBackgroundRow("Console background (dark)", "Picture behind the terminal text in dark themes.", "dark", console.backgroundImageDark, console.backgroundOpacityDark, console.backgroundFitDark, console.backgroundPositionDark));

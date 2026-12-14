@@ -251,7 +251,7 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
     }
 
     public LauncherWindow(Consumer<String> openPane, Consumer<Path> openFavorite, Runnable exit) {
-        super("Danaan — " + I.translate("Launcher").get());
+        super(I.translate("Launcher").get());
         this.openPane = openPane;
         this.openFavorite = openFavorite;
         this.exit = exit;
