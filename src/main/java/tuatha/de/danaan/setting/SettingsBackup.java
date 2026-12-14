@@ -75,7 +75,7 @@ public final class SettingsBackup {
             }
         }
         if (!VERSION.equals(version)) {
-            throw new IOException("This file is not a Danaan settings backup");
+            throw new IOException("This file is not a ToyBox settings backup");
         }
 
         Path directory = Preferences.directory();

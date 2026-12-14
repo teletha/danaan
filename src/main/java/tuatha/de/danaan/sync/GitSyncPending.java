@@ -24,7 +24,7 @@ import tuatha.de.danaan.sync.GitSyncEngine.Conflict;
 import tuatha.de.danaan.sync.GitSyncEngine.Pending;
 import tuatha.de.danaan.sync.GitSyncEngine.Side;
 
-/** Persists conflict decisions so they survive a restart of Danaan. */
+/** Persists conflict decisions so they survive a restart of ToyBox. */
 final class GitSyncPending {
 
     private static final String FILE = "conflict.properties";
@@ -60,7 +60,7 @@ final class GitSyncPending {
         }
         properties.setProperty("paths", paths.toString());
         try (var out = Files.newBufferedWriter(stateFile(directory), StandardCharsets.UTF_8)) {
-            properties.store(out, "Danaan pending merge decisions");
+            properties.store(out, "ToyBox pending merge decisions");
         }
         return id;
     }
@@ -114,7 +114,7 @@ final class GitSyncPending {
         Properties properties = read(directory);
         properties.setProperty("side." + escape(path), side.name());
         try (var out = Files.newBufferedWriter(stateFile(directory), StandardCharsets.UTF_8)) {
-            properties.store(out, "Danaan pending merge decisions");
+            properties.store(out, "ToyBox pending merge decisions");
         }
     }
 

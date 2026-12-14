@@ -102,7 +102,7 @@ import tuatha.de.danaan.file.WindowsShellExecute;
 import tuatha.de.danaan.setting.FavoriteFolders;
 import tuatha.de.danaan.setting.LauncherSettings;
 
-/** Diana's keyboard-driven application launcher, owned by Danaan's application lifecycle. */
+/** Diana's keyboard-driven application launcher, owned by ToyBox's application lifecycle. */
 public final class LauncherWindow extends JFrame implements AutoCloseable {
 
     private enum Command {
@@ -110,7 +110,7 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         CONFIG("config", "Open launcher settings"),
         CONSOLE("console", "Open the console"),
         DISPLAY_TOGGLE("dd", "Toggle display mode"),
-        EXIT("exit", "Quit Danaan"),
+        EXIT("exit", "Quit ToyBox"),
         CHANGE_DIRECTORY("cd", "Open a favorite by its number (0–9)"),
         FILE("file", "Open the file manager"),
         GOOGLE("g", "Search the web with Google", "Google", "https://www.google.co.jp/search?q="),
@@ -235,6 +235,9 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
 
     private boolean focusedSinceShow;
 
+    /** Whether the next input focus gain should still reset the IME to off for this showing. */
+    private boolean imeResetPending;
+
     /** The requested visibility; the native window stays visible until the exit animation ends. */
     private boolean showing;
 
@@ -303,17 +306,17 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
             public void keyPressed(KeyEvent event) {
                 if (event.getKeyCode() == KeyEvent.VK_BACK_SPACE && input.getDocument().getLength() == 0) {
                     event.consume();
-                } else if (event.getKeyCode() == KeyEvent.VK_KANA) {
-                    // A Japanese IME hotkey may turn composition back on while the launcher is open.
-                    disableIme();
                 }
+                // IME hotkeys (conversion, kana, …) are left alone: the launcher only starts with
+                // the IME off, and the user may reopen it explicitly while it stays open.
             }
         });
         input.addFocusListener(new FocusAdapter() {
             @Override
             public void focusGained(FocusEvent event) {
-                if (showing) {
-                    disableIme();
+                if (showing && imeResetPending) {
+                    imeResetPending = false;
+                    resetIme();
                 }
             }
         });
@@ -434,11 +437,12 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         }
         focusedSinceShow = false;
         altSent = false;
+        imeResetPending = true;
         activationDeadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(500);
         setFocusableWindowState(true);
         setVisible(true);
         toFront();
-        disableIme();
+        resetIme();
         activate();
         animateVisibility();
     }
@@ -855,9 +859,12 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         }
     }
 
-    /** Reset the Windows IME on focus, like Diana, without waiting on the Swing thread. */
-    private void disableIme() {
-        laevatain.util.Ime.disable(input);
+    /**
+     * Closes the Windows IME so the launcher starts typing in its off state, without waiting on the
+     * Swing thread. Input methods stay enabled, so an IME hotkey pressed by the user reopens it.
+     */
+    private void resetIme() {
+        laevatain.util.Ime.close(input);
     }
 
     private static ExecutorService worker(String name) {

@@ -505,7 +505,7 @@ public final class Theme {
         UIManager.put("RadioButtonMenuItem.selectionBackground", menuHover);
         UIManager.put("RadioButtonMenuItem.selectionForeground", TEXT);
         // The ARX components read their palette and type scale from these keys instead of
-        // importing this class, so laevatain stays reusable outside Danaan while still following
+        // importing this class, so laevatain stays reusable outside ToyBox while still following
         // every light/dark switch and font change.
         UIManager.put(Key.BACKGROUND, BACKGROUND);
         UIManager.put(Key.SURFACE, SURFACE);

@@ -149,6 +149,30 @@ class ARXToastTest {
         }
     }
 
+    /** A task toast can replace its running title with the sentence shown when it finishes. */
+    @Test
+    void taskTitleCanBecomeItsCompletionSentence() throws Exception {
+        JRootPane root = new JRootPane();
+        Task<Void> task = Task.run("Move", context -> {});
+        AtomicReference<ARXToast> shown = new AtomicReference<>();
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                root.setSize(600, 400);
+                root.doLayout();
+                ARXToast toast = new ARXToast(root.getContentPane()).display(ARXToast.Display.WINDOW);
+                shown.set(toast);
+                toast.show(task, "ファイルを移動中");
+                toast.updateProgressTitle("ファイルを移動しました");
+                assertNotNull(findLabel(root.getLayeredPane(), "ファイルを移動しました"),
+                        "the task title should reflect its completion");
+            });
+        } finally {
+            if (shown.get() != null) {
+                SwingUtilities.invokeAndWait(shown.get()::close);
+            }
+        }
+    }
+
     private static void awaitRows(JRootPane root, int expected) throws Exception {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (System.nanoTime() < deadline) {

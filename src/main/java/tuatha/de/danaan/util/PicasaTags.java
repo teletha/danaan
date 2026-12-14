@@ -21,7 +21,7 @@ import java.util.List;
 /**
  * Reads the folder-level description Picasa keeps in its hidden {@code .picasa.ini} file. Each
  * whitespace-separated word of that description becomes a tag, so an old Picasa album's keywords
- * survive a move to Danaan.
+ * survive a move to ToyBox.
  */
 public final class PicasaTags {
 

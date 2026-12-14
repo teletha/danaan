@@ -103,7 +103,7 @@ final class GlobalHotkey implements AutoCloseable {
                         attempted = next;
                         registered = next != null && user.RegisterHotKey(null, ID, next.modifiers() | MOD_NOREPEAT, next.key());
                         if (next != null && !registered && isImeKey(next.key())) {
-                            // The IME can reserve Convert/Non-convert before Danaan starts. Diana
+                            // The IME can reserve Convert/Non-convert before ToyBox starts. Diana
                             // handled those keys with a low-level hook rather than a registration.
                             imeHook = user.SetWindowsHookEx(WinUser.WH_KEYBOARD_LL, imeCallback,
                                     Kernel32.INSTANCE.GetModuleHandle(null), 0);

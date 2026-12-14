@@ -33,10 +33,10 @@ import tuatha.de.danaan.file.FileClipboard;
 
 /**
  * Exports the selected files as an OS file list so they can be dragged into another application,
- * and moves them into a folder when they are dropped back inside Danaan.
+ * and moves them into a folder when they are dropped back inside ToyBox.
  *
  * <p>
- * Only drags started by Danaan can be dropped internally. The marker flavor keeps a drop from a
+ * Only drags started by ToyBox can be dropped internally. The marker flavor keeps a drop from a
  * foreign application from moving files the user did not select here.
  */
 final class FileDragTransferHandler extends TransferHandler {
@@ -71,7 +71,7 @@ final class FileDragTransferHandler extends TransferHandler {
 
     @Override
     public int getSourceActions(JComponent component) {
-        // MOVE is needed for a drop onto a folder inside Danaan; the move itself is performed by
+        // MOVE is needed for a drop onto a folder inside ToyBox; the move itself is performed by
         // FileOperations, so this handler never deletes the source.
         return COPY | MOVE;
     }
@@ -139,7 +139,7 @@ final class FileDragTransferHandler extends TransferHandler {
         highlight.accept(null);
     }
 
-    /** Whether this drag was started by Danaan rather than by a foreign application. */
+    /** Whether this drag was started by ToyBox rather than by a foreign application. */
     private static boolean internal(TransferSupport support) {
         return support.getTransferable() instanceof Payload || support.isDataFlavorSupported(DANAAN_FLAVOR);
     }

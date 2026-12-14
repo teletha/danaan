@@ -269,7 +269,7 @@ final class TerminalSurface extends JPanel {
         TerminalSession current = session;
         if (focused && NotificationSettings.get().always.get() && current != null && openCodeRunning) {
             // OpenCode suppresses its own notifications while the terminal reports focus.
-            // Report blur so its notification still reaches the Danaan toast.
+            // Report blur so its notification still reaches the ToyBox toast.
             focused = false;
         }
         if (Objects.equals(terminalFocused, focused)) {
@@ -566,7 +566,7 @@ final class TerminalSurface extends JPanel {
         }
     }
 
-    /** Shows a notification requested by a program in this terminal as a Danaan toast. */
+    /** Shows a notification requested by a program in this terminal as a ToyBox toast. */
     private void notification(String title, String body) {
         SwingUtilities.invokeLater(() -> showNotification(title, body));
     }

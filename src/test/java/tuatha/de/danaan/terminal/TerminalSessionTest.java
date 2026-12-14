@@ -60,7 +60,7 @@ class TerminalSessionTest {
     @EnabledIfSystemProperty(named = "danaan.test.terminal", matches = "true")
     void runsShellInRequestedDirectoryWithLiveInputOutputAndResize() throws Exception {
         assumeTrue(GhosttyNative.supported());
-        Path cwd = Files.createDirectory(directory.resolve("Danaan 端末 project"));
+        Path cwd = Files.createDirectory(directory.resolve("ToyBox 端末 project"));
         try (TerminalSession session = TerminalSession.open(cwd, new Size(120, 24, 9, 18))) {
             await(session, () -> session.state() == State.RUNNING);
             command(session, "echo DANAAN_INPUT");

@@ -377,6 +377,47 @@ public final class ConsolePanel extends JPanel {
         select(addTab(folder).id);
     }
 
+    /** Opens another console in the active tab's folder, or the default folder. */
+    public void openConsole() {
+        openDefault();
+    }
+
+    /** Asks for a folder and opens a console there. */
+    public void openConsoleInFolder() {
+        chooseDirectory();
+    }
+
+    /** Opens another shell in the active tab's folder. */
+    public void duplicateConsole() {
+        if (active != null) {
+            duplicate(active);
+        }
+    }
+
+    /** Force-stops the processes running in the active console. */
+    public void killActiveProcesses() {
+        if (active != null) {
+            killProcesses(active);
+        }
+    }
+
+    /** Closes the active console tab. */
+    public void closeConsole() {
+        if (active != null) {
+            close(active);
+        }
+    }
+
+    /** Whether a console tab is selected and can receive a command. */
+    public boolean hasActiveConsole() {
+        return active != null;
+    }
+
+    /** Whether the active console has running processes which can be force-stopped. */
+    public boolean canKillActiveProcesses() {
+        return active != null && active.surface != null && active.surface.canKillProcesses();
+    }
+
     /** Adds the tab row and model without starting its shell; the shell starts when selected. */
     private ConsoleTab addTab(Path folder) {
         return addTab(folder, false, null);

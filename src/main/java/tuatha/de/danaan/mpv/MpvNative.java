@@ -31,7 +31,7 @@ import kiss.I;
 /**
  * Downloads and loads the libmpv native library.
  * <p>
- * Danaan does not ship the binary. On first use it is downloaded from the official mpv release into
+ * ToyBox does not ship the binary. On first use it is downloaded from the official mpv release into
  * the application data directory and verified against a pinned SHA-256. A failed download is not
  * fatal: video support stays unavailable for the rest of the process and is retried on next start.
  * Use {@code -Ddanaan.mpv.path=<directory>} to point at an already extracted {@code libmpv-2.dll}.

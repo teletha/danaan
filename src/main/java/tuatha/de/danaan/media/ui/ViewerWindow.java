@@ -260,7 +260,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
 
     private ViewerWindow(Window owner, int itemCount, int start, PhotoLoader source, IntPredicate canPrefetch,
             ViewerListener listener, Function<Photo, BufferedImage> placeholderProvider) {
-        super(owner, "Danaan Viewer", ModalityType.MODELESS);
+        super(owner, "ToyBox Viewer", ModalityType.MODELESS);
         focusBeforeOpen = keyboard.getFocusOwner();
         setIconImages(AppIcon.applicationImages());
         this.itemCount = itemCount;

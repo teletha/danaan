@@ -57,7 +57,7 @@ class FileDragTransferHandlerTest {
         assertTrue(payload.isDataFlavorSupported(INTERNAL));
         assertEquals(List.of(new File("one.txt"), new File("folder")),
                 payload.getTransferData(DataFlavor.javaFileListFlavor));
-        // A folder inside Danaan moves the files; another application must not delete them.
+        // A folder inside ToyBox moves the files; another application must not delete them.
         assertEquals(TransferHandler.COPY | TransferHandler.MOVE, handler.getSourceActions(source));
     }
 

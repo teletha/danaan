@@ -229,7 +229,7 @@ final class GhosttyTerminal implements AutoCloseable {
         }
     }
 
-    /** Replaces the default colours and the 256-colour palette with the active Danaan theme. */
+    /** Replaces the default colours and the 256-colour palette with the active ToyBox theme. */
     void applyTheme() {
         try {
             TerminalPalette theme = TerminalPalette.current();

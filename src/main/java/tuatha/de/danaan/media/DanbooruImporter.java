@@ -43,7 +43,7 @@ public final class DanbooruImporter {
     private static final String BASE = System.getProperty("danaan.danbooru.base", "https://danbooru.donmai.us");
 
     private static final String USER_AGENT = System.getProperty("danaan.danbooru.userAgent",
-            "DanaanDanbooru/1.0 (local library client)");
+            "ToyBoxDanbooru/1.0 (local library client)");
 
     /** Delay between metadata requests; image downloads use the shorter one below. */
     private static final long REQUEST_DELAY_MS = Long.getLong("danaan.danbooru.delayMs", 1000);

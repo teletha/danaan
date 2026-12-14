@@ -92,7 +92,7 @@ import tuatha.de.danaan.util.ArchiveSettings;
 import tuatha.de.danaan.util.VideoThumbnailSettings;
 
 /**
- * Danaan's settings page: the reusable {@link ARXSettingsPane} scaffold - searchable rail, anchored
+ * ToyBox's settings page: the reusable {@link ARXSettingsPane} scaffold - searchable rail, anchored
  * sections, glide scrolling and cards - filled with the application's appearance, font, language
  * and system settings. Captions are written in English and translated by
  * {@link I#translate(String, Object...)},
@@ -275,7 +275,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             Language.install();
             refreshTheme();
             listener.onThemeChanged();
-            int restart = JOptionPane.showConfirmDialog(this, I.translate("Settings imported. Restart Danaan to apply every setting?")
+            int restart = JOptionPane.showConfirmDialog(this, I.translate("Settings imported. Restart ToyBox to apply every setting?")
                     .get(), I.translate("Import settings").get(), JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
             if (restart == JOptionPane.YES_OPTION) {
                 tuatha.de.danaan.Toybox.restart();
@@ -824,7 +824,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         settings.fileListFontSize.observe().to(value -> listener.onFileListFontChanged());
         settings.fileListRowHeight.observe().to(value -> listener.onFileListRowHeightChanged());
 
-        preview = new ARXLabel("Aa Bb あいうえお カタカナ 0123456789 — Danaan");
+        preview = new ARXLabel("Aa Bb あいうえお カタカナ 0123456789 — ToyBox");
         preview.setForeground(Theme.TEXT);
         preview.setHorizontalAlignment(SwingConstants.LEFT);
         JPanel sample = new ARXFlexPanel().grow(preview).padding(10, 16, 18, 16);
@@ -955,11 +955,11 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .refresh(14, Theme.ACCENT_DARK), ARXButton.Variant.TINTED, tuatha.de.danaan.Toybox::restart);
         restart.setFont(Theme.font(Font.PLAIN, 12));
         ARXSettingsPane.Section section = pane.addSection(SYSTEM, ARXSettingsPane.Text.of("System"), ARXSettingsPane.Text
-                .of("Check for updates, view application details or restart Danaan."), Icons.settings());
+                .of("Check for updates, view application details or restart ToyBox."), Icons.settings());
         List<ARXSettingsPane.Row> rows = new ArrayList<>();
         rows.add(ARXSettingsPane
                 .row(ARXSettingsPane.Text.of("Check for updates at startup"), ARXSettingsPane.Text
-                        .of("Check for a newer version each time Danaan starts."), togglePanel)
+                        .of("Check for a newer version each time ToyBox starts."), togglePanel)
                 .keywords("update", "updates", "startup", "boot"));
         rows.add(ARXSettingsPane
                 .row(ARXSettingsPane.Text.of("Check for updates"), ARXSettingsPane.Text.of("Compare against the latest release"), check)
@@ -967,10 +967,10 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         rows.addAll(PreferenceControls.rows(window, Set.of("uiInspectorEnabled")));
         rows.add(ARXSettingsPane
                 .row(ARXSettingsPane.Text.of("Restart the application"), ARXSettingsPane.Text
-                        .of("Save your changes and restart Danaan."), restart)
+                        .of("Save your changes and restart ToyBox."), restart)
                 .keywords("restart", "reboot", "reload"));
         rows.add(ARXSettingsPane
-                .row(ARXSettingsPane.Text.of("Application"), "", ARXSettingsPane.value("Danaan " + tuatha.de.danaan.Toybox.VERSION + " (2026-11-24)"))
+                .row(ARXSettingsPane.Text.of("Application"), "", ARXSettingsPane.value("ToyBox " + tuatha.de.danaan.Toybox.VERSION + " (2026-11-24)"))
                 .keywords("version", "build", "about"));
         rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("Operating system"), "", ARXSettingsPane
                 .value(System.getProperty("os.name") + " " + System.getProperty("os.arch") + " " + System.getProperty("os.version")))

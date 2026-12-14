@@ -1,4 +1,4 @@
 Manifest-Version: 1.0
-Main-Class: tuatha.de.danaan.Danaan
+Main-Class: tuatha.de.danaan.Toybox
 Enable-Native-Access: ALL-UNNAMED
 

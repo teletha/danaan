@@ -16,7 +16,7 @@ import javax.swing.KeyStroke;
 
 import laevatain.action.ActionDefinition;
 
-/** Stable identifiers and presentation defaults for Danaan's user-facing actions. */
+/** Stable identifiers and presentation defaults for ToyBox's user-facing actions. */
 public enum ActionId implements ActionDefinition {
     TOGGLE_INSPECTOR(ActionCategory.APPLICATION, ActionSurface.APPLICATION, "Toggle UI inspector", "control shift X"),
     SHOW_INSPECTOR(ActionCategory.APPLICATION, ActionSurface.APPLICATION, "Toggle inspector panel", "control I"),
@@ -34,7 +34,6 @@ public enum ActionId implements ActionDefinition {
     START_SLIDESHOW(ActionCategory.LIBRARY, ActionSurface.APPLICATION, "Slideshow", "F11"),
     FOCUS_SEARCH(ActionCategory.LIBRARY, ActionSurface.APPLICATION, "Focus search", "control F"),
     MANAGE_TAGS(ActionCategory.LIBRARY, ActionSurface.APPLICATION, "Manage tags", "control T"),
-    ABOUT(ActionCategory.APPLICATION, ActionSurface.APPLICATION, "About Danaan"),
 
     FILE_BACK(ActionCategory.NAVIGATION, ActionSurface.FILE_MANAGER, "Back", "B"),
     FILE_FORWARD(ActionCategory.NAVIGATION, ActionSurface.FILE_MANAGER, "Forward", "N"),

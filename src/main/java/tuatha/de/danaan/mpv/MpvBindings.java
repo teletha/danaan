@@ -26,7 +26,7 @@ import java.nio.file.Path;
 /**
  * The Foreign Function &amp; Memory bindings of the libmpv client API.
  * <p>
- * This class is intentionally a thin layer: it maps the handful of C functions Danaan needs and
+ * This class is intentionally a thin layer: it maps the handful of C functions ToyBox needs and
  * leaves policy (events, error handling, lifecycle) to {@link Mpv}. All calls are made through the
  * global arena so the loaded library stays available for the lifetime of the JVM.
  * </p>

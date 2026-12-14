@@ -102,7 +102,7 @@ public class DanbooruSettings extends Preferences {
     /** One {@code tag<TAB>rating<TAB>count} line for the collection interrupted by a restart. */
     public final Preference<String> active = initialize("")
             .label("Danbooru active collection")
-            .description("Collection resumed on the next start if Danaan exits before it finishes.")
+            .description("Collection resumed on the next start if ToyBox exits before it finishes.")
             .keywords("danbooru", "active", "resume", "restart");
 
     /** Remembers the collection currently running. */

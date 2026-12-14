@@ -14,7 +14,7 @@ import java.awt.Color;
 import laevatain.preference.Theme;
 
 /**
- * The terminal's 256-colour palette expressed with the active Danaan palette. The first sixteen
+ * The terminal's 256-colour palette expressed with the active ToyBox palette. The first sixteen
  * entries are what a shell such as Nushell selects by name; the rest are the conventional colour
  * cube and greyscale ramp so 256-colour output still has the expected shape.
  */

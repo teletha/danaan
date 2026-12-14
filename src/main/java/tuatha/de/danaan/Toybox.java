@@ -136,7 +136,7 @@ public final class Toybox {
             String argument = args[i];
             if (argument.equals("--help") || argument.equals("-h")) {
                 System.out.println("""
-                        Danaan %s - Picasa ライクなローカル写真ライブラリ
+                        ToyBox %s - Picasa ライクなローカル写真ライブラリ
 
                         使い方:
                           java -jar danaan.jar [オプション] [写真フォルダ...]
@@ -162,7 +162,7 @@ public final class Toybox {
         }
 
         if (GraphicsEnvironment.isHeadless()) {
-            System.err.println("Danaan はデスクトップ環境が必要です。");
+            System.err.println("ToyBox はデスクトップ環境が必要です。");
             return;
         }
 
@@ -234,8 +234,8 @@ public final class Toybox {
                         cleanup.setDaemon(true);
                         cleanup.start();
                         e.printStackTrace();
-                        JOptionPane.showMessageDialog(null, "Danaan を起動できません。\n\n" + e
-                                .getMessage() + "\n\nライブラリ: " + location, "Danaan", JOptionPane.ERROR_MESSAGE);
+                        JOptionPane.showMessageDialog(null, "ToyBox を起動できません。\n\n" + e
+                                .getMessage() + "\n\nライブラリ: " + location, "ToyBox", JOptionPane.ERROR_MESSAGE);
                     }
                 });
             } catch (Exception e) {
@@ -246,8 +246,8 @@ public final class Toybox {
                     library.close();
                 }
                 e.printStackTrace();
-                SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(null, "Danaan を起動できません。\n\n" + e
-                        .getMessage() + "\n\nライブラリ: " + location, "Danaan", JOptionPane.ERROR_MESSAGE));
+                SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(null, "ToyBox を起動できません。\n\n" + e
+                        .getMessage() + "\n\nライブラリ: " + location, "ToyBox", JOptionPane.ERROR_MESSAGE));
             }
         }, "danaan-startup");
         // This thread must not be a daemon: main() returns immediately, and while the window does

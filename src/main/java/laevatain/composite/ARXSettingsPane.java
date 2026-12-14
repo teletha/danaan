@@ -689,7 +689,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
     }
 
     /**
-     * Places a component at the right edge of the search row. Danaan uses this for the actions which
+     * Places a component at the right edge of the search row. ToyBox uses this for the actions which
      * apply to the whole settings page, keeping them on the same line as the search field.
      *
      * @param component the accessory, e.g. a small toolbar of icon buttons

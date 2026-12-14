@@ -64,7 +64,7 @@ final class GhosttyNative {
             try {
                 bindings = new GhosttyBindings(library);
             } catch (IllegalCallerException e) {
-                throw new IOException("--enable-native-access=ALL-UNNAMED を指定して Danaan を起動してください。", e);
+                throw new IOException("--enable-native-access=ALL-UNNAMED を指定して ToyBox を起動してください。", e);
             } catch (IllegalArgumentException | LinkageError e) {
                 throw new IOException("libghostty-vt " + VERSION + " を読み込めません。", e);
             }

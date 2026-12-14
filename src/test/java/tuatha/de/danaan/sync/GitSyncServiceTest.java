@@ -27,7 +27,7 @@ import tuatha.de.danaan.sync.GitSyncService;
 
 class GitSyncServiceTest {
 
-    private static final PersonIdent AUTHOR = new PersonIdent("Danaan Test", "danaan@example.com");
+    private static final PersonIdent AUTHOR = new PersonIdent("ToyBox Test", "danaan@example.com");
 
     @Test
     void discoversDirectRepositoryChildren(@TempDir Path directory) throws Exception {

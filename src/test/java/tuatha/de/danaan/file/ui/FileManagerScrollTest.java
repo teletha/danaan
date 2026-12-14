@@ -23,6 +23,8 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import javax.swing.JFrame;
 import javax.swing.JScrollPane;
@@ -187,6 +189,67 @@ class FileManagerScrollTest {
                 return null;
             });
         }
+    }
+
+    @Test
+    void deletingTheFocusedEntryFocusesTheNextOneOrThePreviousAtTheEnd() throws Exception {
+        Path folder = Files.createDirectories(directory.resolve("deleting"));
+        for (String name : List.of("a.txt", "b.txt", "c.txt")) {
+            Files.writeString(folder.resolve(name), "x");
+        }
+        var panel = open(folder);
+        JTable table = field(panel, "table");
+        JFrame window = edt(() -> {
+            JFrame frame = new JFrame();
+            frame.setAutoRequestFocus(false);
+            frame.setContentPane(panel);
+            frame.setSize(900, 600);
+            frame.setVisible(true);
+            table.setRowSelectionInterval(1, 1);
+            return frame;
+        });
+        try {
+            Files.delete(folder.resolve("b.txt"));
+            awaitEntries(panel, 2);
+            // The entry which slid into the deleted row takes the focus.
+            assertEquals(1, edt(table::getSelectedRow));
+            assertEquals("c.txt", edt(() -> table.getValueAt(1, 1).toString()));
+
+            Files.delete(folder.resolve("c.txt"));
+            awaitEntries(panel, 1);
+            // At the end of the list there is no next entry, so the previous one is focused.
+            assertEquals(0, edt(table::getSelectedRow));
+            assertEquals("a.txt", edt(() -> table.getValueAt(0, 1).toString()));
+        } finally {
+            edt(() -> {
+                window.dispose();
+                return null;
+            });
+        }
+    }
+
+    @Test
+    void enteringAnArchiveFocusesItsFirstEntry() throws Exception {
+        Path folder = Files.createDirectories(directory.resolve("archived"));
+        Path archive = folder.resolve("bundle.zip");
+        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(archive))) {
+            for (String name : List.of("one.txt", "two.txt")) {
+                zip.putNextEntry(new ZipEntry(name));
+                zip.write('x');
+                zip.closeEntry();
+            }
+        }
+
+        var panel = open(folder);
+        FileTabs tabs = field(panel, "tabs");
+        edt(() -> {
+            tabs.navigate(archive);
+            return null;
+        });
+        awaitEntries(panel, 2);
+        JTable table = field(panel, "table");
+        assertEquals(0, edt(table::getSelectedRow));
+        assertEquals("one.txt", edt(() -> table.getValueAt(0, 1).toString()));
     }
 
     private FileManagerPanel open(Path folder) throws Exception {

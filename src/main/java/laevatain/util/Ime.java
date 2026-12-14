@@ -55,6 +55,21 @@ public final class Ime {
         } catch (RuntimeException ignored) {
             // The native reset below is still attempted.
         }
+        setOpenStatus(component, 0);
+    }
+
+    /**
+     * Closes the IME window without disabling input methods, so the user can reopen it explicitly
+     * with an IME hotkey such as the conversion or kana key while the component keeps focus.
+     */
+    public static void close(Component component) {
+        setOpenStatus(component, 0);
+    }
+
+    private static void setOpenStatus(Component component, int status) {
+        if (component == null) {
+            return;
+        }
         Window window = component instanceof Window w ? w : SwingUtilities.getWindowAncestor(component);
         if (window == null || !window.isDisplayable()) {
             return;
@@ -64,17 +79,17 @@ public final class Ime {
             if (handle == null) {
                 return;
             }
-            WORKER.execute(() -> reset(new HWND(handle)));
+            WORKER.execute(() -> reset(new HWND(handle), status));
         } catch (RuntimeException | LinkageError ignored) {
             // No native IME on this platform.
         }
     }
 
-    private static void reset(HWND window) {
+    private static void reset(HWND window, int status) {
         try {
             HWND ime = Imm32.INSTANCE.ImmGetDefaultIMEWnd(window);
             if (ime != null) {
-                User32.INSTANCE.SendMessageTimeout(ime, WM_IME_CONTROL, new WPARAM(IMC_SETOPENSTATUS), new LPARAM(0),
+                User32.INSTANCE.SendMessageTimeout(ime, WM_IME_CONTROL, new WPARAM(IMC_SETOPENSTATUS), new LPARAM(status),
                         WinUser.SMTO_BLOCK | WinUser.SMTO_ABORTIFHUNG, 200, null);
             }
         } catch (RuntimeException | LinkageError ignored) {

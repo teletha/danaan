@@ -252,6 +252,8 @@ public final class ARXToast {
 
     private JLabel manualTitle;
 
+    private JLabel taskTitle;
+
     private JLabel manualPercent;
 
     /** Runs when the notice is left-clicked, then the notice closes. */
@@ -475,10 +477,11 @@ public final class ARXToast {
         open(0);
     }
 
-    /** Changes the title of a manual progress toast as the task moves through its phases. */
+    /** Changes the title of a progress toast as the task moves through its phases. */
     public void updateProgressTitle(String title) {
-        if (manualTitle != null) {
-            manualTitle.setText(titleText(title));
+        JLabel label = manualTitle != null ? manualTitle : taskTitle;
+        if (label != null) {
+            label.setText(titleText(title));
             reposition();
         }
     }
@@ -695,8 +698,8 @@ public final class ARXToast {
         JLabel item = itemLabel();
         JLabel percent = percentLabel();
         ARXButton cancel = cancelButton(task::cancel);
-        panel.add(caption(title == null || title.isBlank() ? task.title() : title),
-                details == null ? "split 3, growx, wmin 0" : "split 4, growx, wmin 0");
+        taskTitle = caption(title == null || title.isBlank() ? task.title() : title);
+        panel.add(taskTitle, details == null ? "split 3, growx, wmin 0" : "split 4, growx, wmin 0");
         if (details != null) {
             panel.add(detailToggle(), "right, aligny center, shrinkx 0");
         }
@@ -1056,6 +1059,7 @@ public final class ARXToast {
         manualProgressBar = null;
         manualStatus = null;
         manualTitle = null;
+        taskTitle = null;
         detailProvider = null;
         detailPanel = null;
         detailToggle = null;

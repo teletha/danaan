@@ -17,7 +17,7 @@ import laevatain.action.ActionRegistry;
 import laevatain.action.ShortcutSettings;
 import laevatain.preference.Preferences;
 
-/** Registers Danaan's action definitions and connects them to the application's preferences. */
+/** Registers ToyBox's action definitions and connects them to the application's preferences. */
 public final class DanaanActions {
 
     public static final ActionRegistry<ActionId> REGISTRY = new ActionRegistry<>(List

@@ -87,6 +87,8 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.WindowConstants;
+import javax.swing.event.MenuEvent;
+import javax.swing.event.MenuListener;
 
 import com.formdev.flatlaf.extras.FlatInspector;
 import com.formdev.flatlaf.extras.FlatSVGIcon;
@@ -104,6 +106,7 @@ import laevatain.component.ARXContextMenu;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXMenu;
+import laevatain.component.ARXMenuItem;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
@@ -239,9 +242,13 @@ public final class MainWindow extends JFrame {
 
     private final JLabel welcomePath = new ARXLabel().font(Theme.font(Font.PLAIN, 10)).color(Theme.FAINT).alignmentX(CENTER_ALIGNMENT);
 
-    private final ARXCheckBoxMenuItem darkModeItem = new ARXCheckBoxMenuItem("ダークモード", Theme.isDark());
-
     private final ARXCheckBoxMenuItem inspectorItem = new ARXCheckBoxMenuItem("インスペクター", true);
+
+    /** The library activity's menu, moved into its window while that activity is detached. */
+    private JMenu libraryMenu;
+
+    /** The console activity's menu, moved into its window while that activity is detached. */
+    private JMenu consoleMenu;
 
     private ScanFoldersDialog scanFoldersDialog;
 
@@ -334,12 +341,12 @@ public final class MainWindow extends JFrame {
     private boolean videosOnly = WindowSettings.get().videosOnly.get();
 
     public MainWindow(Library library, LibraryScanner scanner) {
-        super("Danaan");
+        super("ToyBox");
         setIconImages(AppIcon.applicationImages());
         this.library = library;
         this.tasks = new LibraryTasks(library, SwingUtilities::invokeLater);
         tasks.setErrorHandler(error -> JOptionPane
-                .showMessageDialog(this, "ライブラリ操作に失敗しました: " + error.getMessage(), "Danaan", JOptionPane.ERROR_MESSAGE));
+                .showMessageDialog(this, "ライブラリ操作に失敗しました: " + error.getMessage(), "ToyBox", JOptionPane.ERROR_MESSAGE));
         this.scanner = scanner;
         this.cache = new ThumbnailCache(library);
         this.inspector = new PhotoInspector(cache);
@@ -687,6 +694,14 @@ public final class MainWindow extends JFrame {
             }
         });
         installApplicationActions(window);
+        JMenuBar applicationMenu = new JMenuBar();
+        applicationMenu.add(toyboxMenu());
+        JMenu activityMenu = activityMenu(activity.id);
+        if (activityMenu != null) {
+            getJMenuBar().remove(activityMenu);
+            applicationMenu.add(activityMenu);
+        }
+        window.setJMenuBar(applicationMenu);
         activity.detachedWindow = window;
         activity.setToolTipText(I.translate("{0} (separate window)", activity.caption).get());
         window.add(activity.panel);
@@ -805,6 +820,10 @@ public final class MainWindow extends JFrame {
         WindowSettings.get().rememberDetachedWindow(activity.id, null);
         activity.setToolTipText(activity.caption);
         panes.add(activity.panel, activity.id);
+        JMenu activityMenu = activityMenu(activity.id);
+        if (activityMenu != null) {
+            restoreActivityMenu(activityMenu);
+        }
         window.dispose();
         if (activeActivity == null) {
             showDockedActivity(activity);
@@ -856,7 +875,7 @@ public final class MainWindow extends JFrame {
      */
     private void updateWindowTitle() {
         if (activeActivity == null) {
-            setTitle("Danaan");
+            setTitle("ToyBox");
         } else {
             setTitle(activeActivity.caption);
         }
@@ -1465,42 +1484,123 @@ public final class MainWindow extends JFrame {
         return outer;
     }
 
+    /** The application menu shown by the main window and by every detached activity window. */
+    private JMenu toyboxMenu() {
+        JMenu menu = new ARXMenu("ToyBox");
+        menu.add(PRESENTATION.menuItem(ActionId.RESTART, () -> performApplicationAction(ActionId.RESTART)));
+        menu.add(PRESENTATION.menuItem(ActionId.QUIT, () -> performApplicationAction(ActionId.QUIT)));
+        return menu;
+    }
+
     private JMenuBar menuBar() {
         JMenuBar bar = new JMenuBar();
-        JMenu file = new ARXMenu("ファイル");
-        file.add(PRESENTATION.menuItem(ActionId.OPEN_SCAN_FOLDERS, () -> performApplicationAction(ActionId.OPEN_SCAN_FOLDERS)));
-        file.add(PRESENTATION.menuItem(ActionId.SCAN_ALL, () -> performApplicationAction(ActionId.SCAN_ALL)));
-        file.add(PRESENTATION.menuItem(ActionId.OPEN_SETTINGS, () -> performApplicationAction(ActionId.OPEN_SETTINGS)));
-        if (LauncherWindow.supported()) {
-            file.add(PRESENTATION.menuItem(ActionId.OPEN_LAUNCHER, () -> performApplicationAction(ActionId.OPEN_LAUNCHER)));
+        bar.add(toyboxMenu());
+        libraryMenu = buildLibraryMenu();
+        bar.add(libraryMenu);
+        consoleMenu = buildConsoleMenu();
+        bar.add(consoleMenu);
+        return bar;
+    }
+
+    /** The menu which belongs to an activity, or null when that activity has none of its own. */
+    private JMenu activityMenu(String id) {
+        return switch (id) {
+        case "viewer" -> libraryMenu;
+        case "console" -> consoleMenu;
+        default -> null;
+        };
+    }
+
+    /** Puts an activity menu back beside the application menu in its usual order. */
+    private void restoreActivityMenu(JMenu menu) {
+        JMenuBar bar = getJMenuBar();
+        if (bar == null) {
+            return;
         }
-        file.addSeparator();
-        file.add(PRESENTATION.menuItem(ActionId.RESTART, () -> performApplicationAction(ActionId.RESTART)));
-        file.add(PRESENTATION.menuItem(ActionId.QUIT, () -> performApplicationAction(ActionId.QUIT)));
-        bar.add(file);
-        JMenu view = new ARXMenu("表示");
-        view.add(PRESENTATION.menuItem(ActionId.SHOW_ALL_PHOTOS, () -> performApplicationAction(ActionId.SHOW_ALL_PHOTOS)));
-        view.add(PRESENTATION.menuItem(ActionId.SHOW_FAVORITES, () -> performApplicationAction(ActionId.SHOW_FAVORITES)));
-        view.add(PRESENTATION.menuItem(ActionId.SHOW_RECENT_PHOTOS, () -> performApplicationAction(ActionId.SHOW_RECENT_PHOTOS)));
-        view.addSeparator();
-        view.add(PRESENTATION.menuItem(ActionId.START_SLIDESHOW, () -> performApplicationAction(ActionId.START_SLIDESHOW)));
-        view.add(PRESENTATION.menuItem(ActionId.FOCUS_SEARCH, () -> performApplicationAction(ActionId.FOCUS_SEARCH)));
-        view.add(PRESENTATION.menuItem(ActionId.MANAGE_TAGS, () -> performApplicationAction(ActionId.MANAGE_TAGS)));
-        view.add(PRESENTATION.menuItem(ActionId.OPEN_TASKS, () -> performApplicationAction(ActionId.OPEN_TASKS)));
-        view.addSeparator();
+        if (menu == libraryMenu) {
+            bar.add(menu, Math.min(1, bar.getMenuCount()));
+        } else {
+            bar.add(menu);
+        }
+    }
+
+    /**
+     * The library activity's commands. The menu moves into the detached window with that activity,
+     * so dialogs opened from it are owned by the window currently showing the menu.
+     */
+    private JMenu buildLibraryMenu() {
+        JMenu library = new ARXMenu("ライブラリ");
+        library.add(PRESENTATION.menuItem(ActionId.OPEN_SCAN_FOLDERS,
+                () -> performApplicationAction(ActionId.OPEN_SCAN_FOLDERS, menuWindow(library))));
+        library.add(PRESENTATION.menuItem(ActionId.SCAN_ALL,
+                () -> performApplicationAction(ActionId.SCAN_ALL, menuWindow(library))));
+        library.addSeparator();
+        library.add(PRESENTATION.menuItem(ActionId.SHOW_ALL_PHOTOS,
+                () -> performApplicationAction(ActionId.SHOW_ALL_PHOTOS, menuWindow(library))));
+        library.add(PRESENTATION.menuItem(ActionId.SHOW_FAVORITES,
+                () -> performApplicationAction(ActionId.SHOW_FAVORITES, menuWindow(library))));
+        library.add(PRESENTATION.menuItem(ActionId.SHOW_RECENT_PHOTOS,
+                () -> performApplicationAction(ActionId.SHOW_RECENT_PHOTOS, menuWindow(library))));
+        library.addSeparator();
+        library.add(PRESENTATION.menuItem(ActionId.START_SLIDESHOW,
+                () -> performApplicationAction(ActionId.START_SLIDESHOW, menuWindow(library))));
+        library.add(PRESENTATION.menuItem(ActionId.FOCUS_SEARCH,
+                () -> performApplicationAction(ActionId.FOCUS_SEARCH, menuWindow(library))));
+        library.add(PRESENTATION.menuItem(ActionId.MANAGE_TAGS,
+                () -> performApplicationAction(ActionId.MANAGE_TAGS, menuWindow(library))));
+        library.addSeparator();
         inspectorItem.setText(I.translate(ActionId.SHOW_INSPECTOR.label()));
         PRESENTATION.registerAccelerator(inspectorItem, ActionId.SHOW_INSPECTOR);
         inspectorItem.addActionListener(event -> setInspectorVisible(inspectorItem.isSelected()));
-        view.add(inspectorItem);
-        darkModeItem.setText(I.translate(ActionId.TOGGLE_DARK_MODE.label()));
-        PRESENTATION.registerAccelerator(darkModeItem, ActionId.TOGGLE_DARK_MODE);
-        darkModeItem.addActionListener(event -> setDarkMode(darkModeItem.isSelected()));
-        view.add(darkModeItem);
-        bar.add(view);
-        JMenu help = new ARXMenu("ヘルプ");
-        help.add(PRESENTATION.menuItem(ActionId.ABOUT, () -> performApplicationAction(ActionId.ABOUT)));
-        bar.add(help);
-        return bar;
+        library.add(inspectorItem);
+        return library;
+    }
+
+    /** The window currently hosting a menu, or the main window while it has no ancestor. */
+    private JFrame menuWindow(JMenu menu) {
+        return SwingUtilities.getWindowAncestor(menu) instanceof JFrame frame ? frame : this;
+    }
+
+    /** The console activity's commands, shown wherever that activity currently lives. */
+    private JMenu buildConsoleMenu() {
+        JMenu console = new ARXMenu("コンソール");
+        ARXMenuItem open = new ARXMenuItem("新しいコンソール");
+        open.addActionListener(event -> consolePanel.openConsole());
+        ARXMenuItem folder = new ARXMenuItem("フォルダを選んで開く…");
+        folder.addActionListener(event -> consolePanel.openConsoleInFolder());
+        ARXMenuItem duplicate = new ARXMenuItem("コンソールを複製する");
+        duplicate.addActionListener(event -> consolePanel.duplicateConsole());
+        ARXMenuItem kill = new ARXMenuItem("実行中のプロセスを強制終了");
+        kill.addActionListener(event -> consolePanel.killActiveProcesses());
+        ARXMenuItem close = new ARXMenuItem("コンソールを閉じる");
+        close.addActionListener(event -> consolePanel.closeConsole());
+        console.add(open);
+        console.add(folder);
+        console.addSeparator();
+        console.add(duplicate);
+        console.add(kill);
+        console.addSeparator();
+        console.add(close);
+        // Tabs come and go while the menu is idle, so the commands which need one are enabled
+        // only while the menu is opening.
+        console.addMenuListener(new MenuListener() {
+            @Override
+            public void menuSelected(MenuEvent event) {
+                boolean active = consolePanel.hasActiveConsole();
+                duplicate.setEnabled(active);
+                kill.setEnabled(consolePanel.canKillActiveProcesses());
+                close.setEnabled(active);
+            }
+
+            @Override
+            public void menuDeselected(MenuEvent event) {
+            }
+
+            @Override
+            public void menuCanceled(MenuEvent event) {
+            }
+        });
+        return console;
     }
 
     private void installApplicationActions(JFrame window) {
@@ -1576,7 +1676,6 @@ public final class MainWindow extends JFrame {
             }
         }
         case MANAGE_TAGS -> new TagManager(window, tasks, this::tagsChanged).setVisible(true);
-        case ABOUT -> about(window);
         default -> throw new IllegalArgumentException("Not an application action: " + action);
         }
     }
@@ -2670,25 +2769,6 @@ public final class MainWindow extends JFrame {
         }
     }
 
-    private void about(JFrame owner) {
-        tasks.query(library::stats, stats -> {
-            if (stats == null) {
-                return;
-            }
-            JOptionPane.showMessageDialog(owner.isDisplayable() ? owner : this, """
-                    Danaan 1.0
-                    Picasa ライクなローカル写真ライブラリ
-                    写真: %d 枚
-                    お気に入り: %d 枚
-                    最近の写真: %d 枚
-                    フォルダ: %d
-                    ライブラリ: %s
-                    Java %s
-                    """.formatted(stats.photos(), stats.favorites(), stats.recent(), stats.folders(), library.location(), System
-                    .getProperty("java.version")), "Danaan について", JOptionPane.INFORMATION_MESSAGE);
-        });
-    }
-
     private void setDarkMode(boolean dark) {
         Theme.setDark(dark);
         applyThemeUi();
@@ -2696,10 +2776,6 @@ public final class MainWindow extends JFrame {
 
     /** Refreshes the UI after the theme was changed elsewhere (e.g. the settings dialog). */
     private void applyThemeUi() {
-        boolean dark = Theme.isDark();
-        if (darkModeItem.isSelected() != dark) {
-            darkModeItem.setSelected(dark);
-        }
         // The settings page keeps its own view of the active theme: badges, the visible picks and
         // the current theme row.
         if (settingsPanel != null) {
@@ -3227,7 +3303,7 @@ public final class MainWindow extends JFrame {
             if (stalled > TimeUnit.SECONDS.toNanos(3)) {
                 if (!dumped) {
                     dumped = true;
-                    System.err.println("=== Danaan UI stalled for " + TimeUnit.NANOSECONDS.toMillis(stalled) + " ms ===");
+                    System.err.println("=== ToyBox UI stalled for " + TimeUnit.NANOSECONDS.toMillis(stalled) + " ms ===");
                     Thread.getAllStackTraces().forEach((thread, stack) -> {
                         System.err.println("\"" + thread.getName() + "\" " + thread.getState());
                         for (StackTraceElement frame : stack) {

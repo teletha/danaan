@@ -285,8 +285,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
     });
 
-    /** The scroll offset and selection last seen at a location, kept separately for each tab. */
-    private record ViewState(Point scroll, List<Path> selection) {
+    /**
+     * The scroll offset and selection last seen at a location, kept separately for each tab.
+     * {@code leadIndex} is the focused row within the visible order, so a selection which has since
+     * disappeared can fall back to the row which took its place (or the previous row at the end)
+     * instead of jumping back to the first entry.
+     */
+    private record ViewState(Point scroll, List<Path> selection, int leadIndex) {
     }
 
     private final Map<String, ViewState> viewStates = new HashMap<>();
@@ -981,17 +986,17 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private JPopupMenu fileMenu(FileBrowser.Entry entry) {
         Path path = entry.path();
-        boolean openInDanaan = entry.directory() || entry.archive() || PathUtil.isSupported(path);
+        boolean openInToyBox = entry.directory() || entry.archive() || PathUtil.isSupported(path);
         return ARXContextMenu.of(m -> {
             m.menu(I.translate(ActionId.FILE_OPEN.label()), Icons.of("mdi:file"), open -> {
-                if (openInDanaan) {
-                    open.menu(I.translate("Open in Danaan"))
+                if (openInToyBox) {
+                    open.menu(I.translate("Open in ToyBox"))
                             .shortcut(PRESENTATION.shortcutText(ActionId.FILE_OPEN))
                             .action(() -> open(entry));
                 }
                 addExplorerMenuItem(open, path);
                 if (!entry.directory()) {
-                    String keys = openInDanaan ? PRESENTATION.shortcutText(ActionId.FILE_OPEN_WITH)
+                    String keys = openInToyBox ? PRESENTATION.shortcutText(ActionId.FILE_OPEN_WITH)
                             : PRESENTATION.shortcutText(ActionId.FILE_OPEN, ActionId.FILE_OPEN_WITH);
                     open.menu(I.translate(ActionId.FILE_OPEN_WITH.label())).shortcut(keys)
                             .action(() -> operations.openExternally(path, this::reportOpenError));
@@ -1102,17 +1107,19 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         open(new FileBrowser.Entry(path, name, Files.isDirectory(path), PathUtil.isArchive(path), 0, 0, ""));
     }
 
-    private void restoreSelection(List<Path> paths) {
+    private boolean restoreSelection(List<Path> paths) {
         if (paths.isEmpty()) {
-            return;
+            return false;
         }
         Set<Path> wanted = new HashSet<>(paths);
+        boolean found = false;
         if (view == View.DETAILS) {
             table.clearSelection();
             for (int row = 0; row < table.getRowCount(); row++) {
                 int model = table.convertRowIndexToModel(row);
                 if (wanted.contains(entries.get(model).path())) {
                     table.addRowSelectionInterval(row, row);
+                    found = true;
                 }
             }
         } else {
@@ -1121,8 +1128,58 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             for (int index = 0; index < entryListModel.size(); index++) {
                 if (wanted.contains(entryListModel.get(index).path())) {
                     list.addSelectionInterval(index, index);
+                    found = true;
                 }
             }
+        }
+        return found;
+    }
+
+    /** The entries in the order the active view displays them. */
+    private List<FileBrowser.Entry> visibleEntries() {
+        if (view == View.DETAILS) {
+            List<FileBrowser.Entry> visible = new ArrayList<>(table.getRowCount());
+            for (int row = 0; row < table.getRowCount(); row++) {
+                visible.add(entries.get(table.convertRowIndexToModel(row)));
+            }
+            return visible;
+        }
+        List<FileBrowser.Entry> visible = new ArrayList<>(entryListModel.size());
+        for (int index = 0; index < entryListModel.size(); index++) {
+            visible.add(entryListModel.get(index));
+        }
+        return visible;
+    }
+
+    /** The index of the focused (lead) row in the visible order, or -1 when nothing is focused. */
+    private int leadSelectionIndex() {
+        if (view == View.DETAILS) {
+            int lead = table.getSelectionModel().getLeadSelectionIndex();
+            if (lead < 0 || lead >= table.getRowCount()) {
+                return -1;
+            }
+            FileBrowser.Entry focused = entries.get(table.convertRowIndexToModel(lead));
+            return visibleEntries().indexOf(focused);
+        }
+        return activeList().getLeadSelectionIndex();
+    }
+
+    /** Selects and focuses the entry at the given visible index, clamped into range. */
+    private void selectVisibleIndex(int index) {
+        int count = view == View.DETAILS ? table.getRowCount() : entryListModel.size();
+        if (count == 0) {
+            return;
+        }
+        int target = Math.max(0, Math.min(count - 1, index));
+        if (view == View.DETAILS) {
+            table.clearSelection();
+            table.addRowSelectionInterval(target, target);
+            table.getSelectionModel().setLeadSelectionIndex(target);
+        } else {
+            JList<FileBrowser.Entry> list = activeList();
+            list.clearSelection();
+            list.addSelectionInterval(target, target);
+            list.getSelectionModel().setLeadSelectionIndex(target);
         }
     }
 
@@ -1266,20 +1323,26 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 ? FileOperations.transfer(plan.sources(), plan.destination(), mode, plan.replace())
                 : FileOperations.transfer(plan.sources(), plan.destinations(), mode, true);
         startFileTask(operations.transferTask(move ? "ファイルを移動" : "ファイルをコピー", transfer),
-                move ? "ファイルを移動中" : "ファイルをコピー中", () -> {
+                move ? "ファイルを移動中" : "ファイルをコピー中", state -> switch (state) {
+                case SUCCEEDED -> move ? "ファイルを移動しました" : "ファイルをコピーしました";
+                case FAILED -> move ? "ファイルを移動できませんでした" : "ファイルをコピーできませんでした";
+                case CANCELLED -> move ? "ファイルの移動をキャンセルしました" : "ファイルのコピーをキャンセルしました";
+                default -> null;
+                }, () -> {
                     if (plan.openDestination()) {
                         openFavoriteTab(plan.destination());
                     }
-                }, error -> retryFailed(plan, error), () -> details(transfer, !move));
+                }, error -> retryFailed(plan, error), () -> details(transfer));
     }
 
     /**
-     * The per-file rows behind an expanded transfer notice. A copy drops successful rows as they finish.
+     * The per-file rows behind an expanded transfer notice. Finished rows drop out as they complete,
+     * so the list shows only the work still in flight and anything that failed or was skipped.
      */
-    private static List<ARXToast.Detail> details(Transfer transfer, boolean hideCompleted) {
+    private static List<ARXToast.Detail> details(Transfer transfer) {
         List<ARXToast.Detail> details = new ArrayList<>();
         for (Transfer.Unit unit : transfer.units()) {
-            if (hideCompleted && unit.state() == Transfer.Unit.State.DONE) {
+            if (unit.state() == Transfer.Unit.State.DONE) {
                 continue;
             }
             String value = unit.size() > 0
@@ -1607,14 +1670,29 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     /** Shows the task as a toast and hands a failure to {@code onFailure} once it has ended. */
     private void startFileTask(Task<?> task, String title, Runnable onSuccess, Consumer<Throwable> onFailure) {
-        startFileTask(task, title, onSuccess, onFailure, null);
+        startFileTask(task, title, null, onSuccess, onFailure, null);
     }
 
     /** Shows the task as a toast and hands a failure to {@code onFailure} once it has ended. */
     private void startFileTask(Task<?> task, String title, Runnable onSuccess, Consumer<Throwable> onFailure,
             Supplier<List<ARXToast.Detail>> details) {
-        new ARXToast(this).show(task, title, details);
+        startFileTask(task, title, null, onSuccess, onFailure, details);
+    }
+
+    /**
+     * Shows the task as a toast and hands a failure to {@code onFailure} once it has ended.
+     * {@code finishTitle} may replace the running title with a past-tense sentence when the task
+     * reaches a terminal state.
+     */
+    private void startFileTask(Task<?> task, String title, Function<TaskState, String> finishTitle, Runnable onSuccess,
+            Consumer<Throwable> onFailure, Supplier<List<ARXToast.Detail>> details) {
+        ARXToast toast = new ARXToast(this);
+        toast.show(task, title, details);
         task.onDone(done -> {
+            String finished = finishTitle == null ? null : finishTitle.apply(done.state());
+            if (finished != null) {
+                toast.updateProgressTitle(finished);
+            }
             if (done.state() == TaskState.SUCCEEDED) {
                 onSuccess.run();
             } else if (done.error() != null) {
@@ -1767,7 +1845,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private ViewState captureViewState() {
-        return new ViewState(new Point(listScroll.getViewport().getViewPosition()), selectedPaths());
+        return new ViewState(new Point(listScroll.getViewport().getViewPosition()), selectedPaths(), leadSelectionIndex());
     }
 
     /** Reapplies the remembered offset once the new listing has laid out, unless it is stale. */
@@ -1778,11 +1856,22 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 return;
             }
             JViewport viewport = listScroll.getViewport();
+            boolean home = location instanceof FileLocation.Home;
             if (state == null) {
-                // A location seen for the first time starts at the top, not at the previous one.
+                // A location seen for the first time starts at the top, not at the previous one,
+                // with its first entry focused just like an ordinary folder.
                 viewport.setViewPosition(new Point(0, 0));
+                if (!home) {
+                    selectVisibleIndex(0);
+                }
             } else {
-                restoreSelection(state.selection());
+                boolean restored = restoreSelection(state.selection());
+                if (!restored && !home && state.leadIndex() >= 0) {
+                    // The focused entry is gone (deleted, or reopened under a different virtual
+                    // file system inside an archive): focus the entry which slid into its place,
+                    // or the previous one when it was the last entry.
+                    selectVisibleIndex(state.leadIndex());
+                }
                 viewport.setViewPosition(new Point(state.scroll()));
             }
             if (selection != null) {

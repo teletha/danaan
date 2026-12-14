@@ -265,7 +265,7 @@ public final class TerminalSession implements AutoCloseable {
         }
     }
 
-    /** Re-applies the active Danaan palette to the running terminal, e.g. after a theme switch. */
+    /** Re-applies the active ToyBox palette to the running terminal, e.g. after a theme switch. */
     public void reloadTheme() {
         if (!closed.get() && (state() == State.STARTING || state() == State.RUNNING)) {
             events.add(Signal.THEME);
@@ -525,9 +525,9 @@ public final class TerminalSession implements AutoCloseable {
         Map<String, String> environment = new HashMap<>(System.getenv());
         environment.putIfAbsent("TERM", "xterm-256color");
         environment.putIfAbsent("COLORTERM", "truecolor");
-        environment.putIfAbsent("TERM_PROGRAM", "Danaan");
-        // OpenTUI cannot recognize Danaan as a notification-capable terminal on its own.
-        // OSC 777 is the urxvt protocol this terminal forwards to a Danaan toast.
+        environment.putIfAbsent("TERM_PROGRAM", "ToyBox");
+        // OpenTUI cannot recognize ToyBox as a notification-capable terminal on its own.
+        // OSC 777 is the urxvt protocol this terminal forwards to a ToyBox toast.
         environment.putIfAbsent("OPENTUI_NOTIFICATION_PROTOCOL", "osc777");
         return environment;
     }

@@ -21,7 +21,7 @@ import org.eclipse.jgit.transport.CredentialsProvider;
 import org.eclipse.jgit.transport.URIish;
 
 /**
- * Supplies HTTPS credentials to JGit without keeping secrets in Danaan's settings.
+ * Supplies HTTPS credentials to JGit without keeping secrets in ToyBox's settings.
  * <p>
  * A GitHub token in the environment wins, because it works without starting another process.
  * Otherwise the credentials Git already stored for the user are read through
