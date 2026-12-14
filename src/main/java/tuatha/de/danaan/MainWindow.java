@@ -24,6 +24,7 @@ import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
+import java.awt.Image;
 import java.awt.Insets;
 import java.awt.KeyEventDispatcher;
 import java.awt.KeyboardFocusManager;
@@ -87,6 +88,7 @@ import javax.swing.Timer;
 import javax.swing.WindowConstants;
 
 import com.formdev.flatlaf.extras.FlatInspector;
+import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.util.UIScale;
 
 import imagify.Imagify;
@@ -491,11 +493,12 @@ public final class MainWindow extends JFrame {
                 setIconImages(AppIcon.applicationImages());
                 for (ActivityButton activity : activityButtons) {
                     if (activity.detachedWindow != null) {
-                        activity.detachedWindow.setIconImages(getIconImages());
+                        // Detached windows keep their activity glyph, not the application icon.
+                        activity.detachedWindow.setIconImages(windowImages(activity.icon));
                     }
                 }
                 if (viewer != null) {
-                    viewer.setIconImages(AppIcon.applicationImages());
+                    viewer.setIconImages(activityImages("viewer"));
                 }
             }
 
@@ -679,7 +682,7 @@ public final class MainWindow extends JFrame {
         GraphicsDevice display = savedBounds == null ? null : screenShowing(savedBounds);
         GraphicsConfiguration screen = display == null ? getGraphicsConfiguration() : display.getDefaultConfiguration();
         JFrame window = new JFrame("Danaan — " + activity.caption, screen);
-        window.setIconImages(getIconImages());
+        window.setIconImages(windowImages(activity.icon));
         window.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         window.addWindowListener(new WindowAdapter() {
             @Override
@@ -723,6 +726,45 @@ public final class MainWindow extends JFrame {
         window.setVisible(true);
         saveDetachedBounds(activity, window);
         showActivity(activity.id);
+    }
+
+    /** The named activity's glyph as native-sized window icons, or the app icon when unknown. */
+    private List<Image> activityImages(String id) {
+        for (ActivityButton activity : activityButtons) {
+            if (activity.id.equals(id)) {
+                return windowImages(activity.icon);
+            }
+        }
+        return AppIcon.applicationImages();
+    }
+
+    /**
+     * Renders an activity glyph at the sizes a window manager asks for, so the taskbar and title bar
+     * show the activity's own icon instead of the application's.
+     */
+    private static List<Image> windowImages(javax.swing.Icon icon) {
+        int[] sizes = {16, 20, 32, 48, 128};
+        List<Image> images = new ArrayList<>(sizes.length);
+        for (int size : sizes) {
+            if (icon instanceof FlatSVGIcon svg) {
+                // Vector sources stay crisp at every native size.
+                images.add(svg.derive(size, size).getImage());
+            } else {
+                BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+                Graphics2D graphics = image.createGraphics();
+                try {
+                    graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+                    graphics.scale(size / (double) Math.max(1, icon.getIconWidth()),
+                            size / (double) Math.max(1, icon.getIconHeight()));
+                    icon.paintIcon(null, graphics, 0, 0);
+                } finally {
+                    graphics.dispose();
+                }
+                images.add(image);
+            }
+        }
+        return images;
     }
 
     private void saveDetachedBounds(ActivityButton activity, JFrame window) {
@@ -822,6 +864,9 @@ public final class MainWindow extends JFrame {
 
         private final JComponent panel;
 
+        /** The activity glyph, reused as the icon of its detached window. */
+        private final javax.swing.Icon icon;
+
         private JFrame detachedWindow;
 
         private boolean selected;
@@ -836,6 +881,7 @@ public final class MainWindow extends JFrame {
             this.id = id;
             this.caption = caption;
             this.panel = panel;
+            this.icon = icon;
             setOpaque(true);
             // A fixed square target keeps the icon centred whatever the font size is. MigLayout
             // scales unit-less insets with the base font, so padding here moved the icon instead.
@@ -2406,6 +2452,7 @@ public final class MainWindow extends JFrame {
         closeViewer();
         viewer = ViewerWindow.openFiles(activityWindow(fileManager), files.size(), start, index -> mediaForViewer(files.get(index)),
                 index -> PathUtil.isImage(files.get(index)), viewerListener(), this::viewerPlaceholder);
+        viewer.setIconImages(activityImages("viewer"));
     }
 
     /** Resolves the catalog entry, or prepares the original source for standalone viewing. */
@@ -2441,6 +2488,7 @@ public final class MainWindow extends JFrame {
         }
         closeViewer();
         viewer = ViewerWindow.open(activityWindow(sidebarSplit), photos, photo, viewerListener(), this::viewerPlaceholder);
+        viewer.setIconImages(activityImages("viewer"));
     }
 
     private void closeViewer() {
