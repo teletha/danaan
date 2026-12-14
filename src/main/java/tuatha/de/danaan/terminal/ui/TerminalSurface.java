@@ -53,6 +53,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 import javax.swing.AbstractAction;
@@ -90,6 +92,10 @@ final class TerminalSurface extends JPanel {
 
     /** The last delivery time of each title and body; only accessed on the event dispatch thread. */
     private static final Map<String, Long> RECENT_NOTIFICATIONS = new HashMap<>();
+
+    /** Process-tree enumeration can block in Windows; serialize lookups across console tabs. */
+    private static final Executor PROCESS_STATUS = Executors.newSingleThreadExecutor(
+            Thread.ofVirtual().name("danaan-terminal-process-status").factory());
 
     private final Runnable themeListener = this::themeChanged;
 
@@ -136,6 +142,9 @@ final class TerminalSurface extends JPanel {
     private Boolean terminalFocused;
     /** Re-evaluates the focus report so OpenCode can be detected after it starts. */
     private final Timer focusPoll = new Timer(1000, event -> updateTerminalFocus());
+    private boolean processStatusPending;
+    private boolean openCodeRunning;
+    private Consumer<Boolean> openCodeStatus;
     /** Reveals this terminal or the session named by a clicked notification. */
     private Consumer<String> activation = title -> {
     };
@@ -249,9 +258,16 @@ final class TerminalSurface extends JPanel {
      * OpenCode use it to decide whether a notification should interrupt the user.
      */
     private void updateTerminalFocus() {
+        if (openCodeStatus == null && active && attached && windowFocused && NotificationSettings.get().always.get()) {
+            pollOpenCode();
+        }
+        reportTerminalFocus();
+    }
+
+    private void reportTerminalFocus() {
         boolean focused = active && attached && windowFocused;
         TerminalSession current = session;
-        if (focused && NotificationSettings.get().always.get() && runsOpenCode(current)) {
+        if (focused && NotificationSettings.get().always.get() && current != null && openCodeRunning) {
             // OpenCode suppresses its own notifications while the terminal reports focus.
             // Report blur so its notification still reaches the Danaan toast.
             focused = false;
@@ -266,11 +282,43 @@ final class TerminalSurface extends JPanel {
         }
     }
 
-    private static boolean runsOpenCode(TerminalSession session) {
+    void onOpenCodeStatus(Consumer<Boolean> listener) {
+        openCodeStatus = listener;
+    }
+
+    /** Requests at most one lookup at a time and applies it only to the shell it sampled. */
+    void pollOpenCode() {
+        if (closed || processStatusPending) {
+            return;
+        }
+        TerminalSession current = session;
+        if (current == null) {
+            if (openCodeStatus != null) {
+                openCodeStatus.accept(false);
+            }
+            return;
+        }
+        processStatusPending = true;
+        PROCESS_STATUS.execute(() -> {
+            Boolean running = readOpenCodeStatus(current);
+            SwingUtilities.invokeLater(() -> {
+                processStatusPending = false;
+                if (!closed && session == current && running != null) {
+                    openCodeRunning = running;
+                    reportTerminalFocus();
+                    if (openCodeStatus != null) {
+                        openCodeStatus.accept(running);
+                    }
+                }
+            });
+        });
+    }
+
+    private static Boolean readOpenCodeStatus(TerminalSession session) {
         try {
-            return session != null && session.isRunning("opencode");
-        } catch (RuntimeException e) {
-            return false;
+            return session.isRunning("opencode");
+        } catch (RuntimeException ignored) {
+            return null;
         }
     }
 
@@ -422,6 +470,7 @@ final class TerminalSurface extends JPanel {
         TerminalSession.Size size = sizeFor(width, height, insets,
                 metrics.charWidth('M'), metrics.getHeight());
         try {
+            openCodeRunning = false;
             session = TerminalSession.open(directory, size);
             session.onDirectoryChange(this::directoryChanged);
             session.onNotification(this::notification);

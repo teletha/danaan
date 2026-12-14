@@ -83,6 +83,7 @@ import tuatha.de.danaan.setting.DanbooruSettings;
 import tuatha.de.danaan.setting.FileSettings;
 import tuatha.de.danaan.setting.GitSyncSettings;
 import tuatha.de.danaan.setting.LauncherSettings;
+import tuatha.de.danaan.setting.LibrarySettings;
 import tuatha.de.danaan.setting.NotificationSettings;
 import tuatha.de.danaan.setting.SettingsBackup;
 import tuatha.de.danaan.setting.WindowSettings;
@@ -623,7 +624,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         }
     }
 
-    /** The data scan section: how the library finds and indexes images. */
+    /** The data scan section: how the library finds, indexes and deletes images. */
     private void dataScanSection() {
         // The archive choice and thumbnail position are generated from their Preferences fields;
         // a newly registered archive is indexed on the next scan without a restart.
@@ -631,7 +632,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .folder(15, Theme.MUTED), ARXButton.Variant.SECONDARY, listener::onManageFolders);
         manage.setFont(Theme.font(Font.PLAIN, 12));
         ARXSettingsPane.Section section = pane.addSection(DATA_SCAN, ARXSettingsPane.Text.of("Data scan"), ARXSettingsPane.Text
-                .of("Choose how the library scans and indexes images."), Icons.refresh());
+                .of("Choose how the library scans, indexes and deletes images."), Icons.refresh());
         List<ARXSettingsPane.Row> rows = new ArrayList<>();
         rows.addAll(PreferenceControls.rows(ArchiveSettings.get()));
         rows.addAll(PreferenceControls.rows(VideoThumbnailSettings.get()));
@@ -639,6 +640,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .row(ARXSettingsPane.Text.of("Watched folders"), ARXSettingsPane.Text.of("Add or remove folders and rescan them."), manage)
                 .keywords("folder", "folders", "watch", "watched", "manage", "rescan"));
         rows.add(danbooruFolderRow(DanbooruSettings.get()));
+        rows.addAll(PreferenceControls.rows(LibrarySettings.get()));
         section.addCard(rows);
     }
 

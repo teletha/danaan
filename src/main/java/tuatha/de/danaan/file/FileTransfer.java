@@ -86,7 +86,7 @@ public final class FileTransfer {
     }
 
     /** One selected item about to be transferred. */
-    public record Item(Path source, String name, boolean directory, long size) {
+    public record Item(Path source, String name, boolean directory, long size, long modified) {
     }
 
     /** The planned destination of one item, with the collision resolution that applies to it. */

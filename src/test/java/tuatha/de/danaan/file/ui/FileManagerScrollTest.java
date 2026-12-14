@@ -22,8 +22,11 @@ import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
 
+import javax.swing.JFrame;
 import javax.swing.JScrollPane;
+import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 
 import org.junit.jupiter.api.AfterEach;
@@ -36,6 +39,7 @@ import org.junit.jupiter.api.io.TempDir;
 import com.formdev.flatlaf.FlatLightLaf;
 
 import laevatain.preference.Theme;
+import tuatha.de.danaan.file.FileBrowser.Entry;
 import tuatha.de.danaan.file.FileTabs;
 import tuatha.de.danaan.setting.FileTabsSettings;
 
@@ -126,6 +130,65 @@ class FileManagerScrollTest {
         assertEquals(offset, edt(() -> scroll.getViewport().getViewPosition()));
     }
 
+    @Test
+    void sizeColumnSortsByBytesInsteadOfFormattedText() throws Exception {
+        Path folder = Files.createDirectories(directory.resolve("sizes"));
+        Files.writeString(folder.resolve("small.txt"), "x".repeat(900));
+        Files.writeString(folder.resolve("large.txt"), "x".repeat(1000));
+
+        var panel = open(folder);
+        JTable table = field(panel, "table");
+        edt(() -> {
+            table.getRowSorter().toggleSortOrder(2);
+            return null;
+        });
+        // Numerically 900 comes before 1000 even though the formatted labels sort the other way as text.
+        assertEquals(List.of("small.txt", "large.txt"),
+                edt(() -> List.of(table.getValueAt(0, 1).toString(), table.getValueAt(1, 1).toString())));
+    }
+
+    @Test
+    void changesOutsideTheFileManagerRefreshTheVisibleListing() throws Exception {
+        Path folder = folder("watched", 60);
+        var panel = open(folder);
+        JTable table = field(panel, "table");
+        JScrollPane scroll = field(panel, "listScroll");
+        Point offset = new Point(0, 300);
+        JFrame window = edt(() -> {
+            JFrame frame = new JFrame();
+            frame.setAutoRequestFocus(false);
+            frame.setContentPane(panel);
+            frame.setSize(900, 600);
+            frame.setVisible(true);
+            table.setRowSelectionInterval(0, 0);
+            scroll.getViewport().setViewPosition(offset);
+            return frame;
+        });
+        try {
+            Path added = Files.writeString(folder.resolve("added.txt"), "x");
+            awaitEntries(panel, 61);
+            assertEquals(1, edt(table::getSelectedRow));
+            assertEquals(offset, edt(() -> scroll.getViewport().getViewPosition()));
+
+            Files.writeString(added, "longer");
+            awaitListing(panel, entries -> entries.stream().anyMatch(entry -> entry.path().equals(added) && entry.size() == 6),
+                    "Expected the changed file size");
+
+            Path renamed = Files.move(added, folder.resolve("renamed.txt"));
+            awaitListing(panel, entries -> entries.stream().anyMatch(entry -> entry.path().equals(renamed))
+                    && entries.stream().noneMatch(entry -> entry.path().equals(added)), "Expected the renamed file");
+
+            Files.delete(renamed);
+            awaitEntries(panel, 60);
+            assertEquals(0, edt(table::getSelectedRow));
+        } finally {
+            edt(() -> {
+                window.dispose();
+                return null;
+            });
+        }
+    }
+
     private FileManagerPanel open(Path folder) throws Exception {
         var panel = edt(() -> {
             FileManagerPanel created = new FileManagerPanel(new FileManagerPanel.Listener() {
@@ -161,16 +224,20 @@ class FileManagerScrollTest {
     }
 
     private static void awaitEntries(FileManagerPanel panel, int expected) throws Exception {
+        awaitListing(panel, entries -> entries.size() == expected, "Expected " + expected + " listed entries");
+    }
+
+    private static void awaitListing(FileManagerPanel panel, Predicate<List<Entry>> matches, String message) throws Exception {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
         while (System.nanoTime() < deadline) {
-            if (edt(() -> ((List<?>) field(panel, "entries")).size()) == expected) {
+            if (edt(() -> matches.test(field(panel, "entries")))) {
                 // Let the deferred scroll restoration run before observing the viewport.
                 edt(() -> null);
                 return;
             }
             Thread.sleep(20);
         }
-        fail("Expected " + expected + " listed entries");
+        fail(message);
     }
 
     private static void clearSavedTabs() {

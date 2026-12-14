@@ -21,6 +21,9 @@ import java.awt.event.ComponentEvent;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,6 +35,7 @@ import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JTable;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.Timer;
@@ -65,6 +69,7 @@ import tuatha.de.danaan.setting.FavoriteFolders;
 import tuatha.de.danaan.setting.RecentDestinations;
 import tuatha.de.danaan.setting.TransferSettings;
 import tuatha.de.danaan.util.FileIcons;
+import tuatha.de.danaan.util.SizeFormat;
 
 /**
  * The copy/move prompt of the file manager, laid out like a settings page: section labels over
@@ -76,6 +81,8 @@ import tuatha.de.danaan.util.FileIcons;
 final class TransferDialog {
 
     private static final String CHOOSER_KEY = "fileManagerTarget";
+
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm");
 
     /** The outcome of resolving the typed destination path. */
     private record Parsed(Path destination, String problem, boolean createFolder) {
@@ -141,7 +148,8 @@ final class TransferDialog {
     private TransferDialog(Component owner, List<FileBrowser.Entry> entries, boolean move, Path currentFolder,
             Consumer<FileTransfer.Plan> onConfirm) {
         this.items = entries.stream()
-                .map(entry -> new FileTransfer.Item(entry.path(), entry.name(), entry.directory(), entry.size()))
+                .map(entry -> new FileTransfer.Item(entry.path(), entry.name(), entry.directory(), entry.size(),
+                        entry.modified()))
                 .toList();
         this.mode = move ? Mode.MOVE : Mode.COPY;
         this.onConfirm = onConfirm;
@@ -188,8 +196,12 @@ final class TransferDialog {
         table.setFillsViewportHeight(true);
         table.getTableHeader().setReorderingAllowed(false);
         var tableColumns = table.getColumnModel();
-        tableColumns.getColumn(0).setPreferredWidth(480);
+        tableColumns.getColumn(0).setPreferredWidth(320);
+        tableColumns.getColumn(1).setPreferredWidth(90);
+        tableColumns.getColumn(2).setPreferredWidth(120);
         tableColumns.getColumn(0).setCellRenderer(new NameRenderer());
+        tableColumns.getColumn(1).setCellRenderer(new SizeRenderer());
+        tableColumns.getColumn(2).setCellRenderer(new DateRenderer());
         tableScroll = new ARXScrollPane(table);
         tableScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
         updateTableHeight();
@@ -528,8 +540,10 @@ final class TransferDialog {
         }
     }
 
-    /** The planned rows, shown by source name. */
+    /** The planned rows, shown by source name, size and last-modified time. */
     private final class TransferModel extends AbstractTableModel {
+
+        private final String[] columns = {"名前", "サイズ", "最終更新日"};
 
         @Override
         public int getRowCount() {
@@ -538,18 +552,66 @@ final class TransferDialog {
 
         @Override
         public int getColumnCount() {
-            return 1;
+            return columns.length;
         }
 
         @Override
         public String getColumnName(int column) {
-            return "名前";
+            return columns[column];
+        }
+
+        @Override
+        public Class<?> getColumnClass(int column) {
+            return column == 0 ? String.class : Long.class;
         }
 
         @Override
         public Object getValueAt(int index, int column) {
-            return currentRows.get(index).item().name();
+            Row row = currentRows.get(index);
+            return switch (column) {
+            case 0 -> row.item().name();
+            case 1 -> row.item().directory() ? null : row.item().size();
+            default -> row.item().modified();
+            };
         }
+    }
+
+    /** Applies the row's muted look when the plan will not run it. */
+    private abstract class MetadataRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean selected, boolean focused,
+                int rowIndex, int column) {
+            super.getTableCellRendererComponent(table, value, selected, focused, rowIndex, column);
+            Row row = currentRows.get(table.convertRowIndexToModel(rowIndex));
+            if (!selected) {
+                setForeground(row.executable() ? Theme.TEXT : Theme.MUTED);
+            }
+            return this;
+        }
+    }
+
+    /** The raw byte count, right-aligned; directories keep their size cell blank. */
+    private final class SizeRenderer extends MetadataRenderer {
+        private SizeRenderer() {
+            setHorizontalAlignment(SwingConstants.RIGHT);
+        }
+
+        @Override
+        protected void setValue(Object value) {
+            setText(value instanceof Number number ? SizeFormat.format(number.longValue()) : "");
+        }
+    }
+
+    /** The raw timestamp, formatted like the file manager's details view. */
+    private final class DateRenderer extends MetadataRenderer {
+        @Override
+        protected void setValue(Object value) {
+            setText(value instanceof Number number && number.longValue() > 0 ? date(number.longValue()) : "");
+        }
+    }
+
+    private static String date(long millis) {
+        return DATE.format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()));
     }
 
     /** The source name with its icon; rows that will not run are muted. */

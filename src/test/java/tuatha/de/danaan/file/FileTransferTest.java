@@ -137,7 +137,7 @@ class FileTransferTest {
     void moveIntoOwnFolderAndSubtreeAreErrors() throws Exception {
         Path folder = Files.createDirectories(temporary.resolve("folder"));
         Files.writeString(folder.resolve("inner.txt"), "inner");
-        Item folderItem = new Item(folder, "folder", true, -1);
+        Item folderItem = new Item(folder, "folder", true, -1, 0);
 
         List<Row> sameFolder = FileTransfer.plan(Mode.MOVE, List.of(folderItem), temporary, Conflict.SKIP, Map.of(),
                 Map.of());
@@ -506,6 +506,6 @@ class FileTransferTest {
     }
 
     private static Item item(Path source) {
-        return new Item(source, source.getFileName().toString(), false, 1);
+        return new Item(source, source.getFileName().toString(), false, 1, 0);
     }
 }

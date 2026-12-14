@@ -31,17 +31,25 @@ import java.awt.geom.Line2D;
 import java.util.function.BooleanSupplier;
 
 import javax.swing.AbstractAction;
+import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JLayeredPane;
+import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JRootPane;
+import javax.swing.JSlider;
+import javax.swing.JSpinner;
+import javax.swing.JTable;
+import javax.swing.JTree;
 import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
+import javax.swing.text.JTextComponent;
 
 import kiss.I;
 import kiss.Variable;
@@ -111,6 +119,8 @@ public final class ARXDialog {
     private boolean footerInstalled;
 
     private boolean focusConfirmation;
+
+    private boolean focusCancellation;
 
     private boolean closable = true;
 
@@ -261,6 +271,12 @@ public final class ARXDialog {
         return this;
     }
 
+    /** Focuses Cancel when the dialog opens, keeping destructive confirmations one step away. */
+    public ARXDialog focusCancellation() {
+        focusCancellation = true;
+        return this;
+    }
+
     /** Opens the dialog. */
     public void show() {
         if (isShowing()) {
@@ -278,11 +294,15 @@ public final class ARXDialog {
 
     /**
      * Prefers an interactive control in the content, then a footer button. An explicit
-     * {@link #focusConfirmation()} request still wins over the content.
+     * {@link #focusConfirmation()} or {@link #focusCancellation()} request still wins over the
+     * content.
      */
     private Component initialFocus() {
         if (focusConfirmation && footerInstalled) {
             return confirmButton;
+        }
+        if (focusCancellation && footerInstalled) {
+            return cancelButton.isVisible() ? cancelButton : confirmButton;
         }
         Component content = firstFocusable(body);
         if (content != null) {
@@ -298,7 +318,7 @@ public final class ARXDialog {
         if (!component.isVisible() || !component.isEnabled()) {
             return null;
         }
-        if (component.isFocusable() && !(component instanceof Container)) {
+        if (component.isFocusable() && isControl(component)) {
             return component;
         }
         if (component instanceof Container container) {
@@ -310,6 +330,18 @@ public final class ARXDialog {
             }
         }
         return null;
+    }
+
+    /**
+     * Every Swing control is a {@link Container}, and labels and panels report focusable by default,
+     * so neither {@code Container} nor {@link Component#isFocusable()} alone identifies a control
+     * worth focusing. Only interactive widgets count; plain containers are still traversed for them.
+     */
+    private static boolean isControl(Component component) {
+        return component instanceof JTextComponent || component instanceof JComboBox
+                || component instanceof AbstractButton || component instanceof JList
+                || component instanceof JTable || component instanceof JTree
+                || component instanceof JSlider || component instanceof JSpinner;
     }
 
     /** Closes the dialog with its close animation. */
@@ -366,6 +398,12 @@ public final class ARXDialog {
      */
     public ARXDialog confirmIf(String label, Icon icon, BooleanSupplier action) {
         return installFooter(true, Variable.of(label), icon, action);
+    }
+
+    /** Paints the confirm button in the given role, e.g. danger for a destructive confirmation. */
+    public ARXDialog confirmVariant(ARXButton.Variant variant) {
+        confirmButton.variant(variant);
+        return this;
     }
 
     /** Adds a single OK button. OK runs the action and then closes the dialog. */

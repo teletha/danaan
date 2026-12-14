@@ -33,6 +33,7 @@ import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
 import java.util.function.Supplier;
 
 import javax.swing.AbstractButton;
@@ -234,8 +235,18 @@ public final class ARXToast {
 
     private boolean detailsShown;
 
+    /** Progress can arrive more often than the expanded rows need to be redrawn. */
+    private final Timer detailsRefresh = new Timer(200, event -> refreshDetails());
+
+    private SwingWorker<DetailRows, Void> detailWorker;
+
+    private DetailRows displayedDetails;
+
     /** How many expanded rows fit before the rest are counted instead of listed. */
     private static final int DETAIL_ROWS = 6;
+
+    private record DetailRows(List<Detail> visible, int remaining) {
+    }
 
     private ToastText manualStatus;
 
@@ -278,6 +289,7 @@ public final class ARXToast {
         }
         this.owner = owner;
         this.corner = corner == null ? defaultCorner : corner;
+        detailsRefresh.setRepeats(false);
 
         panel = new ToastPanel();
         panel.setOpaque(false);
@@ -659,8 +671,7 @@ public final class ARXToast {
     /**
      * <p>
      * Shows progress for a task, offering a 詳細 toggle which expands the notice into one line per item
-     * while it runs. The lines are read from {@code details} on every refresh, so the caller decides
-     * what its work consists of and the toast only draws it.
+     * while it runs. The lines are read from {@code details} on a background worker while expanded.
      * </p>
      *
      * @param task    The task to follow.
@@ -739,6 +750,8 @@ public final class ARXToast {
                 detailPanel.setVisible(detailsShown);
                 if (detailsShown) {
                     refreshDetails();
+                } else {
+                    detailsRefresh.stop();
                 }
             }
             detailToggle.setText(detailsShown ? "閉じる" : "詳細");
@@ -756,44 +769,71 @@ public final class ARXToast {
         return panel;
     }
 
-    /** Rebuilds the expanded rows: what is moving and what went wrong first, finished items last. */
+    /** Reads and sorts one snapshot at a time without blocking the EDT. */
     private void refreshDetails() {
-        if (detailPanel == null || detailProvider == null) {
+        Supplier<List<Detail>> source = detailProvider;
+        if (!detailsShown || !isShowing() || source == null) {
             return;
         }
-        List<Detail> details;
-        try {
-            details = detailProvider.get();
-        } catch (RuntimeException ignored) {
-            // A detail source which is mid-update simply keeps the rows it had a moment ago.
+        if (detailWorker != null) {
+            detailsRefresh.start();
             return;
         }
+        detailWorker = new SwingWorker<>() {
+            @Override
+            protected DetailRows doInBackground() {
+                List<Detail> details = source.get();
+                List<Detail> visible = details.stream().sorted(Comparator.comparingInt(detail -> switch (detail.state()) {
+                case MOVING, FAILED, SKIPPED -> 0;
+                case WAITING -> 1;
+                case DONE -> 2;
+                })).limit(DETAIL_ROWS).toList();
+                return new DetailRows(visible, details.size() - visible.size());
+            }
+
+            @Override
+            protected void done() {
+                if (detailWorker != this) {
+                    return;
+                }
+                detailWorker = null;
+                if (detailsShown && isShowing()) {
+                    try {
+                        displayDetails(get());
+                    } catch (ExecutionException ignored) {
+                        // Keep the previous rows if a snapshot could not be collected.
+                    } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                    }
+                }
+            }
+        };
+        detailWorker.execute();
+    }
+
+    private void displayDetails(DetailRows rows) {
+        if (rows.equals(displayedDetails)) {
+            return;
+        }
+        displayedDetails = rows;
         detailPanel.removeAll();
-        List<Detail> shown = details.stream().sorted(Comparator.comparingInt(detail -> switch (detail.state()) {
-        case MOVING, FAILED, SKIPPED -> 0;
-        case WAITING -> 1;
-        case DONE -> 2;
-        })).limit(DETAIL_ROWS).toList();
-        for (Detail detail : shown) {
+        for (Detail detail : rows.visible()) {
             detailPanel.add(detailName(detail.name()), "growx, wmin 0");
             detailPanel.add(detailBar(detail.percent(), detail.state()), "shrinkx 0");
             detailPanel.add(detailValue(detail.value()), "shrinkx 0, wrap");
         }
-        if (details.size() > shown.size()) {
-            JLabel rest = detailValue(null);
-            rest.setText("… ほか " + (details.size() - shown.size()) + " 件");
-            rest.setForeground(new Color(FOREGROUND.getRed(), FOREGROUND.getGreen(), FOREGROUND.getBlue(), 150));
-            detailPanel.add(rest, "span 3, wrap");
+        if (rows.remaining() > 0) {
+            detailPanel.add(detailValue("… ほか " + rows.remaining() + " 件"), "span 3, wrap");
         }
         detailPanel.revalidate();
         detailPanel.repaint();
+        reposition();
     }
 
     private static JLabel detailName(String name) {
         JLabel label = new JLabel(shorten(name == null ? "" : name, 34));
         label.setFont(Theme.font(Font.PLAIN, 10));
-        Color base = FOREGROUND;
-        label.setForeground(new Color(base.getRed(), base.getGreen(), base.getBlue(), 200));
+        label.setForeground(FOREGROUND);
         label.setToolTipText(name);
         label.putClientProperty("html.disable", Boolean.TRUE);
         return label;
@@ -802,7 +842,7 @@ public final class ARXToast {
     private static JLabel detailValue(String value) {
         JLabel label = new JLabel(value == null ? "" : value);
         label.setFont(Theme.font(Font.PLAIN, 10));
-        label.setForeground(new Color(FOREGROUND.getRed(), FOREGROUND.getGreen(), FOREGROUND.getBlue(), 170));
+        label.setForeground(Theme.MUTED);
         label.setHorizontalAlignment(SwingConstants.RIGHT);
         label.putClientProperty("html.disable", Boolean.TRUE);
         return label;
@@ -845,7 +885,7 @@ public final class ARXToast {
         showTrailing(secondary, progress.currentSecondary());
         showItem(item, progress.currentItem());
         if (detailsShown) {
-            refreshDetails();
+            detailsRefresh.start();
         }
         reposition();
     }
@@ -861,8 +901,7 @@ public final class ARXToast {
         JLabel label = new JLabel();
         label.putClientProperty("html.disable", Boolean.TRUE);
         label.setFont(Theme.font(Font.PLAIN, 11));
-        Color base = FOREGROUND;
-        label.setForeground(new Color(base.getRed(), base.getGreen(), base.getBlue(), 190));
+        label.setForeground(Theme.MUTED);
         label.setVisible(false);
         return label;
     }
@@ -884,8 +923,7 @@ public final class ARXToast {
         JLabel label = new JLabel();
         label.putClientProperty("html.disable", Boolean.TRUE);
         label.setFont(Theme.font(Font.PLAIN, 11));
-        Color base = FOREGROUND;
-        label.setForeground(new Color(base.getRed(), base.getGreen(), base.getBlue(), 170));
+        label.setForeground(Theme.MUTED);
         label.setVisible(false);
         return label;
     }
@@ -964,6 +1002,12 @@ public final class ARXToast {
     private void releaseTask() {
         taskSubscriptions.forEach(Task.Subscription::dispose);
         taskSubscriptions = List.of();
+        detailsRefresh.stop();
+        if (detailWorker != null) {
+            SwingWorker<DetailRows, Void> worker = detailWorker;
+            detailWorker = null;
+            worker.cancel(true);
+        }
     }
 
     /** Closes the toast with its close animation. */
@@ -1015,6 +1059,7 @@ public final class ARXToast {
         detailProvider = null;
         detailPanel = null;
         detailToggle = null;
+        displayedDetails = null;
         detailsShown = false;
         activated = false;
         content().removeAll();
@@ -1058,13 +1103,9 @@ public final class ARXToast {
 
         @Override
         protected void paintChildren(Graphics graphics) {
-            if (!screen) {
-                super.paintChildren(graphics);
-                return;
-            }
-
-            // The screen window's translucent surface cannot render LCD text directly. Back only
-            // the inset content with opaque RGB pixels so the rounded corners stay transparent.
+            // Back only the inset content with opaque RGB pixels so Swing keeps LCD sub-pixel text
+            // antialiasing. The area stops short of the rounded corners, which stay transparent.
+            // This applies to in-window notices too: their panel is non-opaque as well.
             Rectangle area = new Rectangle(0, 0, -1, -1);
             for (Component child : getComponents()) {
                 Rectangle bounds = child.getBounds();

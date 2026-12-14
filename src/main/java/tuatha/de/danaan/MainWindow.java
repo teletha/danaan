@@ -13,6 +13,7 @@ import static tuatha.de.danaan.action.DanaanActions.*;
 
 import java.awt.CardLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
@@ -65,10 +66,13 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.DefaultListModel;
 import javax.swing.JCheckBox;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JOptionPane;
@@ -93,6 +97,7 @@ import kiss.I;
 import kiss.Variable;
 import laevatain.action.ActionBindings;
 import laevatain.component.ARXButton;
+import laevatain.component.ARXDialog;
 import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXCheckBoxMenuItem;
 import laevatain.component.ARXContextMenu;
@@ -104,6 +109,7 @@ import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
 import laevatain.component.ARXSplitPane;
 import laevatain.component.ARXToast;
+import laevatain.component.ARXWrapLabel;
 import laevatain.preference.Icons;
 import laevatain.preference.Preferences;
 import laevatain.preference.Theme;
@@ -144,6 +150,7 @@ import tuatha.de.danaan.media.ui.ViewerListener;
 import tuatha.de.danaan.media.ui.ViewerWindow;
 import tuatha.de.danaan.setting.ConsoleSettings;
 import tuatha.de.danaan.setting.DanbooruSettings;
+import tuatha.de.danaan.setting.LibrarySettings;
 import tuatha.de.danaan.setting.WindowSettings;
 import tuatha.de.danaan.setting.ui.SettingsPanel;
 import tuatha.de.danaan.showcase.ShowcasePanel;
@@ -225,6 +232,9 @@ public final class MainWindow extends JFrame {
     private final ARXCheckBoxMenuItem inspectorItem = new ARXCheckBoxMenuItem("インスペクター", true);
 
     private ScanFoldersDialog scanFoldersDialog;
+
+    /** The overlay confirmation currently shown for a photo deletion, if any. */
+    private ARXDialog photoDeleteConfirmation;
 
     private JPanel panes;
 
@@ -309,6 +319,9 @@ public final class MainWindow extends JFrame {
     private ARXButton tagFilterButton;
 
     private ARXButton videoFilterButton;
+
+    /** Toolbar toggle for the photo details panel docked on the right of the split view. */
+    private ARXButton inspectorButton;
 
     /** Whether the grid is restricted to playable video files. */
     private boolean videosOnly = WindowSettings.get().videosOnly.get();
@@ -993,6 +1006,12 @@ public final class MainWindow extends JFrame {
         ARXButton slideshow = new ARXButton("スライドショー", Icons.play(13, Theme.MUTED), ARXButton.Variant.SECONDARY, this::openSlideshow);
         slideshow.setFont(Theme.font(Font.PLAIN, 12));
         bar.add(slideshow);
+        bar.add(Box.createHorizontalStrut(6));
+        inspectorButton = new ARXButton("情報", Icons.of("mdi:information", 15, Theme.MUTED), ARXButton.Variant.SECONDARY, this::toggleInspector);
+        inspectorButton.setFont(Theme.font(Font.PLAIN, 12));
+        inspectorButton.setToolTipText(I.translate(ActionId.SHOW_INSPECTOR.label()));
+        inspectorButton.setSelected(WindowSettings.get().inspectorVisible.get());
+        bar.add(inspectorButton);
         return bar;
     }
 
@@ -1678,9 +1697,17 @@ public final class MainWindow extends JFrame {
         }
     }
 
+    /** Toggles the details panel from the toolbar button, mirroring the menu item and shortcut. */
+    private void toggleInspector() {
+        setInspectorVisible(!inspectorItem.isSelected());
+    }
+
     /** Shows or hides the details panel and remembers the choice. */
     private void setInspectorVisible(boolean visible) {
         inspectorItem.setSelected(visible);
+        if (inspectorButton != null) {
+            inspectorButton.setSelected(visible);
+        }
         inspector.setVisible(visible);
         if (visible) {
             if (split.getRightComponent() != inspector) {
@@ -2288,18 +2315,20 @@ public final class MainWindow extends JFrame {
         if (photos.isEmpty()) {
             return;
         }
-        String description = photos.size() > 1 ? photos.size() + " 枚の写真をライブラリから削除します。" : photos.get(0).fileName() + " をライブラリから削除します。";
-        int answer = JOptionPane
-                .showConfirmDialog(this, description + "\n写真ファイル自体は削除されません。", "写真を削除", JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
-        if (answer != JOptionPane.OK_OPTION) {
+        Runnable deletion = () -> {
+            List<Long> ids = photos.stream().map(Photo::id).toList();
+            tasks.deletePhotos(ids, () -> {
+                inspectorPhoto = null;
+                inspector.show(null);
+                refreshAll();
+            });
+        };
+        if (!LibrarySettings.confirmDelete()) {
+            deletion.run();
             return;
         }
-        List<Long> ids = photos.stream().map(Photo::id).toList();
-        tasks.deletePhotos(ids, () -> {
-            inspectorPhoto = null;
-            inspector.show(null);
-            refreshAll();
-        });
+        String description = photos.size() > 1 ? photos.size() + " 枚の写真をライブラリから削除します。" : photos.get(0).fileName() + " をライブラリから削除します。";
+        confirmPhotoDeletion("写真を削除", description + "\n写真ファイル自体は削除されません。", photos, deletion);
     }
 
     /** Removes the original files as well as their catalog entries. Cannot be undone. */
@@ -2307,15 +2336,8 @@ public final class MainWindow extends JFrame {
         if (photos.isEmpty()) {
             return;
         }
-        String description = photos.size() > 1 ? photos.size() + " 枚の画像ファイルをディスクから完全に削除します。"
-                : photos.get(0).fileName() + " をディスクから完全に削除します。";
-        int answer = JOptionPane
-                .showConfirmDialog(this, description + "\n\nこの操作は取り消せません。ライブラリからも削除されます。", "ディスクから削除", JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (answer != JOptionPane.OK_OPTION) {
-            return;
-        }
         // File deletion and the batch catalog delete both run on the task thread.
-        tasks.deleteFromDisk(photos, result -> {
+        Runnable deletion = () -> tasks.deleteFromDisk(photos, result -> {
             int deleted = result == null ? 0 : result.deleted();
             int failed = result == null ? photos.size() : result.failed();
             inspectorPhoto = null;
@@ -2323,6 +2345,95 @@ public final class MainWindow extends JFrame {
             refreshAll();
             statusMessage.setText(failed == 0 ? deleted + " 枚をディスクから削除しました" : deleted + " 枚を削除し、" + failed + " 枚は削除できませんでした");
         });
+        if (!LibrarySettings.confirmDelete()) {
+            deletion.run();
+            return;
+        }
+        String description = photos.size() > 1 ? photos.size() + " 枚の画像ファイルをディスクから完全に削除します。"
+                : photos.get(0).fileName() + " をディスクから完全に削除します。";
+        confirmPhotoDeletion("ディスクから削除", description + "\nこの操作は取り消せません。ライブラリからも削除されます。", photos, deletion);
+    }
+
+    /**
+     * Shows the styled delete confirmation over the main window. The deletion runs only when the
+     * user confirms; callers run it directly when confirmation is switched off.
+     */
+    private void confirmPhotoDeletion(String title, String message, List<Photo> photos, Runnable deletion) {
+        // Explicit gaps keep the rhythm even when the message wraps to a different line count:
+        // 12 above each block, 3 under the list caption, and the dialog's own 4 before the buttons.
+        JPanel content = new JPanel(new MigLayout("insets 0, gap 0 0, wrap 1", "[grow,fill]"));
+        content.setOpaque(false);
+
+        ARXWrapLabel note = new ARXWrapLabel().font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED);
+        note.setSource(message);
+        // Prime the wrap width inside the 460px dialog (20px panel padding on each side) so the
+        // label reports its real height before the dialog measures itself; otherwise it is measured
+        // as if every word took a line of its own and the panel ends up far taller than its content.
+        note.setSize(420, 1);
+        note.setSize(420, note.getPreferredSize().height);
+        content.add(note, "growx, wmin 0");
+
+        DefaultListModel<String> names = new DefaultListModel<>();
+        photos.stream().map(Photo::fileName).forEach(names::addElement);
+        JList<String> targets = new JList<>(names);
+        int rows = Math.min(6, Math.max(3, photos.size()));
+        Font cellFont = Theme.font(Font.PLAIN, 13);
+        int cellHeight = targets.getFontMetrics(cellFont).getHeight() + 14;
+        targets.setVisibleRowCount(rows);
+        targets.setFixedCellHeight(cellHeight);
+        targets.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        targets.setFocusable(false);
+        targets.setBackground(Theme.SIDEBAR);
+        targets.setCellRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focused) {
+                JLabel cell = (JLabel) super.getListCellRendererComponent(list, value, index, false, false);
+                cell.setFont(cellFont);
+                cell.setBackground(Theme.SIDEBAR);
+                cell.setForeground(Theme.TEXT);
+                cell.setBorder(BorderFactory.createEmptyBorder(7, 10, 7, 10));
+                return cell;
+            }
+        });
+        ARXScrollPane listScroll = new ARXScrollPane(targets);
+        listScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
+        listScroll.setBackground(Theme.SIDEBAR);
+        // A long file name must not widen the dialog: the list keeps a narrow preferred width and
+        // only its height follows the row count, while MigLayout grows it to the dialog's width.
+        listScroll.setPreferredSize(new Dimension(200, rows * cellHeight + 2));
+
+        JPanel listBox = new JPanel(new MigLayout("insets 0, gap 0 0, wrap 1", "[grow,fill]"));
+        listBox.setOpaque(false);
+        listBox.add(new ARXLabel("削除する写真").font(Theme.font(Font.BOLD, 12)).color(Theme.MUTED), "wmin 0");
+        listBox.add(listScroll, "growx, wmin 0, gaptop 3");
+        content.add(listBox, "growx, wmin 0, gaptop 12");
+
+        // The choice is kept only when the user actually deletes; cancelling leaves the setting as
+        // it was, so an accidental tick cannot turn every future confirmation off.
+        ARXCheckBox neverAsk = new ARXCheckBox("今後、削除時に問い合わせをしない").font(Theme.font(Font.PLAIN, 12));
+        neverAsk.setOpaque(false);
+        content.add(neverAsk, "growx, wmin 0, gaptop 12");
+        Runnable confirmed = () -> {
+            if (neverAsk.isSelected()) {
+                LibrarySettings.get().confirmDelete.set(false);
+            }
+            deletion.run();
+        };
+
+        if (photoDeleteConfirmation != null && photoDeleteConfirmation.isShowing()) {
+            photoDeleteConfirmation.closeImmediately();
+        }
+        photoDeleteConfirmation = new ARXDialog(this, content).title(title)
+                .icon(Icons.of("mdi:trash-can", 18, Theme.DANGER))
+                .topAligned().gap(4).size(460, -1)
+                .confirm("削除", Icons.foreground("mdi:trash-can", 16), confirmed)
+                .confirmVariant(ARXButton.Variant.DANGER)
+                // Cancelling must be the easy way out of a destructive confirmation.
+                .focusCancellation();
+        photoDeleteConfirmation.show();
+        // Wrapped labels report a different height before and after they get their final width;
+        // recompute the panel bounds once the content has been laid out so no dead space remains.
+        SwingUtilities.invokeLater(photoDeleteConfirmation::relayout);
     }
 
     private void setFavorites(List<Photo> photos, boolean favorite) {

@@ -9,6 +9,7 @@
  */
 package tuatha.de.danaan.file.ui;
 
+import static java.nio.file.StandardWatchEventKinds.*;
 import static tuatha.de.danaan.action.DanaanActions.*;
 
 import java.awt.BorderLayout;
@@ -30,12 +31,16 @@ import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.awt.event.HierarchyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.WatchKey;
+import java.nio.file.WatchService;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -46,6 +51,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -78,6 +84,7 @@ import javax.swing.Scrollable;
 import javax.swing.SortOrder;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 import javax.swing.TransferHandler;
 import javax.swing.UIManager;
 import javax.swing.filechooser.FileSystemView;
@@ -265,6 +272,21 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private long request;
 
+    private boolean listingInProgress;
+
+    private Path watchedFolder;
+
+    private Thread folderWatcher;
+
+    /** Batches bursts of filesystem changes and waits for any pending listing to finish. */
+    private final Timer folderRefresh = new Timer(250, event -> {
+        if (!listingInProgress) {
+            refresh();
+        } else {
+            ((Timer) event.getSource()).restart();
+        }
+    });
+
     /** The scroll offset and selection last seen at a location, kept separately for each tab. */
     private record ViewState(Point scroll, List<Path> selection) {
     }
@@ -295,6 +317,12 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             }
         });
         add(split, "grow, push");
+        folderRefresh.setRepeats(false);
+        addHierarchyListener(event -> {
+            if ((event.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0) {
+                updateFolderWatch();
+            }
+        });
         tabsChanged();
         installKeys();
         installFileDrag();
@@ -1179,6 +1207,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         refresh(selection);
         lastTab = active;
         lastTabLocation = location;
+        updateFolderWatch();
         if (focusFiles) {
             listScroll.getViewport().getView().requestFocusInWindow();
         }
@@ -1627,6 +1656,54 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         refresh(null);
     }
 
+    /** Only the active real folder is watched, even when the file manager is detached. */
+    private void updateFolderWatch() {
+        Path path = isShowing() && lastTabLocation != null ? lastTabLocation.path() : null;
+        Path folder = path != null && path.getFileSystem().equals(FileSystems.getDefault()) ? path : null;
+        if (Objects.equals(folder, watchedFolder)) {
+            return;
+        }
+        folderRefresh.stop();
+        if (folderWatcher != null) {
+            folderWatcher.interrupt();
+            folderWatcher = null;
+        }
+        watchedFolder = folder;
+        if (folder != null) {
+            folderWatcher = Thread.ofVirtual().name("danaan-file-watch").unstarted(() -> watchFolder(folder));
+            folderWatcher.start();
+        }
+    }
+
+    private void watchFolder(Path path) {
+        Thread watcher = Thread.currentThread();
+        try (WatchService service = path.getFileSystem().newWatchService()) {
+            path.register(service, ENTRY_CREATE, ENTRY_DELETE, ENTRY_MODIFY);
+            // Reconcile changes made before registration, including while the file manager was hidden.
+            scheduleFolderRefresh(watcher);
+            while (!watcher.isInterrupted()) {
+                WatchKey key = service.take();
+                key.pollEvents();
+                scheduleFolderRefresh(watcher);
+                if (!key.reset()) {
+                    return;
+                }
+            }
+        } catch (IOException | UnsupportedOperationException ignored) {
+            // An archive file, removed folder or unsupported volume can still be listed manually.
+        } catch (InterruptedException stopped) {
+            watcher.interrupt();
+        }
+    }
+
+    private void scheduleFolderRefresh(Thread watcher) {
+        SwingUtilities.invokeLater(() -> {
+            if (folderWatcher == watcher) {
+                folderRefresh.start();
+            }
+        });
+    }
+
     private void refresh(String selection) {
         // The old listing is still on screen here, so this is the last chance to remember it.
         if (lastTab != null && lastTabLocation != null) {
@@ -1635,6 +1712,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         FileTab active = tabs.active();
         homeReady = false;
         long id = ++request;
+        listingInProgress = active != null;
         if (active == null) {
             entries.clear();
             folderEmpty = false;
@@ -1659,6 +1737,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 if (id != request) {
                     return;
                 }
+                listingInProgress = false;
                 entries.clear();
                 if (found != null) {
                     entries.addAll(found);
@@ -1680,6 +1759,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             if (id != request) {
                 return;
             }
+            listingInProgress = false;
             entries.clear();
             if (found != null) {
                 entries.addAll(found);
@@ -2442,11 +2522,11 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             sizeHeading.setHorizontalAlignment(SwingConstants.CENTER);
             getColumnModel().getColumn(2).setHeaderRenderer(sizeHeading);
             RecentCellRenderer recent = new RecentCellRenderer();
-            RecentCellRenderer recentSize = new RecentCellRenderer();
-            recentSize.setHorizontalAlignment(SwingConstants.RIGHT);
+            SizeCellRenderer size = new SizeCellRenderer();
+            DateCellRenderer date = new DateCellRenderer();
             getColumnModel().getColumn(1).setCellRenderer(recent);
-            getColumnModel().getColumn(2).setCellRenderer(recentSize);
-            getColumnModel().getColumn(3).setCellRenderer(recent);
+            getColumnModel().getColumn(2).setCellRenderer(size);
+            getColumnModel().getColumn(3).setCellRenderer(date);
         }
 
         void dragStart(FileDragStart start) {
@@ -2553,7 +2633,12 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
         @Override
         public Class<?> getColumnClass(int column) {
-            return column == 0 ? javax.swing.Icon.class : String.class;
+            return switch (column) {
+            case 0 -> javax.swing.Icon.class;
+            // Raw values keep the row sorter numeric instead of comparing formatted text.
+            case 2, 3 -> Long.class;
+            default -> String.class;
+            };
         }
 
         @Override
@@ -2562,8 +2647,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             return switch (column) {
             case 0 -> iconFor(entry, 16);
             case 1 -> entry.name();
-            case 2 -> entry.directory() ? "" : humanSize(entry.size());
-            case 3 -> date(entry.modified());
+            case 2 -> entry.directory() ? null : entry.size();
+            case 3 -> entry.modified();
             default -> null;
             };
         }
@@ -2703,8 +2788,28 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
     }
 
+    /** Formats the row sorter's raw byte count; directories keep their size cell blank. */
+    private static final class SizeCellRenderer extends RecentCellRenderer {
+        SizeCellRenderer() {
+            setHorizontalAlignment(SwingConstants.RIGHT);
+        }
+
+        @Override
+        protected void setValue(Object value) {
+            setText(value instanceof Number number ? humanSize(number.longValue()) : "");
+        }
+    }
+
+    /** Formats the row sorter's raw timestamp, leaving entries without one blank. */
+    private static final class DateCellRenderer extends RecentCellRenderer {
+        @Override
+        protected void setValue(Object value) {
+            setText(value instanceof Number number && number.longValue() > 0 ? date(number.longValue()) : "");
+        }
+    }
+
     /** Emphasises files modified within the last 24 hours. */
-    private static final class RecentCellRenderer extends DefaultTableCellRenderer {
+    private static class RecentCellRenderer extends DefaultTableCellRenderer {
         @Override
         public Component getTableCellRendererComponent(javax.swing.JTable table, Object value, boolean selected,
                 boolean focused, int row, int column) {

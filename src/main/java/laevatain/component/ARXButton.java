@@ -11,11 +11,16 @@ package laevatain.component;
 
 import static laevatain.preference.Theme.Key.*;
 
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Insets;
+import java.awt.RenderingHints;
 import java.awt.event.HierarchyEvent;
+import java.awt.geom.RoundRectangle2D;
 
 import javax.swing.Icon;
 import javax.swing.JButton;
@@ -59,7 +64,7 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
 
     private static final double TEXT_CONTRAST = 4.5;
 
-    private final Variant variant;
+    private Variant variant;
 
     /** -1 follows the theme; a non-negative value overrides the corner diameter in pixels. */
     private int arc = -1;
@@ -139,11 +144,13 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
             @Override
             public void focusGained(java.awt.event.FocusEvent event) {
                 applyStyle();
+                repaint();
             }
 
             @Override
             public void focusLost(java.awt.event.FocusEvent event) {
                 applyStyle();
+                repaint();
             }
         });
         addHierarchyListener(event -> {
@@ -179,6 +186,18 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         setOpaque(false);
         arc(PILL_ARC);
         return minWidth(minWidth);
+    }
+
+    /** Changes the button's role, e.g. to paint a destructive action in the danger colours. */
+    public ARXButton variant(Variant variant) {
+        this.variant = variant;
+        applyStyle();
+        return this;
+    }
+
+    /** @return the role whose colours this button paints with. */
+    public Variant variant() {
+        return variant;
     }
 
     /**
@@ -330,7 +349,7 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
             padding = new Insets(padding.top, Math.max(padding.left, horizontalPadding), padding.bottom,
                     Math.max(padding.right, horizontalPadding));
         }
-        border(new FlatLineBorder(padding, fill, 0, arc >= 0 ? arc : UIManager.getInt("Button.arc")));
+        border(new FlatLineBorder(padding, fill, 0, themeArc()));
     }
 
     @Override
@@ -339,6 +358,45 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         if (variant != null) {
             applyStyle();
         }
+    }
+
+    /**
+     * Paints a ring inside the outline while the button holds focus, so keyboard users can see
+     * where they are. The theme's focus colour is used, except that a danger button keeps its
+     * error hue rather than switching to the accent.
+     */
+    @Override
+    protected void paintComponent(Graphics graphics) {
+        super.paintComponent(graphics);
+        if (!isFocusOwner()) {
+            return;
+        }
+        Graphics2D g = (Graphics2D) graphics.create();
+        try {
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+            g.setColor(focusRing());
+            g.setStroke(new BasicStroke(1.2f));
+            float inset = 3f;
+            float width = Math.max(0, getWidth() - 2 * inset - 1);
+            float height = Math.max(0, getHeight() - 2 * inset - 1);
+            float diameter = Math.max(0, Math.min(themeArc() - 2f, height));
+            g.draw(new RoundRectangle2D.Float(inset, inset, width, height, diameter, diameter));
+        } finally {
+            g.dispose();
+        }
+    }
+
+    /** The colour of the focus ring: the role's focus hue, or its accent when the theme has none. */
+    private Color focusRing() {
+        boolean danger = variant == Variant.DANGER;
+        Color ring = UIManager.getColor(danger ? "Component.error.focusedBorderColor" : "Button.focusedBorderColor");
+        return ring != null ? ring : (danger ? Theme.DANGER : Theme.ACCENT_DARK);
+    }
+
+    /** The corner diameter the theme uses for buttons, honouring an explicit {@link #arc(int)}. */
+    private int themeArc() {
+        return arc >= 0 ? arc : UIManager.getInt("Button.arc");
     }
 
     private Color fillAgainst(Color surface) {

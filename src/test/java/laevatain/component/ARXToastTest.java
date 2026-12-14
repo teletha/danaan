@@ -12,11 +12,16 @@ package laevatain.component;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Insets;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import javax.swing.JLabel;
@@ -90,7 +95,7 @@ class ARXToastTest {
 
     /** A caller which hands the toast per-item lines gets a toggle which expands them. */
     @Test
-    void detailsExpandIntoOneLinePerItem() throws Exception {
+    void detailsExpandWithoutWaitingForTheSnapshotOnTheEdt() throws Exception {
         JRootPane root = new JRootPane();
         Task<Void> task = Task.run("Copy", context -> {
             context.item("currently-moving.bin");
@@ -99,6 +104,8 @@ class ARXToastTest {
         List<ARXToast.Detail> details = List.of(new ARXToast.Detail("slow.bin", "1.0 MB / 4.0 MB", 40,
                 ARXToast.Detail.State.MOVING), new ARXToast.Detail("quick.bin", "0 B / 2.0 MB", 0,
                 ARXToast.Detail.State.WAITING));
+        CountDownLatch snapshotStarted = new CountDownLatch(1);
+        CountDownLatch releaseSnapshot = new CountDownLatch(1);
         AtomicReference<ARXToast> shown = new AtomicReference<>();
         try {
             SwingUtilities.invokeAndWait(() -> {
@@ -106,27 +113,53 @@ class ARXToastTest {
                 root.doLayout();
                 ARXToast toast = new ARXToast(root.getContentPane()).display(ARXToast.Display.WINDOW);
                 shown.set(toast);
-                toast.show(task, "ファイルをコピー中", () -> details);
+                toast.show(task, "ファイルをコピー中", () -> {
+                    snapshotStarted.countDown();
+                    try {
+                        return releaseSnapshot.await(10, TimeUnit.SECONDS) ? details : List.of();
+                    } catch (InterruptedException stopped) {
+                        Thread.currentThread().interrupt();
+                        return List.of();
+                    }
+                });
             });
-            AtomicReference<Integer> rows = new AtomicReference<>(0);
-            SwingUtilities.invokeAndWait(() -> {
+            FutureTask<Void> expand = new FutureTask<>(() -> {
                 ARXButton toggle = findText(root.getLayeredPane(), "詳細");
                 assertNotNull(toggle, "a task with details should offer them");
                 assertFalse(rowShown(root, "slow.bin"), "the rows start folded away");
                 toggle.doClick();
-                rows.set(countRows(root));
+                return null;
             });
+            SwingUtilities.invokeLater(expand);
+            assertTrue(snapshotStarted.await(5, TimeUnit.SECONDS));
+            expand.get(5, TimeUnit.SECONDS);
 
-            assertEquals(2, rows.get().intValue(), "one line per item");
-            assertEquals("閉じる", findText(root.getLayeredPane(), "閉じる").getText());
+            releaseSnapshot.countDown();
+            awaitRows(root, 2);
 
-            SwingUtilities.invokeAndWait(() -> findText(root.getLayeredPane(), "閉じる").doClick());
-            assertEquals(0, countRows(root));
+            SwingUtilities.invokeAndWait(() -> {
+                findText(root.getLayeredPane(), "閉じる").doClick();
+                assertEquals(0, countRows(root));
+            });
         } finally {
+            releaseSnapshot.countDown();
             if (shown.get() != null) {
                 SwingUtilities.invokeAndWait(shown.get()::close);
             }
         }
+    }
+
+    private static void awaitRows(JRootPane root, int expected) throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        while (System.nanoTime() < deadline) {
+            FutureTask<Integer> rows = new FutureTask<>(() -> countRows(root));
+            SwingUtilities.invokeLater(rows);
+            if (rows.get(5, TimeUnit.SECONDS) == expected) {
+                return;
+            }
+            Thread.sleep(20);
+        }
+        fail("Expected " + expected + " visible detail rows");
     }
 
     /** Counts the item names which are visible right now in the expanded area. */

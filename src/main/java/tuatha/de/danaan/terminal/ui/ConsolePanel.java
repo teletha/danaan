@@ -143,7 +143,7 @@ public final class ConsolePanel extends JPanel {
         split.setDividerLocation(WindowSettings.sidebarDivider());
         add(split, "grow, push");
         processPoll = new Timer(1000, event -> {
-            updateProcessBadges();
+            pollProcessBadges();
             pollActivity();
         });
         activityAnimation = new Timer(80, event -> animateActivity());
@@ -171,7 +171,7 @@ public final class ConsolePanel extends JPanel {
         }
         processPoll.start();
         activityAnimation.start();
-        updateProcessBadges();
+        pollProcessBadges();
         pollActivity();
         clearUnread(active);
     }
@@ -208,39 +208,32 @@ public final class ConsolePanel extends JPanel {
         super.removeNotify();
     }
 
-    /** Shows which tabs run opencode by polling the shell process tree once a second. */
-    private void updateProcessBadges() {
-        long now = System.currentTimeMillis();
-        boolean changed = false;
-        for (ConsoleTab tab : List.copyOf(tabs)) {
-            if (tab.surface == null) {
-                // A restored tab which was not selected yet keeps its saved opencode state.
-                continue;
+    private void pollProcessBadges() {
+        for (ConsoleTab tab : tabs) {
+            if (tab.surface != null) {
+                tab.surface.pollOpenCode();
             }
-            boolean running = tab.surface.isRunning(RUNNING_PROGRAM);
-            if (!running && tab.opencode && now < tab.opencodeGraceUntil) {
-                // The restored shell is still starting the program.
-                continue;
-            }
-            if (running) {
-                tab.opencodeGraceUntil = 0;
-            }
-            if (running == tab.opencode) {
-                continue;
-            }
-            tab.opencode = running;
-            if (!running) {
-                tab.opencodeSession = null;
-                tab.busy = false;
-            } else {
-                tab.busy = activeDirectories.contains(OpenCodeStatus.directoryKey(tab.directory));
-            }
-            updateTabAppearance(tab);
-            changed = true;
         }
-        if (changed) {
-            save();
+    }
+
+    /** Applies a process check to the tab on the event dispatch thread. */
+    private void updateProcessBadge(ConsoleTab tab, boolean running) {
+        if (!tabs.contains(tab) || !running && tab.opencode && System.currentTimeMillis() < tab.opencodeGraceUntil) {
+            return;
         }
+        if (running) {
+            tab.opencodeGraceUntil = 0;
+        }
+        if (running == tab.opencode) {
+            return;
+        }
+        tab.opencode = running;
+        if (!running) {
+            tab.opencodeSession = null;
+        }
+        tab.busy = running && activeDirectories.contains(OpenCodeStatus.directoryKey(tab.directory));
+        updateTabAppearance(tab);
+        save();
     }
 
     /** Refreshes the process state and persists it before the application exits. */
@@ -249,8 +242,10 @@ public final class ConsolePanel extends JPanel {
             // The saved rail has not been loaded yet: writing the empty in-memory list would erase it.
             return;
         }
-        updateProcessBadges();
         for (ConsoleTab tab : tabs) {
+            if (tab.surface != null) {
+                updateProcessBadge(tab, tab.surface.isRunning(RUNNING_PROGRAM));
+            }
             if (tab.opencode && tab.surface != null) {
                 String session = OpenCodeSessions.latest(tab.directory);
                 if (session != null) {
@@ -416,6 +411,7 @@ public final class ConsolePanel extends JPanel {
         TerminalSurface surface = tab.surface;
         if (surface == null) {
             TerminalSurface created = new TerminalSurface(tab.directory);
+            created.onOpenCodeStatus(running -> updateProcessBadge(tab, running));
             created.onDirectoryChange(current -> updateDirectory(tab, current));
             created.onActivate(title -> showSurface(created, title));
             created.onUnread(title -> notificationUnread(tab, title));
