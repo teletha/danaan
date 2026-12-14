@@ -30,6 +30,14 @@ public interface ViewerListener {
     }
 
     /**
+     * Called when the viewer asks for an AI edit of the photo on screen.
+     *
+     * @param photo the displayed photo
+     */
+    default void onAiEdit(Photo photo) {
+    }
+
+    /**
      * Called when a photo's favorite flag changes.
      *
      * @param photo the updated photo

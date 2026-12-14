@@ -137,6 +137,7 @@ import tuatha.de.danaan.media.store.LibraryTasks;
 import tuatha.de.danaan.media.ui.DanbooruDialog;
 import tuatha.de.danaan.media.ui.PhotoDeleteDialog;
 import tuatha.de.danaan.media.ui.PhotoGrid;
+import tuatha.de.danaan.media.ui.AiEditDialog;
 import tuatha.de.danaan.media.ui.PhotoInspector;
 import tuatha.de.danaan.media.ui.ScanFoldersDialog;
 import tuatha.de.danaan.media.ui.Sidebar;
@@ -1003,6 +1004,11 @@ public final class MainWindow extends JFrame {
         ARXButton slideshow = new ARXButton("スライドショー", Icons.play(13, Theme.MUTED), ARXButton.Variant.SECONDARY, this::openSlideshow);
         slideshow.setFont(Theme.font(Font.PLAIN, 12));
         bar.add(slideshow);
+        bar.add(Box.createHorizontalStrut(6));
+        ARXButton aiEdit = new ARXButton("AI編集", Icons.pencil(13, Theme.MUTED), ARXButton.Variant.SECONDARY, this::aiEditSelected);
+        aiEdit.setFont(Theme.font(Font.PLAIN, 12));
+        aiEdit.setToolTipText("選択した写真をAIで編集する");
+        bar.add(aiEdit);
         bar.add(Box.createHorizontalStrut(6));
         inspectorButton = new ARXButton("情報", Icons.of("mdi:information", 15, Theme.MUTED), ARXButton.Variant.SECONDARY, this::toggleInspector);
         inspectorButton.setFont(Theme.font(Font.PLAIN, 12));
@@ -2232,6 +2238,9 @@ public final class MainWindow extends JFrame {
                     .action(() -> setFavorites(targets, !photo.favorite()));
             m.separator();
             m.menu("Danbooruから収集", Icons.image()).action(() -> openDanbooru(suggestedTag(photo)));
+            m.menu("AI編集…", Icons.pencil(14, Theme.MUTED))
+                    .disableWhen(photo.isVideo())
+                    .action(() -> showAiEditDialog(photo));
             // Either theme can take the picture; the terminal follows the preference at once.
             boolean background = canUseAsConsoleBackground(photo);
             m.menu(I.translate("Set as console background (light)"), Icons.sun())
@@ -2464,6 +2473,11 @@ public final class MainWindow extends JFrame {
             }
 
             @Override
+            public void onAiEdit(Photo photo) {
+                showAiEditDialog(photo);
+            }
+
+            @Override
             public void onClose(Photo lastViewed) {
                 // Leave the grid focused on, and scrolled to, the photo that was on screen when the
                 // viewer closed rather than the one it was opened with.
@@ -2483,6 +2497,37 @@ public final class MainWindow extends JFrame {
                         .query(() -> tasks.library().playbackPositions(), grid::setPlaybackPositions));
             }
         };
+    }
+
+    /** Opens the AI editor for the photo selected in the grid. */
+    private void aiEditSelected() {
+        Photo lead = grid.selectedPhoto();
+        if (lead == null) {
+            new ARXToast(this).show(ARXToast.Severity.INFO, "AI編集", "編集する写真を選択してください");
+            return;
+        }
+        if (lead.isVideo()) {
+            new ARXToast(this).show(ARXToast.Severity.INFO, "AI編集", "動画はAI編集できません");
+            return;
+        }
+        showAiEditDialog(lead);
+    }
+
+    /**
+     * Opens the AI editor for one photo. A finished edit is saved beside the original and the
+     * folder is rescanned, so the copy shows up in the grid without a manual import.
+     *
+     * @param photo the photo to edit
+     */
+    private void showAiEditDialog(Photo photo) {
+        if (photo == null) {
+            return;
+        }
+        BufferedImage preview = photo.catalogued() ? cache.get(photo.id(), photo.modifiedAt()) : null;
+        AiEditDialog.show(activityWindow(sidebarSplit), photo, preview, saved -> {
+            scanner.scanFolder(photo.folderId());
+            new ARXToast(this).show(ARXToast.Severity.SUCCESS, "AI編集", "編集した画像を保存しました: " + saved.getFileName());
+        });
     }
 
     /**

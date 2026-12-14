@@ -30,7 +30,7 @@ import laevatain.preference.Theme;
 import tuatha.de.danaan.util.FileIcons;
 
 /** The small floating card which follows the pointer while files are dragged. */
-final class FileDragImage {
+public final class FileDragImage {
 
     private static final int HEIGHT = 52;
 
@@ -43,7 +43,7 @@ final class FileDragImage {
     private FileDragImage() {
     }
 
-    static Image create(List<Path> paths) {
+    public static Image create(List<Path> paths) {
         if (paths.isEmpty()) {
             return null;
         }

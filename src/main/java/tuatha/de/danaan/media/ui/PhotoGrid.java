@@ -26,6 +26,7 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.awt.event.InputEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
@@ -56,6 +57,7 @@ import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
+import javax.swing.TransferHandler;
 
 import laevatain.api.ComponentHelper;
 import laevatain.component.ARXContextMenu;
@@ -174,6 +176,18 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
 
     private int hoverIndex = -1;
 
+    /** Where a left press on a thumbnail started, used to recognise a drag-out gesture. */
+    private Point dragStart;
+
+    /**
+     * A thumbnail pressed inside a multi-selection; a plain click collapses the selection on
+     * release, while a drag keeps all of it.
+     */
+    private int pendingCollapse = -1;
+
+    /** Movement in pixels which turns a press into a drag. */
+    private static final int DRAG_THRESHOLD = 4;
+
     /**
      * A refresh is still loading the view; the empty hint would only flash before it arrives.
      * Starts true because the first view is loaded asynchronously after the window is built.
@@ -286,6 +300,8 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             @Override
             public void mousePressed(MouseEvent event) {
                 requestFocusInWindow();
+                dragStart = null;
+                pendingCollapse = -1;
                 SortHit sortHit = sortHitAt(event.getPoint());
                 if (sortHit != null && SwingUtilities.isLeftMouseButton(event)) {
                     showSortMenu(sortHit, event.getPoint());
@@ -311,6 +327,8 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
                 if (index >= 0) {
                     boolean popup = SwingUtilities.isRightMouseButton(event) || event.isPopupTrigger();
                     boolean control = event.isControlDown() || event.isMetaDown();
+                    // Only a left press on a thumbnail can become a drag to another application.
+                    dragStart = SwingUtilities.isLeftMouseButton(event) ? event.getPoint() : null;
                     if (popup && selectedIndices.contains(index)) {
                         // Clicking a already-selected item with the right button must keep the
                         // whole selection so the context menu can act on all of it.
@@ -319,6 +337,13 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
                     } else if (control && !popup) {
                         toggleIndex(index);
                         anchorIndex = index;
+                    } else if (!popup && selectedIndices.size() > 1 && selectedIndices.contains(index)) {
+                        // Keep the multi-selection so dragging one of its photos carries all of
+                        // them; a plain click without a drag collapses it on release.
+                        pendingCollapse = index;
+                        selectedIndex = index;
+                        anchorIndex = index;
+                        repaint();
                     } else {
                         selectIndex(index, true);
                         anchorIndex = index;
@@ -328,6 +353,15 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
                     }
                 } else if (SwingUtilities.isLeftMouseButton(event)) {
                     clearSelection();
+                }
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent event) {
+                dragStart = null;
+                if (pendingCollapse >= 0) {
+                    selectIndex(pendingCollapse, true);
+                    pendingCollapse = -1;
                 }
             }
 
@@ -342,6 +376,29 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             }
         });
         addMouseMotionListener(new MouseAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent event) {
+                Point start = dragStart;
+                if (start == null) {
+                    return;
+                }
+                if ((event.getModifiersEx() & InputEvent.BUTTON1_DOWN_MASK) == 0) {
+                    dragStart = null;
+                    return;
+                }
+                if (Math.abs(event.getX() - start.x) < DRAG_THRESHOLD && Math.abs(event.getY() - start.y) < DRAG_THRESHOLD) {
+                    return;
+                }
+                // The gesture is a drag, not a click: keep any multi-selection and hand the files
+                // to the desktop so another application can accept them.
+                dragStart = null;
+                pendingCollapse = -1;
+                TransferHandler handler = getTransferHandler();
+                if (handler != null) {
+                    handler.exportAsDrag(PhotoGrid.this, event, TransferHandler.COPY);
+                }
+            }
+
             @Override
             public void mouseMoved(MouseEvent event) {
                 if (sortHitAt(event.getPoint()) != null) {
@@ -378,6 +435,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             }
         });
         addMouseWheelListener(this::handleMouseWheel);
+        setTransferHandler(new PhotoDragTransferHandler(this::selectedPhotos));
         installKeys();
         InspectorSupport.register(this);
     }

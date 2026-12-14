@@ -159,6 +159,8 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
 
     private final JButton slideshowStop = button(null, "スライドショー停止");
 
+    private final JButton aiEdit = button(Icons.pencil(15, Color.WHITE), "AI編集");
+
     private final ARXWrapLabel toast = new ARXWrapLabel();
 
     private final JPanel toastHost = new JPanel(new BorderLayout()) {
@@ -375,6 +377,8 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         PRESENTATION.registerTooltip(slideshowStop, ActionId.VIEWER_STOP_SLIDESHOW);
         slideshowPlay.addActionListener(event -> togglePlayback());
         slideshowStop.addActionListener(event -> performStopSlideshow());
+        PRESENTATION.registerTooltip(aiEdit, ActionId.VIEWER_AI_EDIT);
+        aiEdit.addActionListener(event -> requestAiEdit());
         ARXFlexPanel slideshow = new ARXFlexPanel().gap(6);
         slideshow.setOpaque(false);
         slideshow.add(slideshowPlay);
@@ -383,6 +387,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         imageBottom.setOpaque(true);
         imageBottom.setBackground(Theme.VIEWER);
         imageBottom.add(slideshow);
+        imageBottom.add(aiEdit);
         // The name takes the leftover room and truncates, so a long file name never pushes the
         // other fields around; they stay pinned to the right edge.
         imageBottom.add(metadataName, "growx, pushx, wmin 0");
@@ -508,6 +513,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
                         listener.onDelete(photo);
                     }
                 })
+                .bind(ActionId.VIEWER_AI_EDIT, this::requestAiEdit)
                 .bind(ActionId.VIEWER_PLAY_PAUSE, this::togglePlayback)
                 .bind(ActionId.VIEWER_STOP_SLIDESHOW, this::performStopSlideshow)
                 .bind(ActionId.VIEWER_ZOOM_IN, () -> content.zoomBy(1.18))
@@ -659,6 +665,13 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         }
     }
 
+    /** Asks the owner to open the AI editor for the photo on screen. */
+    private void requestAiEdit() {
+        if (photo != null && !photo.isVideo()) {
+            listener.onAiEdit(photo);
+        }
+    }
+
     private void updateOverlay() {
         boolean present = photo != null;
         metadataName.setText(present ? photo.fileName() : "");
@@ -671,6 +684,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         metadataCaptured.setText(present ? photo.capturedLabel() : "");
         metadataCaptured.setVisible(present);
         boolean video = content == videos;
+        aiEdit.setVisible(!video);
         imageBottom.setVisible(!video);
         videos.controls().setVisible(video && videos.ready());
         overlay.revalidate();

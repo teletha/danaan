@@ -1524,11 +1524,10 @@ final class TerminalSurface extends JPanel {
                     g.setColor(new Color(defaultBackground));
                     g.fillRect(0, 0, getWidth(), getHeight());
                 } else {
-                    // Contain leaves transparent margins; paint the terminal colour below them.
-                    if (backgroundFit == ConsoleSettings.Fit.CONTAIN) {
-                        g.setColor(new Color(defaultBackground));
-                        g.fillRect(0, 0, getWidth(), getHeight());
-                    }
+                    // Transparent pixels in the picture show the terminal colour, never black; the
+                    // contain fit also leaves transparent margins around the picture.
+                    g.setColor(new Color(defaultBackground));
+                    g.fillRect(0, 0, getWidth(), getHeight());
                     g.drawImage(picture, 0, 0, null);
                     // Dim the picture in the letterbox around the grid so it matches the cells.
                     Shape clip = g.getClip();

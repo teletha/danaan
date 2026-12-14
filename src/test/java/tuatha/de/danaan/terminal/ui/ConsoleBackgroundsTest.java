@@ -179,8 +179,29 @@ class ConsoleBackgroundsTest {
     }
 
     @Test
-    void containCentersTheWholePictureAndLeavesTransparentMargins() {
-        BufferedImage source = new BufferedImage(200, 100, BufferedImage.TYPE_INT_RGB);
+    void coverKeepsTransparentPixelsTransparent() {
+        BufferedImage source = new BufferedImage(200, 100, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = source.createGraphics();
+        try {
+            graphics.setColor(Color.RED);
+            graphics.fillRect(0, 0, 100, 100);
+            graphics.setComposite(AlphaComposite.Clear);
+            graphics.fillRect(100, 0, 100, 100);
+        } finally {
+            graphics.dispose();
+        }
+
+        BufferedImage covered = ConsoleBackgrounds.cover(source, 160, 90, .5f, .5f);
+
+        assertNotNull(covered);
+        assertTrue(covered.getColorModel().hasAlpha());
+        assertTrue(ImageTransforms.hasTransparency(covered));
+        // The transparent half must stay transparent instead of being flattened to black.
+        assertEquals(0, covered.getRGB(150, 45) >>> 24);
+    }
+
+    @Test
+    void containCentersTheWholePictureAndLeavesTransparentMargins() {        BufferedImage source = new BufferedImage(200, 100, BufferedImage.TYPE_INT_RGB);
         Graphics2D graphics = source.createGraphics();
         try {
             graphics.setColor(Color.RED);

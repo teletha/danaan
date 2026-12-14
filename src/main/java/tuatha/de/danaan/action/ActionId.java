@@ -110,6 +110,7 @@ public enum ActionId implements ActionDefinition {
     VIEWER_NEXT(ActionCategory.NAVIGATION, ActionSurface.VIEWER, "Next item", "RIGHT"),
     VIEWER_CLOSE(ActionCategory.VIEWER, ActionSurface.VIEWER, "Close viewer", "ESCAPE"),
     VIEWER_DELETE(ActionCategory.VIEWER, ActionSurface.VIEWER, "Delete photo", "DELETE"),
+    VIEWER_AI_EDIT(ActionCategory.VIEWER, ActionSurface.VIEWER, "Edit with AI"),
     VIEWER_PLAY_PAUSE(ActionCategory.VIEWER, ActionSurface.VIEWER, "Play or pause", "SPACE", "K", "P"),
     VIEWER_STOP_SLIDESHOW(ActionCategory.VIEWER, ActionSurface.VIEWER, "Stop slideshow"),
     VIEWER_ZOOM_IN(ActionCategory.VIEWER, ActionSurface.VIEWER, "Zoom in", "PLUS", "ADD"),

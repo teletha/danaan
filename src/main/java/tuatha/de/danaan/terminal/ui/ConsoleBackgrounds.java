@@ -134,10 +134,11 @@ public final class ConsoleBackgrounds {
     }
 
     /**
-     * Scales the picture to cover the target and anchors the cropped overflow.
-     *
-     * @param xAnchor 0 keeps the left edge, 0.5 centres and 1 keeps the right edge
-     * @param yAnchor 0 keeps the top edge, 0.5 centres and 1 keeps the bottom edge
+     * Scales the picture to cover the target, centring the cropped overflow.
+     * <p>
+     * The result keeps its alpha channel so transparent pixels let the terminal colour below show
+     * through instead of turning black.
+     * </p>
      */
     public static BufferedImage cover(BufferedImage image, int width, int height, float xAnchor, float yAnchor) {
         int imageWidth = image.getWidth(), imageHeight = image.getHeight();
@@ -148,7 +149,7 @@ public final class ConsoleBackgrounds {
         int drawWidth = (int) Math.ceil(imageWidth * scale), drawHeight = (int) Math.ceil(imageHeight * scale);
         int x = Math.round((width - drawWidth) * Math.clamp(xAnchor, 0f, 1f));
         int y = Math.round((height - drawHeight) * Math.clamp(yAnchor, 0f, 1f));
-        return scaled(image, width, height, drawWidth, drawHeight, x, y, BufferedImage.TYPE_INT_RGB);
+        return scaled(image, width, height, drawWidth, drawHeight, x, y, BufferedImage.TYPE_INT_ARGB);
     }
 
     /**

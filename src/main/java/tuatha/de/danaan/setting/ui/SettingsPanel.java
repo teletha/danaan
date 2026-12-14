@@ -78,6 +78,7 @@ import tuatha.de.danaan.AppIcon;
 import tuatha.de.danaan.action.ActionId;
 import tuatha.de.danaan.action.DanaanActions;
 import tuatha.de.danaan.launcher.LauncherWindow;
+import tuatha.de.danaan.setting.AiEditSettings;
 import tuatha.de.danaan.setting.ConsoleSettings;
 import tuatha.de.danaan.setting.DanbooruSettings;
 import tuatha.de.danaan.setting.FileSettings;
@@ -150,6 +151,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     private static final String LIBRARY = "library";
 
+    private static final String AI_EDIT = "aiEdit";
+
     private static final String GIT_MANAGEMENT = "gitManagement";
 
     private static final String SYSTEM = "system";
@@ -208,6 +211,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             launcherSection();
         }
         librarySection();
+        aiEditSection();
         gitManagementSection();
         notificationSection();
         systemSection();
@@ -641,6 +645,19 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .keywords("folder", "folders", "watch", "watched", "manage", "rescan"));
         rows.add(danbooruFolderRow(DanbooruSettings.get()));
         rows.addAll(PreferenceControls.rows(LibrarySettings.get()));
+        section.addCard(rows);
+    }
+
+    /** The AI edit section: the OpenCode command behind text-driven photo edits. */
+    private void aiEditSection() {
+        ARXSettingsPane.Section section = pane.addSection(AI_EDIT, ARXSettingsPane.Text.of("AI edit"), ARXSettingsPane.Text
+                .of("Edit photos with text instructions through OpenCode. The original is never modified."),
+                Icons.pencil(16, Theme.MUTED));
+        List<ARXSettingsPane.Row> rows = new ArrayList<>();
+        rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("API key"), ARXSettingsPane.Text
+                .of("Stored by OpenCode itself. Run opencode auth login in a terminal to set it."),
+                ARXSettingsPane.value("opencode auth login")));
+        rows.addAll(PreferenceControls.rows(AiEditSettings.get()));
         section.addCard(rows);
     }
 
