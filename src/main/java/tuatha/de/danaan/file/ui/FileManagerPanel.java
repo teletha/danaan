@@ -58,7 +58,6 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import javax.swing.Box;
-import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
 import javax.swing.DropMode;
 import javax.swing.Icon;
@@ -115,7 +114,6 @@ import laevatain.component.ARXList;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSplitPane;
 import laevatain.component.ARXTable;
-import laevatain.component.ARXTextArea;
 import laevatain.component.ARXWrapLabel;
 import laevatain.composite.ARXNavList;
 import laevatain.composite.ARXSectionListPanel;
@@ -1555,40 +1553,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private void deleteSelected() {
-        List<Path> paths = selectedPaths();
-        if (paths.isEmpty()) {
+        List<FileBrowser.Entry> selected = selectedEntries();
+        if (selected.isEmpty()) {
             return;
         }
-        JPanel content = new JPanel(new MigLayout("insets 0, gap 12 0, wrap 1", "[grow,fill]"));
-        content.setOpaque(false);
-
-        ARXWrapLabel summary = note(paths.size() + " 件を削除します。この操作は取り消せません。");
-        content.add(summary, "growx, wmin 0");
-
-        ARXTextArea targets = new ARXTextArea(Math.min(8, Math.max(3, paths.size())), 36);
-        targets.setText(String.join("\n", paths.stream().map(Path::toString).toList()));
-        targets.setEditable(false);
-        targets.setFocusable(false);
-        targets.setFont(Theme.font(Font.PLAIN, 13));
-        targets.setBackground(Theme.SIDEBAR);
-        targets.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
-        ARXScrollPane targetScroll = new ARXScrollPane(targets);
-        targetScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
-        targetScroll.setHorizontalScrollBarPolicy(javax.swing.JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-        JPanel listBox = new JPanel(new MigLayout("insets 12 0 0 0, gap 6 0, wrap 1", "[grow,fill]"));
-        listBox.setOpaque(false);
-        listBox.add(new ARXLabel("削除する項目").font(Theme.font(Font.BOLD, 12)).color(Theme.MUTED), "wmin 0");
-        listBox.add(targetScroll, "growx, wmin 0, hmin 90");
-        content.add(listBox, "growx, wmin 0");
-
-        int height = summary.getPreferredSize().height + listBox.getPreferredSize().height;
-        content.setPreferredSize(new Dimension(420, height));
-        content.setMaximumSize(new Dimension(420, height));
-        deleteConfirmation = new ARXDialog(this, content).title("削除").icon(Icons.of("mdi:trash-can", 18, Theme.DANGER))
-                .topAligned().size(460, -1).focusConfirmation()
-                .confirm("削除", Icons.foreground("mdi:trash-can", 16),
-                         () -> startFileTask(operations.deleteTask(paths, (path, error) -> DeleteFailureDialog.choose(this, path, error)), "削除"));
-        deleteConfirmation.show();
+        List<Path> paths = selected.stream().map(FileBrowser.Entry::path).toList();
+        deleteConfirmation = DeleteDialog.show(this, selected,
+                () -> startFileTask(operations.deleteTask(paths,
+                        (path, error) -> DeleteFailureDialog.choose(this, path, error)), "削除"));
     }
 
     private void packSelected() {

@@ -21,9 +21,6 @@ import java.awt.event.ComponentEvent;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -34,15 +31,11 @@ import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
-import javax.swing.JTable;
-import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.Timer;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import javax.swing.table.AbstractTableModel;
-import javax.swing.table.DefaultTableCellRenderer;
 
 import com.formdev.flatlaf.ui.FlatLineBorder;
 
@@ -68,8 +61,6 @@ import tuatha.de.danaan.file.FileTransfer.Status;
 import tuatha.de.danaan.setting.FavoriteFolders;
 import tuatha.de.danaan.setting.RecentDestinations;
 import tuatha.de.danaan.setting.TransferSettings;
-import tuatha.de.danaan.util.FileIcons;
-import tuatha.de.danaan.util.SizeFormat;
 
 /**
  * The copy/move prompt of the file manager, laid out like a settings page: section labels over
@@ -81,8 +72,6 @@ import tuatha.de.danaan.util.SizeFormat;
 final class TransferDialog {
 
     private static final String CHOOSER_KEY = "fileManagerTarget";
-
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm");
 
     /** The outcome of resolving the typed destination path. */
     private record Parsed(Path destination, String problem, boolean createFolder) {
@@ -125,11 +114,8 @@ final class TransferDialog {
     private SwingWorker<Calculation, Void> calculation;
 
     /** The latest planned rows, shown in the file list. */
-    private List<Row> currentRows = List.of();
-
-    private final TransferModel model = new TransferModel();
-
     private ARXScrollPane tableScroll;
+    private final TargetFilesTable targetTable = new TargetFilesTable();
 
     private boolean submitted;
 
@@ -190,21 +176,7 @@ final class TransferDialog {
         destinationControl.add(subLabel("最近使用した場所"), "growx, wmin 0, gaptop 4");
         destinationControl.add(tagStrip(recentTags()), "growx, wmin 0");
 
-        JTable table = new JTable(model);
-        table.setRowHeight(28);
-        table.setShowGrid(false);
-        table.setFillsViewportHeight(true);
-        table.getTableHeader().setReorderingAllowed(false);
-        var tableColumns = table.getColumnModel();
-        tableColumns.getColumn(0).setPreferredWidth(320);
-        tableColumns.getColumn(1).setPreferredWidth(90);
-        tableColumns.getColumn(2).setPreferredWidth(120);
-        tableColumns.getColumn(0).setCellRenderer(new NameRenderer());
-        tableColumns.getColumn(1).setCellRenderer(new SizeRenderer());
-        tableColumns.getColumn(2).setCellRenderer(new DateRenderer());
-        tableScroll = new ARXScrollPane(table);
-        tableScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
-        updateTableHeight();
+        tableScroll = targetTable.component();
 
         SettingsCard card = new SettingsCard();
         var destinationRow = ARXSettingsPane.row(ARXSettingsPane.Text.of(mode == Mode.MOVE ? "移動先" : "コピー先"),
@@ -472,9 +444,9 @@ final class TransferDialog {
     }
 
     private void showPreview(Calculation result) {
-        currentRows = result.problem() == null ? result.rows() : List.of();
-        model.fireTableDataChanged();
-        updateTableHeight();
+        List<Row> rows = result.problem() == null ? result.rows() : List.of();
+        targetTable.setRows(rows.stream().map(r -> new TargetFilesTable.Entry(r.item().source(), r.item().name(),
+                r.item().directory(), r.item().size(), r.item().modified(), !r.executable())).toList());
         if (dialog != null) {
             dialog.relayout();
         }
@@ -525,112 +497,6 @@ final class TransferDialog {
         TransferSettings.conflict(conflictToggle.getSelectedItem());
         onConfirm.accept(plan);
         return true;
-    }
-
-    /** Sizes the file list to exactly six data rows, plus the header and border allowance; further rows scroll. */
-    private void updateTableHeight() {
-        int visible = 6;
-        var size = new Dimension(520, 30 + visible * 28 + 4);
-        tableScroll.setPreferredSize(size);
-        // MigLayout caches component sizes; without a revalidate the stale one-row height sticks,
-        // and the minimum keeps the layout from shrinking the list when the dialog is clamped.
-        tableScroll.setMinimumSize(size);
-        if (tableScroll.getParent() != null) {
-            tableScroll.getParent().revalidate();
-        }
-    }
-
-    /** The planned rows, shown by source name, size and last-modified time. */
-    private final class TransferModel extends AbstractTableModel {
-
-        private final String[] columns = {"名前", "サイズ", "最終更新日"};
-
-        @Override
-        public int getRowCount() {
-            return currentRows.size();
-        }
-
-        @Override
-        public int getColumnCount() {
-            return columns.length;
-        }
-
-        @Override
-        public String getColumnName(int column) {
-            return columns[column];
-        }
-
-        @Override
-        public Class<?> getColumnClass(int column) {
-            return column == 0 ? String.class : Long.class;
-        }
-
-        @Override
-        public Object getValueAt(int index, int column) {
-            Row row = currentRows.get(index);
-            return switch (column) {
-            case 0 -> row.item().name();
-            case 1 -> row.item().directory() ? null : row.item().size();
-            default -> row.item().modified();
-            };
-        }
-    }
-
-    /** Applies the row's muted look when the plan will not run it. */
-    private abstract class MetadataRenderer extends DefaultTableCellRenderer {
-        @Override
-        public Component getTableCellRendererComponent(JTable table, Object value, boolean selected, boolean focused,
-                int rowIndex, int column) {
-            super.getTableCellRendererComponent(table, value, selected, focused, rowIndex, column);
-            Row row = currentRows.get(table.convertRowIndexToModel(rowIndex));
-            if (!selected) {
-                setForeground(row.executable() ? Theme.TEXT : Theme.MUTED);
-            }
-            return this;
-        }
-    }
-
-    /** The raw byte count, right-aligned; directories keep their size cell blank. */
-    private final class SizeRenderer extends MetadataRenderer {
-        private SizeRenderer() {
-            setHorizontalAlignment(SwingConstants.RIGHT);
-        }
-
-        @Override
-        protected void setValue(Object value) {
-            setText(value instanceof Number number ? SizeFormat.format(number.longValue()) : "");
-        }
-    }
-
-    /** The raw timestamp, formatted like the file manager's details view. */
-    private final class DateRenderer extends MetadataRenderer {
-        @Override
-        protected void setValue(Object value) {
-            setText(value instanceof Number number && number.longValue() > 0 ? date(number.longValue()) : "");
-        }
-    }
-
-    private static String date(long millis) {
-        return DATE.format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()));
-    }
-
-    /** The source name with its icon; rows that will not run are muted. */
-    private final class NameRenderer extends DefaultTableCellRenderer {
-
-        @Override
-        public Component getTableCellRendererComponent(JTable table, Object value, boolean selected, boolean focused,
-                int rowIndex, int column) {
-            super.getTableCellRendererComponent(table, value, selected, focused, rowIndex, column);
-            Row row = currentRows.get(table.convertRowIndexToModel(rowIndex));
-            setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 8));
-            setIcon(row.item().directory() ? Icons.folder(16, Theme.MUTED)
-                    : FileIcons.icon(row.item().source(), 16));
-            if (!selected) {
-                setForeground(row.executable() ? Theme.TEXT : Theme.MUTED);
-            }
-            setToolTipText(row.item().source().toString());
-            return this;
-        }
     }
 
     /** The settings card chrome: surface fill, hairline outline, rows stacked with hairlines between. */
