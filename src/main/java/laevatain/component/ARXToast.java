@@ -145,7 +145,12 @@ public final class ARXToast {
 
         /** The severity icon at the given size, tinted with the severity colour. */
         public Icon icon(int size) {
-            return Icons.of(iconName, size, color);
+            return icon(size, color);
+        }
+
+        /** The severity icon at the given size, tinted to suit the card it sits on. */
+        public Icon icon(int size, Color tint) {
+            return Icons.of(iconName, size, tint);
         }
 
         private Color color() {
@@ -205,6 +210,26 @@ public final class ARXToast {
     private int timeout = defaultTimeout;
 
     private int margin = DEFAULT_MARGIN;
+
+    /** Card colour; overridable for notices shown on top of dark media. */
+    private Color surface = BACKGROUND;
+
+    /** Text colour used by every row of the card. */
+    private Color ink = FOREGROUND;
+
+    /** Accent for headings when the card does not follow the active light theme. */
+    private Color heading = Theme.ACCENT;
+
+    private boolean dark;
+
+    /** Uses a solid near-black card with light text, for notices over video. */
+    public ARXToast dark() {
+        dark = true;
+        surface = new Color(22, 24, 28, 245);
+        ink = Color.WHITE;
+        heading = new Color(150, 200, 255);
+        return this;
+    }
 
     /** Animated distance from the window/screen corner, used by the stacking reflow. */
     private int stackOffset;
@@ -333,7 +358,7 @@ public final class ARXToast {
         ARXLayer created = new ARXLayer(host, panel)
                 .layer(JLayeredPane.DRAG_LAYER)
                 .bounds(this::bounds)
-                .background(BACKGROUND)
+                .background(surface)
                 .round(10)
                 .shadow(ARXLayer.Shadow.NONE)
                 .backdrop(null)
@@ -442,9 +467,9 @@ public final class ARXToast {
         clearContent();
         JPanel panel = content();
         if (title != null && !title.isBlank()) {
-            panel.add(caption(title, severity.color()), "wmin 0, wrap");
+            panel.add(caption(title, dark ? heading : severity.color()), "wmin 0, wrap");
         }
-        panel.add(new JLabel(severity.icon()), "split 2, aligny top, shrinkx 0");
+        panel.add(new JLabel(dark ? severity.icon(16, heading) : severity.icon()), "split 2, aligny top, shrinkx 0");
         panel.add(detail(message == null ? "" : message), "growx, wrap");
         open(timeout);
     }
@@ -590,22 +615,22 @@ public final class ARXToast {
     }
 
     /** A slim notice progress bar; its percentage is shown in a separate readable label. */
-    private static JProgressBar progressBar() {
+    private JProgressBar progressBar() {
         JProgressBar bar = new JProgressBar(0, 100);
         bar.setStringPainted(false);
         bar.setBorderPainted(false);
-        bar.setForeground(Theme.ACCENT);
-        bar.setBackground(Theme.HOVER);
+        bar.setForeground(dark ? heading : Theme.ACCENT);
+        bar.setBackground(dark ? new Color(60, 64, 70) : Theme.HOVER);
         bar.putClientProperty(FlatClientProperties.STYLE, "arc: 999");
         bar.setPreferredSize(new Dimension(0, UIScale.scale(6)));
         return bar;
     }
 
     /** A right-aligned percentage which does not change the card width as it grows. */
-    private static JLabel percentLabel() {
+    private JLabel percentLabel() {
         JLabel label = new JLabel("");
         label.setFont(Theme.font(Font.PLAIN, 12));
-        label.setForeground(FOREGROUND);
+        label.setForeground(ink);
         label.setHorizontalAlignment(SwingConstants.RIGHT);
         FontMetrics metrics = label.getFontMetrics(label.getFont());
         label.setPreferredSize(new Dimension(metrics.stringWidth("100%") + UIScale.scale(3),
@@ -889,33 +914,34 @@ public final class ARXToast {
         reposition();
     }
 
-    private static JLabel detailName(String name) {
+    private JLabel detailName(String name) {
         JLabel label = new JLabel(shorten(name == null ? "" : name, 34));
         label.setFont(Theme.font(Font.PLAIN, 10));
-        label.setForeground(FOREGROUND);
+        label.setForeground(ink);
         label.setToolTipText(name);
         label.putClientProperty("html.disable", Boolean.TRUE);
         return label;
     }
 
-    private static JLabel detailValue(String value) {
+    private JLabel detailValue(String value) {
         JLabel label = new JLabel(value == null ? "" : value);
         label.setFont(Theme.font(Font.PLAIN, 10));
-        label.setForeground(Theme.MUTED);
+        label.setForeground(dark ? new Color(200, 200, 200, 170) : Theme.MUTED);
         label.setHorizontalAlignment(SwingConstants.RIGHT);
         label.putClientProperty("html.disable", Boolean.TRUE);
         return label;
     }
 
     /** A slim bar for one item, greyed out when it is finished and reddened when it failed. */
-    private static JProgressBar detailBar(int percent, Detail.State state) {
+    private JProgressBar detailBar(int percent, Detail.State state) {
         JProgressBar bar = progressBar();
         bar.setPreferredSize(new Dimension(UIScale.scale(56), UIScale.scale(5)));
+        Color accent = dark ? heading : Theme.ACCENT;
         bar.setForeground(switch (state) {
         case FAILED -> Theme.DANGER;
-        case DONE -> new Color(Theme.ACCENT.getRed(), Theme.ACCENT.getGreen(), Theme.ACCENT.getBlue(), 110);
-        case SKIPPED -> Theme.HOVER;
-        default -> Theme.ACCENT;
+        case DONE -> new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 110);
+        case SKIPPED -> dark ? new Color(120, 124, 132) : Theme.HOVER;
+        default -> accent;
         });
         bar.setValue(Math.max(0, Math.min(100, percent)));
         return bar;
@@ -956,11 +982,11 @@ public final class ARXToast {
         label.setVisible(visible);
     }
 
-    private static JLabel trailingLabel() {
+    private JLabel trailingLabel() {
         JLabel label = new JLabel();
         label.putClientProperty("html.disable", Boolean.TRUE);
         label.setFont(Theme.font(Font.PLAIN, 11));
-        label.setForeground(Theme.MUTED);
+        label.setForeground(dark ? new Color(200, 200, 200, 170) : Theme.MUTED);
         label.setVisible(false);
         return label;
     }
@@ -978,11 +1004,11 @@ public final class ARXToast {
         item.setVisible(visible);
     }
 
-    private static JLabel itemLabel() {
+    private JLabel itemLabel() {
         JLabel label = new JLabel();
         label.putClientProperty("html.disable", Boolean.TRUE);
         label.setFont(Theme.font(Font.PLAIN, 11));
-        label.setForeground(Theme.MUTED);
+        label.setForeground(dark ? new Color(200, 200, 200, 170) : Theme.MUTED);
         label.setVisible(false);
         return label;
     }
@@ -1132,7 +1158,7 @@ public final class ARXToast {
     }
 
     private JLabel caption(String text) {
-        return caption(text, FOREGROUND);
+        return caption(text, ink);
     }
 
     private JLabel caption(String text, Color color) {
@@ -1149,7 +1175,7 @@ public final class ARXToast {
     }
 
     private ToastText detail(String text) {
-        return new ToastText(text, Theme.font(Font.PLAIN, 13), FOREGROUND);
+        return new ToastText(text, Theme.font(Font.PLAIN, 13), ink);
     }
 
     private final class ToastPanel extends JPanel {
@@ -1175,7 +1201,7 @@ public final class ARXToast {
                     area.add(bounds);
                 }
             }
-            if (!OpaquePainting.paint(graphics, area, BACKGROUND, super::paintChildren)) {
+            if (!OpaquePainting.paint(graphics, area, surface, super::paintChildren)) {
                 super.paintChildren(graphics);
             }
         }

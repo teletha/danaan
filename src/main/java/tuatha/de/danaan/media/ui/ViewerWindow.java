@@ -847,7 +847,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
             return;
         }
         if (notice == null) {
-            notice = new ARXToast(this).timeout(1200);
+            notice = new ARXToast(this).dark().timeout(1200);
         }
         // One reused notice: changing the volume repeatedly updates it instead of stacking toasts.
         notice.show(ARXToast.Severity.INFO, "再生操作", text);
