@@ -302,6 +302,48 @@ class ARXToastTest {
         }
     }
 
+    /** Re-showing one toast replaces its rows; the new message must be laid out, not left at 0x0. */
+    @Test
+    void reusedToastShowsItsNewMessage() throws Exception {
+        JRootPane root = new JRootPane();
+        AtomicReference<ARXToast> shown = new AtomicReference<>();
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                root.setSize(600, 400);
+                root.doLayout();
+                ARXToast toast = new ARXToast(root.getContentPane()).display(ARXToast.Display.WINDOW).dark().timeout(0);
+                shown.set(toast);
+                toast.show(ARXToast.Severity.INFO, "再生操作", "音量 80%");
+                toast.show(ARXToast.Severity.INFO, "再生操作", "音量 90%");
+            });
+            SwingUtilities.invokeAndWait(() -> {
+                ARXWrapLabel message = findMessage(root.getLayeredPane(), "音量 90%");
+                assertNotNull(message, "the replaced message should be in the toast");
+                assertTrue(message.getWidth() > 0 && message.getHeight() > 0,
+                        () -> "the reused message was not laid out: " + message.getSize());
+            });
+        } finally {
+            if (shown.get() != null) {
+                SwingUtilities.invokeAndWait(shown.get()::close);
+            }
+        }
+    }
+
+    private static ARXWrapLabel findMessage(Container parent, String text) {
+        for (Component child : parent.getComponents()) {
+            if (child instanceof ARXWrapLabel label && text.equals(label.getText())) {
+                return label;
+            }
+            if (child instanceof Container container) {
+                ARXWrapLabel found = findMessage(container, text);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
     private static void assertCompleted(JRootPane root) {
         JProgressBar bar = find(root.getLayeredPane(), JProgressBar.class);
         assertFalse(bar.isIndeterminate());

@@ -1297,6 +1297,9 @@ public final class ARXToast {
         if (screen && screenWindow != null) {
             screenWindow.setVisible(true);
         }
+        // A reused toast keeps its open session, whose layout is not rerun when the panel's content
+        // was replaced, so the fresh rows would stay at zero size and never appear.
+        reposition();
         if (autoClose > 0) {
             dismissTimer = new Timer(autoClose, event -> close());
             dismissTimer.setRepeats(false);
