@@ -9,6 +9,8 @@
  */
 package tuatha.de.danaan.media.ui;
 
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.lang.foreign.Arena;
@@ -24,9 +26,11 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import javax.swing.JComponent;
+import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
+import laevatain.component.ARXContextMenu;
 import tuatha.de.danaan.media.Photo;
 import tuatha.de.danaan.mpv.Mpv;
 import tuatha.de.danaan.mpv.MpvNative;
@@ -93,6 +97,21 @@ final class VideoViewer implements ViewerContent {
     VideoViewer(ViewerHost host) {
         this.host = host;
         this.controls = new VideoControls(new Actions());
+        surface.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent event) {
+                if (event.isPopupTrigger()) {
+                    showTrackMenu(event);
+                }
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent event) {
+                if (event.isPopupTrigger()) {
+                    showTrackMenu(event);
+                }
+            }
+        });
     }
 
     @Override
@@ -427,6 +446,45 @@ final class VideoViewer implements ViewerContent {
         } catch (RuntimeException ignored) {
             // A property can be briefly unavailable while a new file is being loaded.
         }
+    }
+
+    /** Offers the audio tracks of the loaded file, with the one in use marked. */
+    private void showTrackMenu(MouseEvent event) {
+        Mpv mpv = player;
+        List<Mpv.Track> audio = mpv == null ? List.of()
+                : mpv.tracks().stream().filter(track -> "audio".equals(track.type())).toList();
+        JPopupMenu menu = ARXContextMenu.of(m -> {
+            if (audio.isEmpty()) {
+                m.menu("音声トラックがありません").disableWhen(true);
+            } else {
+                m.menu("音声").disableWhen(true);
+                for (Mpv.Track track : audio) {
+                    m.radio(audioLabel(track)).selected(track.selected()).action(() -> selectAudio(mpv, track.id()));
+                }
+            }
+        });
+        menu.show(event.getComponent(), event.getX(), event.getY());
+    }
+
+    private void selectAudio(Mpv mpv, int id) {
+        // The file may have changed while the menu was open.
+        if (mpv == null || mpv != player) {
+            return;
+        }
+        mpv.select("aid", id);
+    }
+
+    /** Reads a track's tag or title as a label; a radio item shows which one is in use. */
+    static String audioLabel(Mpv.Track track) {
+        String tag = track.lang() == null ? "" : track.lang().toLowerCase(Locale.ROOT);
+        String language = switch (tag) {
+        case "jpn", "ja" -> "日本語";
+        case "eng", "en" -> "英語";
+        default -> tag.isEmpty() ? "音声 " + track.id() : tag.toUpperCase(Locale.ROOT);
+        };
+        String title = track.title() == null ? "" : track.title().trim();
+
+        return title.isEmpty() ? language : language + " — " + title;
     }
 
     /**

@@ -48,6 +48,10 @@ public final class Mpv implements AutoCloseable {
     public record Chapter(double time, String title) {
     }
 
+    /** One track of the loaded file, as mpv lists it. */
+    public record Track(int id, String type, String lang, String title, boolean selected) {
+    }
+
     private final MpvBindings bindings;
     private final MemorySegment handle;
 
@@ -206,6 +210,36 @@ public final class Mpv implements AutoCloseable {
      */
     public void chapter(int index) {
         set("chapter", Integer.toString(index));
+    }
+
+    /**
+     * Returns the tracks of the loaded file in mpv's order, so a viewer can offer a choice instead of
+     * relying on the language guess made when the file was opened.
+     *
+     * @return
+     */
+    public List<Track> tracks() {
+        int count = (int) number(property("track-list/count"), 0);
+        List<Track> result = new ArrayList();
+        for (int index = 0; index < count; index++) {
+            String prefix = "track-list/" + index + "/";
+            String title = property(prefix + "title");
+            result.add(new Track((int) number(property(prefix + "id"), 0), property(prefix + "type"),
+                    property(prefix + "lang"), title == null || title.isBlank() ? null : title,
+                    "yes".equals(property(prefix + "selected"))));
+        }
+
+        return List.copyOf(result);
+    }
+
+    /**
+     * Selects the current track of one kind: {@code aid} for audio, {@code sid} for subtitles.
+     *
+     * @param kind An mpv track property.
+     * @param id   The id from {@link #tracks()}.
+     */
+    public void select(String kind, int id) {
+        set(kind, Integer.toString(id));
     }
 
     private static double number(String value, double fallback) {
