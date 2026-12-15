@@ -75,6 +75,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JTable;
 import javax.swing.JViewport;
+import javax.swing.KeyStroke;
+import javax.swing.RowFilter;
 import javax.swing.ListCellRenderer;
 import javax.swing.ListModel;
 import javax.swing.ListSelectionModel;
@@ -104,6 +106,7 @@ import laevatain.action.ActionBindings;
 import laevatain.api.ComponentHelper;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXComboBox;
+import laevatain.component.ARXTextField;
 import laevatain.component.ARXContextMenu;
 import laevatain.component.ARXDialog;
 import laevatain.component.ARXFileChooser;
@@ -191,6 +194,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private final List<FileBrowser.Entry> entries = new ArrayList<>();
 
+    /** The search narrows the current listing; it never loads another folder. */
+    private final ARXTextField search = new ARXTextField();
+
+    private List<String> searchWords = List.of();
+
+    /** Shown instead of the list when the query matches nothing in this folder. */
+    private final JPanel noMatches = new JPanel(new java.awt.BorderLayout());
+
     private final FileTableModel tableModel = new FileTableModel();
 
     /** Header clicks cycle ascending, descending and back to the list's original order. */
@@ -210,6 +221,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     };
 
     private final FileTable table = new FileTable(tableModel);
+
+    /** Applies the query to the detailed view; the icon views mirror the same rows. */
+    private final RowFilter<FileTableModel, Integer> searchFilter = new RowFilter<>() {
+        @Override
+        public boolean include(RowFilter.Entry<? extends FileTableModel, ? extends Integer> row) {
+            return FileSearch.matches(tableModel.entryAt(row.getIdentifier()).name(), searchWords);
+        }
+    };
 
     private long largestListedFile;
 
@@ -342,6 +361,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 .bind(ActionId.FILE_BACK, this::goBack)
                 .bind(ActionId.FILE_FORWARD, this::goForward)
                 .bind(ActionId.FILE_REFRESH, () -> refresh())
+                .bind(ActionId.FILE_SEARCH, this::focusSearch)
                 .bind(ActionId.FILE_ADD_TAB, this::addTab)
                 .bind(ActionId.FILE_NEW_FOLDER, this::newFolder)
                 .bind(ActionId.FILE_NEW_FILE, this::newFile)
@@ -740,6 +760,36 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         bar.add(views);
 
         bar.add(Box.createHorizontalStrut(12));
+        search.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "ファイル名を検索");
+        search.setToolTipText(I.translate("Search in this folder").get() + " (Ctrl+F)");
+        search.setPreferredSize(new Dimension(170, search.getPreferredSize().height));
+        search.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent event) {
+                applySearch();
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent event) {
+                applySearch();
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent event) {
+                applySearch();
+            }
+        });
+        search.addActionListener(event -> {
+            if (!visibleEntries().isEmpty()) {
+                table.requestFocusInWindow();
+                selectVisibleIndex(0);
+            }
+        });
+        search.registerKeyboardAction(event -> clearSearch(), KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_ESCAPE, 0),
+                JComponent.WHEN_FOCUSED);
+        bar.add(search);
+
+        bar.add(Box.createHorizontalStrut(12));
         terminalButton = toolbarButton(ActionId.FILE_OPEN_TERMINAL, Icons.of("mdi:console"), this::openTerminal);
         fileActions = List.of(
                 terminalButton,
@@ -755,6 +805,11 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             bar.add(button);
         }
         homePanel = homePane();
+        JLabel noMatchLabel = new JLabel("該当する項目がありません");
+        noMatchLabel.setFont(Theme.font(Font.PLAIN, 13));
+        noMatchLabel.setForeground(Theme.MUTED);
+        noMatches.setBackground(Theme.BACKGROUND);
+        noMatches.add(noMatchLabel, BorderLayout.CENTER);
         applyListSettings();
         table.setShowGrid(false);
         table.getTableHeader().setBackground(Theme.SURFACE);
@@ -853,7 +908,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             // zero drives first and then adding the real cards makes the page lay out twice.
             return;
         }
-        Component target = home ? homePanel : folderEmpty ? emptyFolder : switch (view) {
+        boolean noHit = !searchWords.isEmpty() && visibleEntries().isEmpty();
+        Component target = home ? homePanel : noHit ? noMatches : folderEmpty ? emptyFolder : switch (view) {
         case DETAILS -> table;
         case CONTENT -> contentList;
         case TILES -> tileList;
@@ -886,7 +942,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private List<FileBrowser.Entry> sortedEntries() {
-        List<FileBrowser.Entry> sorted = new ArrayList<>(entries);
+        List<FileBrowser.Entry> sorted = entries.stream().filter(entry -> FileSearch.matches(entry.name(), searchWords))
+                .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
         List<? extends SortKey> keys = sorter.getSortKeys();
         if (keys.isEmpty()) {
             return sorted;
@@ -901,6 +958,27 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             return 0;
         });
         return sorted;
+    }
+
+    /** Re-reads the search box and narrows whichever view is showing. */
+    private void applySearch() {
+        searchWords = FileSearch.words(search.getText());
+        sorter.setRowFilter(searchWords.isEmpty() ? null : searchFilter);
+        updateViewport();
+    }
+
+    private void focusSearch() {
+        search.requestFocusInWindow();
+        search.selectAll();
+    }
+
+    private void clearSearch() {
+        search.setText("");
+        focusActiveList();
+    }
+
+    private void focusActiveList() {
+        (view == View.DETAILS ? table : activeList()).requestFocusInWindow();
     }
 
     private static int compare(FileBrowser.Entry left, FileBrowser.Entry right, int column) {
@@ -1832,8 +1910,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             table.fitColumns(largestListedFile);
             folderEmpty = entries.isEmpty();
             updateViewport();
-            status.setText(String.format(Locale.ROOT, "%1$d 項目  ·  %2$s", entries
-                    .size(), humanSize(bytes)) + elapsed(started)
+            status.setText(String.format(Locale.ROOT, "%1$d 項目  ·  %2$s", entries.size(), humanSize(bytes))
+                    + (searchWords.isEmpty() ? "" : String.format(Locale.ROOT, "  ·  %1$d 件一致", visibleEntries().size()))
+                    + elapsed(started)
                     + (error == null ? "" : "  ·  読み込みに失敗しました"));
             capacity.setText(driveCapacity(location));
             restoreViewState(active, location, selection, id);

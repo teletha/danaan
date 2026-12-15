@@ -39,6 +39,7 @@ public enum ActionId implements ActionDefinition {
     FILE_FORWARD(ActionCategory.NAVIGATION, ActionSurface.FILE_MANAGER, "Forward", "N"),
     FILE_UP(ActionCategory.NAVIGATION, ActionSurface.FILE_MANAGER, "Go to parent folder", "A"),
     FILE_REFRESH(ActionCategory.NAVIGATION, ActionSurface.FILE_MANAGER, "Refresh"),
+    FILE_SEARCH(ActionCategory.NAVIGATION, ActionSurface.FILE_MANAGER, "Search in this folder", "control F"),
     FILE_OPEN(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Open", "ENTER"),
     FILE_ADD_TAB(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Add folder as a tab"),
     FILE_NEW_FOLDER(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "New folder", "K"),
