@@ -400,6 +400,11 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     private void installContentInput() {
         MouseAdapter pointer = new MouseAdapter() {
             @Override
+            public void mouseClicked(MouseEvent event) {
+                handleScreenClick(event);
+            }
+
+            @Override
             public void mouseMoved(MouseEvent event) {
                 pointerMoved(event);
             }
@@ -409,16 +414,10 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
                 pointerMoved(event);
             }
         };
+        images.component().addMouseListener(pointer);
         images.component().addMouseMotionListener(pointer);
+        videos.component().addMouseListener(pointer);
         videos.component().addMouseMotionListener(pointer);
-        // Clicks are handled once at the root: a click on the notice, the empty chrome or either
-        // media surface should all reach the same handler, and a control can be told apart there.
-        getRootPane().addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent event) {
-                handleScreenClick(event);
-            }
-        });
         images.component().addMouseWheelListener(this::moveWithWheel);
         videos.component().addMouseWheelListener(this::moveWithWheel);
     }
