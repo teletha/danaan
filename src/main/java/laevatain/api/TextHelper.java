@@ -9,6 +9,8 @@
  */
 package laevatain.api;
 
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import javax.swing.JTextArea;
 import javax.swing.text.Caret;
 import javax.swing.text.JTextComponent;
@@ -21,6 +23,45 @@ import javax.swing.text.JTextComponent;
  * @param <C> the concrete text component type returned by every helper, so chains keep the caller's type
  */
 public interface TextHelper<C extends JTextComponent> {
+    /**
+     * <p>
+     * Stops Swing from beeping when Backspace or Delete is pressed with nothing to remove. The empty
+     * field is the familiar case, but a caret sitting at the start of a non-empty field would beep too;
+     * a selection is always deletable and is left alone.
+     * </p>
+     * <p>
+     * Installed once in a text component's constructor so the behaviour is inherited by every ARX
+     * field, rather than re-added wherever a field appears.
+     * </p>
+     *
+     * @return this component
+     */
+    default C suppressEmptyDeleteBeep() {
+        ((JTextComponent) this).addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent event) {
+                if (consumes((JTextComponent) event.getSource(), event.getKeyCode())) {
+                    event.consume();
+                }
+            }
+        });
+
+        return self();
+    }
+
+    /** Whether a key would delete nothing and should therefore never reach Swing's beep. */
+    static boolean consumes(JTextComponent text, int key) {
+        if (key != KeyEvent.VK_BACK_SPACE && key != KeyEvent.VK_DELETE) {
+            return false;
+        }
+        int start = text.getSelectionStart();
+        if (start != text.getSelectionEnd()) {
+            return false;
+        }
+
+        return key == KeyEvent.VK_BACK_SPACE ? start == 0 : start >= text.getDocument().getLength();
+    }
+
     /**
      * Sets whether the text can be edited. Read-only labels and viewers turn this off.
      *

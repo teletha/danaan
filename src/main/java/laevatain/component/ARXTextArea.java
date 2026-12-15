@@ -14,15 +14,17 @@ import javax.swing.JTextArea;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
+import laevatain.api.TextHelper;
 import laevatain.util.InspectorSupport;
 
 /** A multiline text area with the same live text support as {@link ARXTextField}. */
-public final class ARXTextArea extends JTextArea implements ComponentHelper<ARXTextArea> {
+public final class ARXTextArea extends JTextArea implements ComponentHelper<ARXTextArea>, TextHelper<ARXTextArea> {
 
     private final ARXTextBinding textBinding = new ARXTextBinding();
 
     public ARXTextArea(int rows, int columns) {
         super(rows, columns);
+        suppressEmptyDeleteBeep();
         InspectorSupport.register(this);
     }
 

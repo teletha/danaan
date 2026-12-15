@@ -16,8 +16,6 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 
@@ -37,6 +35,7 @@ import com.formdev.flatlaf.FlatClientProperties;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
+import laevatain.api.TextHelper;
 import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 
@@ -44,7 +43,7 @@ import laevatain.util.InspectorSupport;
  * A reusable search field with a leading icon, placeholder, clear button and a debounced text
  * callback. Fonts and colours come from the active FlatLaf theme.
  */
-public final class ARXSearchField extends JTextField implements ComponentHelper<ARXSearchField> {
+public final class ARXSearchField extends JTextField implements ComponentHelper<ARXSearchField>, TextHelper<ARXSearchField> {
 
     /** Default idle time before a text change is reported to the owner. */
     private static final int DEFAULT_DEBOUNCE_MS = 120;
@@ -122,16 +121,8 @@ public final class ARXSearchField extends JTextField implements ComponentHelper<
                 debounce.restart();
             }
         });
-        // Swing beeps when Backspace/Delete is pressed on an empty text field.
-        addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyPressed(KeyEvent event) {
-                if (getText().isEmpty() && (event.getKeyCode() == KeyEvent.VK_BACK_SPACE
-                        || event.getKeyCode() == KeyEvent.VK_DELETE)) {
-                    event.consume();
-                }
-            }
-        });
+        // Swing beeps when Backspace/Delete has nothing to remove; the shared text helper owns that.
+        suppressEmptyDeleteBeep();
         InspectorSupport.register(this);
     }
 
