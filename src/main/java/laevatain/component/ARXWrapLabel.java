@@ -101,43 +101,6 @@ public final class ARXWrapLabel extends JTextArea
         InspectorSupport.register(this);
     }
 
-    /**
-     * Counts the lines a plain string needs when wrapped at {@code width} pixels. Swing's own text
-     * area preferred size is based on its column count, not on the width it was actually given, so a
-     * caller which sizes an overlay from that preference gets a wrong height and broken line breaks.
-     *
-     * @param text    The text; a newline starts a new paragraph.
-     * @param metrics The font metrics in use.
-     * @param width   The available text width in pixels.
-     * @return
-     */
-    public static int lineCount(String text, FontMetrics metrics, int width) {
-        if (text == null || text.isEmpty()) {
-            return 1;
-        }
-        int total = 0;
-        for (String paragraph : text.split("\n", -1)) {
-            int lines = 1;
-            int start = 0;
-            int contentWidth = Math.max(1, width);
-            while (start < paragraph.length()) {
-                int end = start + 1;
-                while (end <= paragraph.length() && metrics.stringWidth(paragraph.substring(start, end)) <= contentWidth) {
-                    end++;
-                }
-                int next = Math.max(start + 1, end - 1);
-                if (next >= paragraph.length()) {
-                    break;
-                }
-                lines++;
-                start = next;
-            }
-            total += lines;
-        }
-
-        return Math.max(1, total);
-    }
-
     /** Replaces the wording. */
     public void setSource(String text) {
         setText(text == null ? "" : text);

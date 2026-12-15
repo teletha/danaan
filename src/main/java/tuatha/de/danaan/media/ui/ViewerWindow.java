@@ -18,14 +18,12 @@ import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.FontMetrics;
 import java.awt.Frame;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
-import java.awt.Insets;
 import java.awt.KeyEventDispatcher;
 import java.awt.KeyboardFocusManager;
 import java.awt.MouseInfo;
@@ -65,13 +63,11 @@ import javax.swing.MenuSelectionManager;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
-import com.formdev.flatlaf.util.UIScale;
-
 import kiss.I;
 import laevatain.action.ActionBindings;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
-import laevatain.component.ARXWrapLabel;
+import laevatain.component.ARXToast;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
@@ -102,8 +98,6 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     private static final long KEY_HOLD_DELAY_NANOS = 160_000_000L;
 
     private static final int MAX_QUEUED_STEPS = 4;
-
-    private static final int TOAST_MAX_WIDTH = 560;
 
     @FunctionalInterface
     public interface PhotoLoader {
@@ -159,33 +153,8 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
 
     private final JButton aiEdit = button(Icons.pencil(15, Color.WHITE), "AI編集");
 
-    private final ARXWrapLabel toast = new ARXWrapLabel();
-
-    private final JPanel toastHost = new JPanel(new BorderLayout()) {
-        @Override
-        protected void paintComponent(Graphics graphics) {
-            if (!toast.isVisible() || toast.getText().isEmpty()) {
-                return;
-            }
-            Graphics2D g = (Graphics2D) graphics.create();
-            try {
-                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g.setColor(Color.BLACK);
-                g.fillRoundRect(0, 0, getWidth(), getHeight(), 18, 18);
-                g.setColor(new Color(255, 255, 255, 70));
-                g.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
-            } finally {
-                g.dispose();
-            }
-        }
-
-        @Override
-        public boolean contains(int x, int y) {
-            return false;
-        }
-    };
-
-    private final Timer toastTimer = new Timer(1200, event -> toast.setVisible(false));
+    /** One reusable notice for the short feedback given when a playback control is used. */
+    private ARXToast notice;
 
     private boolean chromeVisible = true;
 
@@ -403,14 +372,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         bottomPanel.stretch(imageBottom);
         bottomPanel.stretch(videos.controls());
 
-        toast.setForeground(Color.WHITE);
-        toast.setFont(Theme.font(Font.BOLD, 22));
-        toast.setVisible(false);
-        toast.setBorder(BorderFactory.createEmptyBorder(10, 22, 10, 22));
-        toastHost.setOpaque(false);
-        toastHost.add(toast);
         overlay.add(bottomPanel);
-        overlay.add(toastHost);
 
         MouseAdapter hover = new MouseAdapter() {
             @Override
@@ -879,20 +841,16 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         queuedSteps = 0;
     }
 
-    private void showToast(String text) {
-        if (!isDisplayable()) {
-            return;
-        }
-        toast.setText(text);
-        toast.setVisible(true);
-        showOverlay();
-        overlay.revalidate();
-        toastTimer.restart();
-    }
-
     @Override
     public void toast(String text) {
-        showToast(text);
+        if (!isDisplayable() || text == null || text.isBlank()) {
+            return;
+        }
+        if (notice == null) {
+            notice = new ARXToast(this).timeout(1200);
+        }
+        // One reused notice: changing the volume repeatedly updates it instead of stacking toasts.
+        notice.show(text);
     }
 
     @Override
@@ -1148,18 +1106,6 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
             if (bottomPanel != null) {
                 Dimension bottom = bottomPanel.getPreferredSize();
                 bottomPanel.setBounds(0, height - bottom.height, width, bottom.height);
-            }
-            if (toast.isVisible()) {
-                int available = Math.clamp(width - 40, 1, UIScale.scale(TOAST_MAX_WIDTH));
-                // A few pixels of slack keep the last glyph from wrapping on a rounding error.
-                int toastWidth = Math.min(toast.unwrappedWidth() + UIScale.scale(6), available);
-                toast.setSize(toastWidth, toast.getHeight());
-                Insets insets = toast.getInsets();
-                FontMetrics metrics = toast.getFontMetrics(toast.getFont());
-                int textWidth = Math.max(1, toastWidth - insets.left - insets.right);
-                int lines = ARXWrapLabel.lineCount(toast.getText(), metrics, textWidth);
-                int toastHeight = lines * metrics.getHeight() + insets.top + insets.bottom;
-                toastHost.setBounds((width - toastWidth) / 2, (height - toastHeight) / 2, toastWidth, toastHeight);
             }
         }
 
