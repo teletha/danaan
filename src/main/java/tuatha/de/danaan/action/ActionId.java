@@ -135,9 +135,7 @@ public enum ActionId implements ActionDefinition {
     VIEWER_SEEK_9(ActionCategory.VIEWER, ActionSurface.VIEWER, "Seek to 90%", "9"),
     VIEWER_FIT(ActionCategory.VIEWER, ActionSurface.VIEWER, "Fit to window", "F"),
     VIEWER_SPEED_DOWN(ActionCategory.VIEWER, ActionSurface.VIEWER, "Decrease playback speed", "shift COMMA"),
-    VIEWER_SPEED_UP(ActionCategory.VIEWER, ActionSurface.VIEWER, "Increase playback speed", "shift PERIOD"),
-    VIEWER_HELP(ActionCategory.VIEWER, ActionSurface.VIEWER, "Show keyboard shortcuts", "shift SLASH");
-
+    VIEWER_SPEED_UP(ActionCategory.VIEWER, ActionSurface.VIEWER, "Increase playback speed", "shift PERIOD");
     private final ActionCategory category;
 
     private final ActionSurface surface;

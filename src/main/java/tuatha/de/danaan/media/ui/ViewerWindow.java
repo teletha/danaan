@@ -18,12 +18,14 @@ import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Frame;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
+import java.awt.Insets;
 import java.awt.KeyEventDispatcher;
 import java.awt.KeyboardFocusManager;
 import java.awt.MouseInfo;
@@ -55,11 +57,9 @@ import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
-import javax.swing.JEditorPane;
 import javax.swing.JLabel;
 import javax.swing.JLayeredPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
 import javax.swing.MenuSelectionManager;
 import javax.swing.SwingUtilities;
@@ -71,14 +71,12 @@ import kiss.I;
 import laevatain.action.ActionBindings;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
-import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXWrapLabel;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 import net.miginfocom.swing.MigLayout;
 import tuatha.de.danaan.AppIcon;
-import tuatha.de.danaan.action.ActionCategory;
 import tuatha.de.danaan.action.ActionId;
 import tuatha.de.danaan.action.ActionSurface;
 import tuatha.de.danaan.media.Photo;
@@ -88,7 +86,7 @@ import tuatha.de.danaan.setting.WindowSettings;
 /**
  * A full-screen viewer with a video-site style overlay.
  * <p>
- * The window owns navigation, the help sheet, transient messages and the fade
+ * The window owns navigation, transient messages and the fade
  * timer. The media itself is delegated to {@link ImageViewer} or {@link VideoViewer}, and both
  * surfaces are lightweight, so the overlay is an ordinary Swing panel painted above them instead
  * of a separate window.
@@ -188,12 +186,6 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     };
 
     private final Timer toastTimer = new Timer(1200, event -> toast.setVisible(false));
-
-    private final ARXFlexPanel helpPanel = new ARXFlexPanel().vertical().gap(0).padding(24, 24, 12, 24);
-
-    private JEditorPane helpText;
-
-    private boolean helpVisible;
 
     private boolean chromeVisible = true;
 
@@ -417,33 +409,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         toast.setBorder(BorderFactory.createEmptyBorder(10, 22, 10, 22));
         toastHost.setOpaque(false);
         toastHost.add(toast);
-
-        helpPanel.setOpaque(true);
-        helpPanel.setBackground(Theme.VIEWER_PANEL);
-        helpText = new JEditorPane("text/html", helpHtml());
-        helpText.setEditable(false);
-        helpText.setOpaque(false);
-        helpText.putClientProperty(JEditorPane.HONOR_DISPLAY_PROPERTIES, true);
-        JScrollPane helpScroll = new ARXScrollPane(helpText);
-        helpScroll.setBorder(BorderFactory.createEmptyBorder());
-        helpScroll.setOpaque(false);
-        helpPanel.fill(helpScroll);
-        JButton closeHelp = new JButton("閉じる");
-        closeHelp.setForeground(Color.WHITE);
-        closeHelp.setFocusPainted(false);
-        closeHelp.setContentAreaFilled(false);
-        closeHelp.setBorderPainted(false);
-        closeHelp.setFont(Theme.font(Font.PLAIN, 12));
-        closeHelp.addActionListener(event -> toggleHelp());
-        ARXFlexPanel helpFooter = new ARXFlexPanel().gap(0);
-        helpFooter.setOpaque(false);
-        helpFooter.spacer();
-        helpFooter.add(closeHelp);
-        helpPanel.stretch(helpFooter);
-        helpPanel.setVisible(false);
-
         overlay.add(bottomPanel);
-        overlay.add(helpPanel);
         overlay.add(toastHost);
 
         MouseAdapter hover = new MouseAdapter() {
@@ -499,13 +465,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
                 () -> isVisible() && isDisplayable())
                 .bind(ActionId.VIEWER_PREVIOUS, () -> move(-1))
                 .bind(ActionId.VIEWER_NEXT, () -> move(1))
-                .bind(ActionId.VIEWER_CLOSE, () -> {
-                    if (helpVisible) {
-                        toggleHelp();
-                    } else {
-                        dispose();
-                    }
-                })
+                .bind(ActionId.VIEWER_CLOSE, this::dispose)
                 .bind(ActionId.VIEWER_DELETE, () -> {
                     // Only catalog entries can be deleted; a file opened outside the library has
                     // nothing to remove.
@@ -538,8 +498,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
                 .bind(ActionId.VIEWER_SEEK_9, () -> content.seekToPercent(90))
                 .bind(ActionId.VIEWER_FIT, () -> content.setFit())
                 .bind(ActionId.VIEWER_SPEED_DOWN, () -> content.changeSpeed(-0.25))
-                .bind(ActionId.VIEWER_SPEED_UP, () -> content.changeSpeed(0.25))
-                .bind(ActionId.VIEWER_HELP, this::toggleHelp);
+                .bind(ActionId.VIEWER_SPEED_UP, () -> content.changeSpeed(0.25));
         ActionBindings<ActionId> application = REGISTRY.on(getRootPane(), ActionSurface.APPLICATION,
                 JComponent.WHEN_IN_FOCUSED_WINDOW, () -> isVisible() && isDisplayable());
         java.util.Arrays.stream(ActionId.values()).filter(action -> action.surface() == ActionSurface.APPLICATION)
@@ -824,7 +783,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     }
 
     private void hideOverlayIfIdle() {
-        if (helpVisible || hoveringControls || (content != null && (content.interacting() || content.paused()))) {
+        if (hoveringControls || (content != null && (content.interacting() || content.paused()))) {
             fade(true);
             return;
         }
@@ -918,60 +877,6 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         heldKey = KeyEvent.VK_UNDEFINED;
         heldDirection = 0;
         queuedSteps = 0;
-    }
-
-    private static String helpHtml() {
-        StringBuilder html = new StringBuilder("""
-                <html><head><style>
-                body { color:#dddddd; font-family:sans-serif; }
-                h1 { color:white; font-size:22px; margin:0 0 18px 0; }
-                h2 { color:#aaaaaa; font-size:13px; font-weight:normal; margin:14px 0 6px 0; }
-                table { width:100%; border-collapse:collapse; }
-                td { padding:5px 0; font-size:13px; border-bottom:1px solid #3a3a3a; }
-                td.k { text-align:right; color:white; font-weight:bold; width:40%; }
-                table.outer td { vertical-align:top; border:0; padding:0 20px; }
-                </style></head><body>
-                <h1>キーボード ショートカット</h1>
-                <table class='outer'><tr><td>
-                """);
-        for (ActionCategory category : ActionCategory.values()) {
-            List<ActionId> actions = java.util.Arrays.stream(ActionId.values())
-                    .filter(action -> action.surface() == ActionSurface.VIEWER && action.category() == category)
-                    .filter(action -> !SHORTCUTS.shortcuts(action).isEmpty())
-                    .toList();
-            if (actions.isEmpty()) {
-                continue;
-            }
-            html.append("<h2>").append(escapeHtml(I.translate(category.label()).get())).append("</h2><table>");
-            for (ActionId action : actions) {
-                helpRow(html, I.translate(action.label()).get(), PRESENTATION.shortcutText(action));
-            }
-            html.append("</table>");
-        }
-        html.append("</td></tr></table></body></html>");
-        return html.toString();
-    }
-
-    private static void helpRow(StringBuilder html, String label, String key) {
-        html.append("<tr><td>").append(escapeHtml(label)).append("</td><td class='k'>")
-                .append(escapeHtml(key)).append("</td></tr>");
-    }
-
-    private static String escapeHtml(String text) {
-        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
-    }
-
-    private void toggleHelp() {
-        helpVisible = !helpVisible;
-        helpPanel.setVisible(helpVisible);
-        bottomPanel.setVisible(!helpVisible);
-        if (helpVisible) {
-            helpText.setText(helpHtml());
-            helpText.setCaretPosition(0);
-            toast.setVisible(false);
-        }
-        showOverlay();
-        overlay.revalidate();
     }
 
     private void showToast(String text) {
@@ -1244,17 +1149,16 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
                 Dimension bottom = bottomPanel.getPreferredSize();
                 bottomPanel.setBounds(0, height - bottom.height, width, bottom.height);
             }
-            if (helpVisible) {
-                Dimension help = helpPanel.getPreferredSize();
-                helpPanel.setBounds((width - help.width) / 2, (height - help.height) / 2, help.width, help.height);
-            } else {
-                helpPanel.setBounds(0, 0, 0, 0);
-            }
             if (toast.isVisible()) {
                 int available = Math.clamp(width - 40, 1, UIScale.scale(TOAST_MAX_WIDTH));
-                int toastWidth = Math.min(toast.unwrappedWidth(), available);
+                // A few pixels of slack keep the last glyph from wrapping on a rounding error.
+                int toastWidth = Math.min(toast.unwrappedWidth() + UIScale.scale(6), available);
                 toast.setSize(toastWidth, toast.getHeight());
-                int toastHeight = toast.getPreferredSize().height;
+                Insets insets = toast.getInsets();
+                FontMetrics metrics = toast.getFontMetrics(toast.getFont());
+                int textWidth = Math.max(1, toastWidth - insets.left - insets.right);
+                int lines = ARXWrapLabel.lineCount(toast.getText(), metrics, textWidth);
+                int toastHeight = lines * metrics.getHeight() + insets.top + insets.bottom;
                 toastHost.setBounds((width - toastWidth) / 2, (height - toastHeight) / 2, toastWidth, toastHeight);
             }
         }
