@@ -864,7 +864,14 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         }
         imeResetPending = false;
         try {
-            input.getInputContext().setCompositionEnabled(false);
+            var context = input.getInputContext();
+            Locale locale = context.getLocale();
+            if (locale != null && Locale.JAPANESE.getLanguage().equals(locale.getLanguage()) && !context.isCompositionEnabled()) {
+                // Windows can retain Japanese input from the previous field even when this
+                // context reports OFF. Force an actual ON-to-OFF transition in that case.
+                context.setCompositionEnabled(true);
+            }
+            context.setCompositionEnabled(false);
         } catch (UnsupportedOperationException ignored) {
             // The current input method does not expose a composition switch.
         }
