@@ -451,9 +451,10 @@ public final class ARXToast {
             panel.add(caption(title), "wmin 0, wrap");
         }
         if (icon != null) {
-            panel.add(new JLabel(icon), "split 2, aligny top, shrinkx 0");
+            panel.add(new JLabel(icon), "split 2, aligny center, shrinkx 0");
         }
-        panel.add(detail(message == null ? "" : message), icon == null ? "wrap" : "growx, wrap");
+        panel.add(detail(message == null ? "" : message),
+                icon == null ? "wrap" : "growx, aligny center, wrap");
         open(timeout);
     }
 
@@ -473,8 +474,9 @@ public final class ARXToast {
         if (title != null && !title.isBlank()) {
             panel.add(caption(title, dark ? heading : severity.color()), "wmin 0, wrap");
         }
-        panel.add(new JLabel(dark ? severity.icon(16, heading) : severity.icon()), "split 2, aligny top, shrinkx 0");
-        panel.add(detail(message == null ? "" : message), "growx, wrap");
+        panel.add(new JLabel(dark ? severity.icon(16, heading) : severity.icon()),
+                "split 2, aligny center, shrinkx 0");
+        panel.add(detail(message == null ? "" : message), "growx, aligny center, wrap");
         open(timeout);
     }
 
