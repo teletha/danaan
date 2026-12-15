@@ -274,6 +274,34 @@ class ARXToastTest {
         return null;
     }
 
+    /** dark() runs after the layer was built with the light surface; the card must follow it. */
+    @Test
+    void darkStyleRecoloursTheCard() throws Exception {
+        JRootPane root = new JRootPane();
+        AtomicReference<ARXToast> shown = new AtomicReference<>();
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                root.setSize(600, 400);
+                root.doLayout();
+                ARXToast toast = new ARXToast(root.getContentPane()).display(ARXToast.Display.WINDOW).dark();
+                shown.set(toast);
+                toast.show(ARXToast.Severity.INFO, "再生操作", "ループ再生 オフ");
+            });
+            java.lang.reflect.Field layerField = ARXToast.class.getDeclaredField("layer");
+            layerField.setAccessible(true);
+            Object layer = layerField.get(shown.get());
+            java.lang.reflect.Field backgroundField = ARXLayer.class.getDeclaredField("background");
+            backgroundField.setAccessible(true);
+            java.awt.Color color = (java.awt.Color) backgroundField.get(layer);
+            assertTrue(color.getRed() < 60 && color.getGreen() < 60 && color.getBlue() < 60,
+                    () -> "expected a dark card, found " + color);
+        } finally {
+            if (shown.get() != null) {
+                SwingUtilities.invokeAndWait(shown.get()::close);
+            }
+        }
+    }
+
     private static void assertCompleted(JRootPane root) {
         JProgressBar bar = find(root.getLayeredPane(), JProgressBar.class);
         assertFalse(bar.isIndeterminate());

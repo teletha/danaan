@@ -228,6 +228,10 @@ public final class ARXToast {
         surface = new Color(22, 24, 28, 245);
         ink = Color.WHITE;
         heading = new Color(150, 200, 255);
+        // The layer was built with the light theme's surface, so the card colour has to follow.
+        if (layer != null) {
+            layer.background(surface);
+        }
         return this;
     }
 
