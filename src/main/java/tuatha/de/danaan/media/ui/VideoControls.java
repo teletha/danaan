@@ -291,6 +291,10 @@ final class VideoControls extends JPanel {
     void chapters(List<Mpv.Chapter> chapters, double duration) {
         this.duration = duration;
         previewInterval = VideoViewer.previewInterval(duration);
+        // Chapter jumps only make sense when the file actually reports chapters.
+        boolean hasChapters = chapters != null && !chapters.isEmpty();
+        prevChapter.setVisible(hasChapters);
+        nextChapter.setVisible(hasChapters);
         if (duration <= 0) {
             seek.marks(List.of());
             return;
@@ -351,6 +355,8 @@ final class VideoControls extends JPanel {
     void reset() {
         duration = 0;
         time.setText("00:00 / 00:00");
+        prevChapter.setVisible(false);
+        nextChapter.setVisible(false);
         seek.marks(List.of());
         seek.value(0);
         previewSecond = -1;
