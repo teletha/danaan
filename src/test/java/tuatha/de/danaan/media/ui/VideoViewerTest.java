@@ -31,6 +31,29 @@ class VideoViewerTest {
     }
 
     @Test
+    void jumpMessagesAccumulateTheConsecutiveTotal() {
+        assertEquals("10秒戻る", VideoViewer.jumpMessage(-10));
+        assertEquals("20秒戻る", VideoViewer.jumpMessage(-20));
+        assertEquals("30秒進む", VideoViewer.jumpMessage(30));
+    }
+
+    @Test
+    void jumpsChainOnlyInTheSameDirectionAndWithinTheWindow() {
+        long start = 1_000_000_000L;
+        double first = VideoViewer.jumpTotal(-10, 0, start, 0);
+        assertEquals(-10, first);
+        double second = VideoViewer.jumpTotal(-10, first, start + 500_000_000L, start);
+        assertEquals(-20, second);
+        double third = VideoViewer.jumpTotal(-10, second, start + 1_000_000_000L, start + 500_000_000L);
+        assertEquals(-30, third);
+
+        // A reverse jump starts a new chain instead of adding to the previous one.
+        assertEquals(10, VideoViewer.jumpTotal(10, third, start + 1_100_000_000L, start + 1_000_000_000L));
+        // So does a pause longer than the chain window.
+        assertEquals(-10, VideoViewer.jumpTotal(-10, third, start + 3_500_000_000L, start + 1_000_000_000L));
+    }
+
+    @Test
     void audioTracksAreNamedByLanguageWithAnOptionalTitle() {
         assertEquals("日本語", VideoViewer.audioLabel(new Mpv.Track(2, "audio", "jpn", null, true)));
         assertEquals("日本語", VideoViewer.audioLabel(new Mpv.Track(2, "audio", "ja", " ", false)));

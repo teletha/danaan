@@ -45,6 +45,9 @@ import tuatha.de.danaan.mpv.MpvNative;
  */
 final class VideoViewer implements ViewerContent {
 
+    /** Jumps in the same direction within this window extend the current status message. */
+    private static final long JUMP_CHAIN_NANOS = 2_000_000_000L;
+
     private final ViewerHost host;
 
     private final VideoSurface surface = new VideoSurface();
@@ -86,6 +89,12 @@ final class VideoViewer implements ViewerContent {
     private List<Mpv.Chapter> chapters = List.of();
 
     private long lastScrubNanos;
+
+    /** Running total of a chain of same-direction jumps, used only for the status message. */
+    private double jumpSeconds;
+
+    /** When the last jump happened, so a pause or a direction change starts a new chain. */
+    private long lastJumpNanos;
 
     private long generation;
 
@@ -256,6 +265,8 @@ final class VideoViewer implements ViewerContent {
         previewCache.clear();
         progress.stop();
         ready = false;
+        jumpSeconds = 0;
+        lastJumpNanos = 0;
         surface.stop();
         Mpv old = player;
         player = null;
@@ -333,7 +344,26 @@ final class VideoViewer implements ViewerContent {
         }
         double target = Math.max(0, Math.min(duration - 0.05, position + seconds));
         current.command("seek", Double.toString(target), "absolute+exact");
-        host.toast(seconds < 0 ? "10秒戻る" : "10秒進む");
+        long now = System.nanoTime();
+        jumpSeconds = jumpTotal(seconds, jumpSeconds, now, lastJumpNanos);
+        lastJumpNanos = now;
+        host.toast(jumpMessage(jumpSeconds));
+    }
+
+    /**
+     * Continues the running total when another jump follows in the same direction soon enough;
+     * otherwise the new jump starts a fresh chain.
+     */
+    static double jumpTotal(double seconds, double previous, long now, long previousNanos) {
+        boolean continuous = previous != 0 && previousNanos > 0 && now - previousNanos <= JUMP_CHAIN_NANOS
+                && Math.signum(previous) == Math.signum(seconds);
+        return continuous ? previous + seconds : seconds;
+    }
+
+    /** Formats an accumulated jump, e.g. {@code 20秒戻る} or {@code 30秒進む}. */
+    static String jumpMessage(double total) {
+        int amount = (int) Math.round(Math.abs(total));
+        return amount + (total < 0 ? "秒戻る" : "秒進む");
     }
 
     /** Moves to the previous or next chapter, showing its title when mpv reports one. */
