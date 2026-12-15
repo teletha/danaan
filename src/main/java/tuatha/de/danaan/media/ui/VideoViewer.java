@@ -160,7 +160,7 @@ final class VideoViewer implements ViewerContent {
                 if (!MpvNative.isAvailable()) {
                     throw new IllegalStateException("libmpv is not available");
                 }
-                created = Mpv.openRender(Map.of("config", "no", "pause", "yes", "osc", "no", "keep-open", "yes"));
+                created = Mpv.openRender(playerOptions());
                 created.set("sub-visibility", "no");
                 created.load(requested.path());
                 long saved = host.listener().playbackPosition(requested.id());
@@ -427,6 +427,17 @@ final class VideoViewer implements ViewerContent {
         } catch (RuntimeException ignored) {
             // A property can be briefly unavailable while a new file is being loaded.
         }
+    }
+
+    /**
+     * <p>
+     * The player starts without a user config, so nothing sets an audio language. Broadcast recordings
+     * often carry the secondary (dubbed) track first, and mpv would pick it; asking for Japanese makes
+     * the original soundtrack the default while leaving other files to mpv's usual fallback.
+     * </p>
+     */
+    static Map<String, String> playerOptions() {
+        return Map.of("config", "no", "pause", "yes", "osc", "no", "keep-open", "yes", "alang", "jpn,ja");
     }
 
     /**
