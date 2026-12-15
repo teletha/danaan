@@ -314,10 +314,7 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         input.addFocusListener(new FocusAdapter() {
             @Override
             public void focusGained(FocusEvent event) {
-                if (showing && imeResetPending) {
-                    imeResetPending = false;
-                    resetIme();
-                }
+                resetImeOnOpen();
             }
         });
         WindowAdapter windowEvents = new WindowAdapter() {
@@ -442,7 +439,6 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         setFocusableWindowState(true);
         setVisible(true);
         toFront();
-        resetIme();
         activate();
         animateVisibility();
     }
@@ -470,6 +466,8 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
             System.err.println("Launcher focus: " + e.getMessage());
         }
         activationRetry.stop();
+        // A reopen during the exit animation can reuse focus without a new focus event.
+        resetImeOnOpen();
         input.requestFocusInWindow();
     }
 
@@ -859,12 +857,17 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         }
     }
 
-    /**
-     * Closes the Windows IME so the launcher starts typing in its off state, without waiting on the
-     * Swing thread. Input methods stay enabled, so an IME hotkey pressed by the user reopens it.
-     */
-    private void resetIme() {
-        laevatain.util.Ime.close(input);
+    /** Resets the focused field's IME once per opening, leaving IME keys available afterwards. */
+    private void resetImeOnOpen() {
+        if (!showing || !imeResetPending || !input.isFocusOwner()) {
+            return;
+        }
+        imeResetPending = false;
+        try {
+            input.getInputContext().setCompositionEnabled(false);
+        } catch (UnsupportedOperationException ignored) {
+            // The current input method does not expose a composition switch.
+        }
     }
 
     private static ExecutorService worker(String name) {

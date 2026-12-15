@@ -250,6 +250,10 @@ public final class ARXToast {
 
     private ToastText manualStatus;
 
+    private JLabel manualItem;
+
+    private JLabel manualElapsed;
+
     private JLabel manualTitle;
 
     private JLabel taskTitle;
@@ -452,6 +456,15 @@ public final class ARXToast {
 
     /** Shows a progress toast with a button that cancels the running task. */
     public void showProgress(String title, Runnable onCancel) {
+        showProgress(title, onCancel, false);
+    }
+
+    /** Shows progress with a single item line and space beside the status for elapsed time. */
+    public void showProgressWithItem(String title) {
+        showProgress(title, null, true);
+    }
+
+    private void showProgress(String title, Runnable onCancel, boolean withItem) {
         clearContent();
         JPanel panel = content();
         manualPercent = percentLabel();
@@ -473,7 +486,18 @@ public final class ARXToast {
         manualProgressBar = progressBar();
         manualProgressBar.setIndeterminate(true);
         panel.add(manualProgressBar, "growx, wrap");
-        panel.add(manualStatus, "wrap");
+        if (withItem) {
+            manualItem = itemLabel();
+            manualItem.setText(" ");
+            manualItem.setVisible(true);
+            // The item can take the available width but must not set the width of the toast.
+            panel.add(manualItem, "w 0:0:, growx, wrap");
+            manualElapsed = trailingLabel();
+            panel.add(manualStatus, "split 2, growx, wmin 0, aligny center");
+            panel.add(manualElapsed, "right, aligny center, shrinkx 0, wrap");
+        } else {
+            panel.add(manualStatus, "wrap");
+        }
         open(0);
     }
 
@@ -488,6 +512,16 @@ public final class ARXToast {
 
     /** Updates a manually controlled progress toast; a negative percentage is indeterminate. */
     public void updateProgress(int percent, String status) {
+        updateProgress(percent, status, null);
+    }
+
+    /** Updates the progress, status and optional current item line. */
+    public void updateProgress(int percent, String status, String item) {
+        updateProgress(percent, status, item, null);
+    }
+
+    /** Updates the progress, status, current item and elapsed time. */
+    public void updateProgress(int percent, String status, String item, String elapsed) {
         if (manualProgressBar == null || manualStatus == null) {
             return;
         }
@@ -499,12 +533,22 @@ public final class ARXToast {
         } else {
             manualPercent.setText("");
         }
-        manualStatus.setText(status == null ? "" : status);
+        updateProgressLabels(status, item, elapsed);
         reposition();
     }
 
     /** Completes a manually controlled progress toast with a custom final message. */
     public void completeProgress(String status, boolean success) {
+        completeProgress(status, success, null);
+    }
+
+    /** Completes the toast and replaces the current item with an optional result detail. */
+    public void completeProgress(String status, boolean success, String item) {
+        completeProgress(status, success, item, null);
+    }
+
+    /** Completes the toast with a status, optional result detail and elapsed time. */
+    public void completeProgress(String status, boolean success, String item, String elapsed) {
         if (manualProgressBar == null || manualStatus == null) {
             return;
         }
@@ -515,13 +559,25 @@ public final class ARXToast {
         } else {
             manualPercent.setText("");
         }
-        manualStatus.setText(status == null ? "" : status);
+        updateProgressLabels(status, item, elapsed);
         closeSoon(success ? 2400 : 4000);
         reposition();
         manualProgressBar = null;
         manualStatus = null;
+        manualItem = null;
+        manualElapsed = null;
         manualPercent = null;
         manualTitle = null;
+    }
+
+    private void updateProgressLabels(String status, String item, String elapsed) {
+        manualStatus.setText(status == null ? "" : status);
+        if (manualItem != null) {
+            String text = titleText(item);
+            manualItem.setText(text.isBlank() ? " " : text);
+            manualItem.setToolTipText(text.isBlank() ? null : text);
+            showTrailing(manualElapsed, elapsed);
+        }
     }
 
     /** Completes a manually controlled progress toast and dismisses it after existing notice timeouts. */
@@ -1058,6 +1114,8 @@ public final class ARXToast {
         releaseTask();
         manualProgressBar = null;
         manualStatus = null;
+        manualItem = null;
+        manualElapsed = null;
         manualTitle = null;
         taskTitle = null;
         detailProvider = null;

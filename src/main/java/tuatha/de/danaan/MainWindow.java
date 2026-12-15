@@ -77,7 +77,6 @@ import javax.swing.JMenuBar;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
-import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
 import javax.swing.JSlider;
 import javax.swing.KeyStroke;
@@ -220,7 +219,7 @@ public final class MainWindow extends JFrame {
 
     private final JLabel selectionInfo = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
 
-    private final JProgressBar progress = new JProgressBar();
+    private ARXToast scanToast;
 
     /** The current Danbooru collection, tracked as a cancellable task group. */
     private TaskGroup danbooruTask;
@@ -375,7 +374,7 @@ public final class MainWindow extends JFrame {
         scanner.addListener(new LibraryScanner.Listener() {
             @Override
             public void onStateChanged(LibraryScanner.State state) {
-                SwingUtilities.invokeLater(() -> applyState(state));
+                SwingUtilities.invokeLater(() -> updateScanToast(state));
             }
 
             @Override
@@ -395,7 +394,7 @@ public final class MainWindow extends JFrame {
         });
         installApplicationActions(this);
         installLibraryActions();
-        applyState(scanner.state());
+        updateScanToast(scanner.state());
         // The first refresh is started by restoreViewSelection() once the saved mode and folder
         // are known, so the grid never shows the first folder before jumping to the last one.
         restoreViewSelection();
@@ -1051,10 +1050,7 @@ public final class MainWindow extends JFrame {
         add.setFont(Theme.font(Font.PLAIN, 12));
         bar.add(add);
         bar.add(Box.createHorizontalStrut(6));
-        ARXButton rescan = new ARXButton("再スキャン", Icons.refresh(), ARXButton.Variant.SECONDARY, () -> {
-            scanner.scanAll();
-            statusMessage.setText("再スキャンを開始しました");
-        });
+        ARXButton rescan = new ARXButton("再スキャン", Icons.refresh(), ARXButton.Variant.SECONDARY, scanner::scanAll);
         rescan.setFont(Theme.font(Font.PLAIN, 12));
         rescan.setToolTipText("すべてのフォルダを再スキャン (F5)");
         bar.add(rescan);
@@ -1431,13 +1427,7 @@ public final class MainWindow extends JFrame {
         selection.add(selectionInfo);
         // Give the selection the remaining space without letting its text size the main pane.
         bar.add(selection, "w 0:0:, growx, pushx");
-        JPanel right = new ARXFlexPanel().gap(10);
-        progress.setPreferredSize(new Dimension(140, 10));
-        progress.setVisible(false);
-        progress.setBorderPainted(false);
-        right.add(progress);
-        right.add(statusCount);
-        bar.add(right);
+        bar.add(statusCount);
         return bar;
     }
 
@@ -1634,6 +1624,10 @@ public final class MainWindow extends JFrame {
     @Override
     public void dispose() {
         keyboard.removeKeyEventDispatcher(minimizeShortcut);
+        if (scanToast != null) {
+            scanToast.close();
+            scanToast = null;
+        }
         for (ActivityButton activity : activityButtons) {
             if (activity.detachedWindow != null) {
                 activity.detachedWindow.dispose();
@@ -1733,7 +1727,6 @@ public final class MainWindow extends JFrame {
             @Override
             public void onRescanFolder(long folderId) {
                 scanner.scanFolder(folderId);
-                statusMessage.setText("フォルダを再スキャンしています…");
             }
 
             @Override
@@ -2030,7 +2023,6 @@ public final class MainWindow extends JFrame {
                     for (Long id : folderIds) {
                         scanner.scanFolder(id);
                     }
-                    statusMessage.setText(folderIds.size() + " 件のフォルダをスキャンしています…");
                 }
 
                 @Override
@@ -2087,7 +2079,6 @@ public final class MainWindow extends JFrame {
                 }
                 return;
             }
-            statusMessage.setText(path + " をスキャンしています…");
             refreshScanFolders();
             refreshAll();
         });
@@ -3121,35 +3112,25 @@ public final class MainWindow extends JFrame {
         inspector.show(photo);
     }
 
-    private void applyState(LibraryScanner.State state) {
-        progress.setVisible(state.scanning());
+    private void updateScanToast(LibraryScanner.State state) {
+        if (shuttingDown) {
+            return;
+        }
         if (state.scanning()) {
-            if (state.total() > 0) {
-                progress.setIndeterminate(false);
-                progress.setMaximum(Math.max(1, state.total()));
-                progress.setValue(Math.min(state.total(), state.processed()));
-            } else {
-                progress.setIndeterminate(true);
+            if (scanToast == null) {
+                scanToast = new ARXToast(getRootPane()).display(ARXToast.Display.DISPLAY);
+                scanToast.showProgressWithItem("ライブラリをスキャン中");
             }
-            String detail = state.message() == null || state.message().isBlank() ? "スキャン中" : state.message();
-            if (state.total() > 0) {
-                detail += "  (" + state.processed() + " / " + state.total() + ")";
-            }
-            detail += "  ·  " + formatDuration(state.elapsed());
-            statusMessage.setText(shorten(detail, 110));
-        } else {
-            progress.setIndeterminate(false);
-            progress.setVisible(false);
-            if (state.errors() > 0) {
-                statusMessage.setText(state.message() == null || state.message().isBlank() ? state.errors() + " 件のファイルはプレースホルダーとして取り込みました"
-                        : shorten(state.message(), 110));
-            } else if (state.imported() > 0) {
-                statusMessage.setText(state.imported() + " 枚の写真を更新しました  (" + formatDuration(state.elapsed()) + ")");
-            } else if (!state.elapsed().isZero()) {
-                statusMessage.setText("スキャン完了  (" + formatDuration(state.elapsed()) + ")");
-            } else {
-                statusMessage.setText("準備完了");
-            }
+            String count = state.total() == 0 ? "対象を確認中…" : state.total() + " 件を検出";
+            scanToast.updateProgress(state.percent(), count, state.message(), formatDuration(state.elapsed()));
+        } else if (scanToast != null) {
+            boolean success = state.errors() == 0;
+            scanToast.updateProgressTitle(success ? "ライブラリのスキャンが完了しました" : "スキャンでエラーが発生しました");
+            String updated = state.imported() + " 件を更新";
+            String count = success ? updated : updated + "  ·  エラー " + state.errors() + " 件";
+            String detail = success ? "" : state.message();
+            scanToast.completeProgress(count, success, detail, formatDuration(state.elapsed()));
+            scanToast = null;
         }
     }
 
@@ -3169,10 +3150,6 @@ public final class MainWindow extends JFrame {
             return minutes + "分" + rest + "秒";
         }
         return minutes / 60 + "時間" + minutes % 60 + "分";
-    }
-
-    private static String shorten(String text, int max) {
-        return text == null || text.length() <= max ? text : text.substring(0, Math.max(0, max - 1)) + "…";
     }
 
     private static String shortenPath(String text, int max) {

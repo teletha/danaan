@@ -68,6 +68,38 @@ class ARXToastTest {
     }
 
     @Test
+    void progressItemDoesNotResizeTheToast() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            JRootPane root = new JRootPane();
+            root.setSize(600, 400);
+            root.doLayout();
+            ARXToast toast = new ARXToast(root.getContentPane()).display(ARXToast.Display.WINDOW);
+            try {
+                toast.showProgressWithItem("Scanning");
+                toast.updateProgress(25, "1 / 4", "Photos", "1.2秒");
+                JLabel item = findLabel(root.getLayeredPane(), "Photos");
+                assertNotNull(item);
+                var size = item.getParent().getSize();
+                assertTrue(item.getWidth() > 0);
+                JLabel elapsed = findLabel(root.getLayeredPane(), "1.2秒");
+                assertNotNull(elapsed);
+                assertEquals(item.getX() + item.getWidth(), elapsed.getX() + elapsed.getWidth());
+
+                String longName = "フォルダ名".repeat(40);
+                toast.updateProgress(25, "1 / 4", longName, "1.2秒");
+                assertEquals(size, item.getParent().getSize());
+                assertTrue(item.getPreferredSize().width > item.getWidth());
+                assertEquals(longName, item.getToolTipText());
+
+                toast.completeProgress("4 件を更新", true, null, "1.5秒");
+                assertEquals("1.5秒", elapsed.getText());
+            } finally {
+                toast.close();
+            }
+        });
+    }
+
+    @Test
     void completionSurvivesTheLastProgressEventAndReopening() throws Exception {
         JRootPane root = new JRootPane();
         Task<Void> task = Task.run("Delete", context -> {});

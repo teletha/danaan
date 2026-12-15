@@ -26,6 +26,8 @@ import javax.swing.JOptionPane;
 import javax.swing.RepaintManager;
 import javax.swing.SwingUtilities;
 
+import com.sun.jna.Platform;
+
 import laevatain.preference.Preferences;
 import laevatain.preference.Theme;
 import laevatain.util.AutoFont;
@@ -129,6 +131,11 @@ public final class Toybox {
      * @param args optional photo folders, plus {@code --library=<path>}
      */
     public static void main(String[] args) {
+        // The accelerated translucent-window painter can show a white launcher when the Windows
+        // IME starts composition. Select the software painter before AWT creates any windows.
+        if (Platform.isWindows() && System.getProperty("sun.java2d.twp.forcesw") == null) {
+            System.setProperty("sun.java2d.twp.forcesw", "true");
+        }
         launchArgs = args.clone();
         Path database = null;
         List<Path> folders = new ArrayList<>();

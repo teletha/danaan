@@ -76,11 +76,43 @@ import tuatha.de.danaan.util.PicasaTags;
  */
 public final class LibraryScanner implements AutoCloseable {
 
-    /** A snapshot of the scanner state for the status bar. */
+    /** A snapshot of the scanner's progress; {@code total} counts targets discovered so far. */
     public record State(boolean scanning, boolean watching, int total, int processed, int imported, int errors,
-            String message, Duration elapsed) {
+            String message, Duration elapsed, int percent) {
 
-        public static final State IDLE = new State(false, false, 0, 0, 0, 0, "", Duration.ZERO);
+        public static final State IDLE = new State(false, false, 0, 0, 0, 0, "", Duration.ZERO, 0);
+
+        public State(boolean scanning, boolean watching, int total, int processed, int imported, int errors,
+                String message, Duration elapsed) {
+            this(scanning, watching, total, processed, imported, errors, message, elapsed, 0);
+        }
+    }
+
+    /** Each scan root gets an equal share, estimated from its catalog until the walk finishes. */
+    private static final class FolderProgress {
+        private final int index;
+
+        private final int folders;
+
+        private final AtomicInteger checked = new AtomicInteger();
+
+        private volatile int estimate;
+
+        private volatile boolean finished;
+
+        FolderProgress(int index, int folders) {
+            this.index = index;
+            this.folders = folders;
+        }
+
+        int percent() {
+            int count = checked.get();
+            int expected = estimate;
+            // For a new root without a catalog, advance gradually as files finish. Leave room
+            // for further discovery and the final catalog commit, even when exceeding the estimate.
+            double fraction = expected == 0 ? count / (count + 16.0) : count / (double) expected;
+            return (int) (100 * (index + (finished ? 1 : Math.min(0.95, fraction))) / folders);
+        }
     }
 
     /** Receives scanner events. Methods may be called from a background thread. */
@@ -213,6 +245,8 @@ public final class LibraryScanner implements AutoCloseable {
     private final Set<Path> watchedPaths = ConcurrentHashMap.newKeySet();
 
     private volatile boolean scanning;
+
+    private volatile FolderProgress folderProgress;
 
     /** When the current scan started, in nanoseconds, or 0 when none is running. */
     private volatile long scanStartedNanos;
@@ -449,9 +483,17 @@ public final class LibraryScanner implements AutoCloseable {
      * @return the scanner state
      */
     public State state() {
-        long nanos = scanning && scanStartedNanos > 0 ? System.nanoTime() - scanStartedNanos : lastElapsedNanos;
-        return new State(scanning, watching, total.get(), processed.get(), imported.get(), errors.get(), message,
-                Duration.ofNanos(Math.max(0, nanos)));
+        boolean running = scanning;
+        long started = scanStartedNanos;
+        long nanos = running && started > 0 ? System.nanoTime() - started : lastElapsedNanos;
+        FolderProgress folder = folderProgress;
+        int failures = errors.get();
+        int percent = folder == null ? 0 : folder.percent();
+        if (running || failures > 0) {
+            percent = Math.min(99, percent);
+        }
+        return new State(running, watching, total.get(), processed.get(), imported.get(), failures, message,
+                Duration.ofNanos(Math.max(0, nanos)), percent);
     }
 
     /**
@@ -528,7 +570,7 @@ public final class LibraryScanner implements AutoCloseable {
                 if (targets.isEmpty()) {
                     continue;
                 }
-                scanning = true;
+                folderProgress = null;
                 scanStartedNanos = System.nanoTime();
                 lastElapsedNanos = 0;
                 total.set(0);
@@ -537,24 +579,30 @@ public final class LibraryScanner implements AutoCloseable {
                 errors.set(0);
                 lastError = null;
                 message = "";
+                scanning = true;
                 publishState(true);
-                for (Folder folder : targets) {
+                for (int index = 0; index < targets.size(); index++) {
                     if (closed.get()) {
                         break;
                     }
-                    scanFolderInternal(folder);
+                    FolderProgress progress = new FolderProgress(index, targets.size());
+                    folderProgress = progress;
+                    scanFolderInternal(targets.get(index), progress);
+                    progress.finished = true;
+                    publishState(true);
                     // Let the UI pick up this folder's photos before the next one starts.
                     notifyChanged(true);
                 }
                 lastElapsedNanos = System.nanoTime() - scanStartedNanos;
                 scanStartedNanos = 0;
-                scanning = false;
                 message = lastError == null ? "" : lastError;
+                scanning = false;
                 publishState(true);
                 notifyChanged(true);
             }
         } catch (RuntimeException e) {
             lastError = "スキャンに失敗しました: " + e.getMessage();
+            message = lastError;
             errors.incrementAndGet();
         } finally {
             if (scanStartedNanos > 0) {
@@ -761,7 +809,7 @@ public final class LibraryScanner implements AutoCloseable {
         }
     }
 
-    private void scanFolderInternal(Folder folder) {
+    private void scanFolderInternal(Folder folder, FolderProgress progress) {
         Path root = folder.path();
         String token = library.beginScan(folder.id());
         // Slow media is only unresponsive when nothing completes at all, so the silence is measured
@@ -771,6 +819,7 @@ public final class LibraryScanner implements AutoCloseable {
         String rootKey = PathUtil.key(root);
         Map<Path, Long> owners = new HashMap<>();
         Map<String, FileStamp> stamps = library.currentFiles(root);
+        progress.estimate = stamps.size();
         Map<Long, List<String>> unchanged = new HashMap<>();
         Set<Long> visited = new HashSet<>();
         Set<Long> candidates = new HashSet<>();
@@ -816,7 +865,7 @@ public final class LibraryScanner implements AutoCloseable {
                             Folder archiveFolder = library.ensureFolder(file);
                             remember(archiveFolder);
                             visited.add(archiveFolder.id());
-                            scanArchive(archiveFolder.id(), file, token, attrs, walkFinished, stamps, unchanged);
+                            scanArchive(archiveFolder.id(), file, token, attrs, walkFinished, stamps, unchanged, progress);
                         }
                         return FileVisitResult.CONTINUE;
                     }
@@ -832,9 +881,10 @@ public final class LibraryScanner implements AutoCloseable {
                                 && stamp.modifiedAt() == attrs.lastModifiedTime().toMillis()) {
                             unchanged.computeIfAbsent(ownerId, ignored -> new ArrayList<>()).add(key);
                             processed.incrementAndGet();
+                            progress.checked.incrementAndGet();
                             publishState(false);
                         } else {
-                            submitImport(ownerId, file, token, attrs, walkFinished);
+                            submitWork(file, walkFinished, progress, () -> importFile(ownerId, file, token, attrs));
                         }
                     } catch (RuntimeException | IOError | LinkageError | OutOfMemoryError e) {
                         errors.incrementAndGet();
@@ -913,17 +963,7 @@ public final class LibraryScanner implements AutoCloseable {
         } finally {
             activeTokens.remove(folder.id());
             processed.set(total.get());
-            publishState(true);
         }
-    }
-
-    /**
-     * Queues one decode while the directory walk continues. The semaphore keeps only a bounded
-     * number of files in flight; the monitor lets the scan wait for every queued decode before it
-     * prunes rows that were not seen.
-     */
-    private void submitImport(long folderId, Path file, String token, BasicFileAttributes attrs, AtomicBoolean complete) {
-        submitWork(file, complete, () -> importFile(folderId, file, token, attrs));
     }
 
     /**
@@ -932,7 +972,7 @@ public final class LibraryScanner implements AutoCloseable {
      * entries which disappeared are left untouched so the scan token prunes them.
      */
     private void scanArchive(long folderId, Path archive, String token, BasicFileAttributes attrs,
-            AtomicBoolean complete, Map<String, FileStamp> stamps, Map<Long, List<String>> unchanged) {
+            AtomicBoolean complete, Map<String, FileStamp> stamps, Map<Long, List<String>> unchanged, FolderProgress progress) {
         String archiveKey = PathUtil.key(archive);
         long modified = attrs.lastModifiedTime().toMillis();
         FileStamp previous = stamps.remove(archiveKey);
@@ -941,6 +981,8 @@ public final class LibraryScanner implements AutoCloseable {
             for (int from = 0; from < keys.size(); from += TOUCH_BATCH) {
                 library.touchBatch(keys.subList(from, Math.min(from + TOUCH_BATCH, keys.size())), token, folderId);
             }
+            progress.checked.addAndGet(keys.size());
+            publishState(false);
             return;
         }
         String type = Archives.type(archive);
@@ -963,15 +1005,13 @@ public final class LibraryScanner implements AutoCloseable {
             FileStamp stamp = stamps.remove(key);
             if (stamp != null && stamp.size() == entry.size() && stamp.modifiedAt() == modified) {
                 unchanged.computeIfAbsent(folderId, ignored -> new ArrayList<>()).add(key);
+                progress.checked.incrementAndGet();
+                publishState(false);
             } else {
-                submitArchiveImport(folderId, archive, virtual, type, entry.name(), entry.size(), modified, token, complete);
+                submitWork(virtual, complete, progress,
+                        () -> importArchiveEntry(folderId, archive, virtual, type, entry.name(), entry.size(), modified, token));
             }
         }
-    }
-
-    private void submitArchiveImport(long folderId, Path archive, Path virtual, String type, String entryName,
-            long size, long modified, String token, AtomicBoolean complete) {
-        submitWork(virtual, complete, () -> importArchiveEntry(folderId, archive, virtual, type, entryName, size, modified, token));
     }
 
     /** Decodes one archive entry into the same catalog row shape as a normal photo. */
@@ -1003,12 +1043,11 @@ public final class LibraryScanner implements AutoCloseable {
             importing.remove(key);
             processed.incrementAndGet();
             busy.decrementAndGet();
-            publishState(false);
         }
     }
 
     /** Queues one bounded decode, shared by files and archive entries. */
-    private void submitWork(Path file, AtomicBoolean complete, Runnable work) {
+    private void submitWork(Path file, AtomicBoolean complete, FolderProgress progress, Runnable work) {
         if (closed.get() || importsBlocked) {
             return;
         }
@@ -1048,7 +1087,9 @@ public final class LibraryScanner implements AutoCloseable {
                     errors.incrementAndGet();
                     lastError = e.getMessage();
                 } finally {
+                    progress.checked.incrementAndGet();
                     releaseImport();
+                    publishState(false);
                 }
             });
         } catch (RuntimeException e) {
@@ -1226,7 +1267,9 @@ public final class LibraryScanner implements AutoCloseable {
             importing.remove(key);
             processed.incrementAndGet();
             busy.decrementAndGet();
-            publishState(false);
+            if (supplied == null) {
+                publishState(false);
+            }
         }
     }
 

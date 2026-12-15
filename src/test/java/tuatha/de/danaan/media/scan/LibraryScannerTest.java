@@ -115,6 +115,39 @@ class LibraryScannerTest {
     }
 
     @Test
+    void rescanGivesEachTargetFolderAnEqualShare() throws Exception {
+        Path first = Files.createDirectory(temp.resolve("small"));
+        Path second = Files.createDirectory(temp.resolve("large"));
+        image(first.resolve("one.png"), 16, 12, Color.RED);
+        for (int i = 0; i < 8; i++) {
+            image(second.resolve(i + ".png"), 16, 12, Color.BLUE);
+        }
+        try (Library library = new Library(temp.resolve("library.db")); LibraryScanner scanner = new LibraryScanner(library)) {
+            scanner.addFolder(first, false);
+            scanner.addFolder(second, false);
+            scanner.scanAll();
+            assertTrue(scanner.awaitIdle(Duration.ofSeconds(30)));
+
+            List<LibraryScanner.State> states = new CopyOnWriteArrayList<>();
+            scanner.addListener(new LibraryScanner.Listener() {
+                @Override
+                public void onStateChanged(LibraryScanner.State state) {
+                    if (state.scanning()) {
+                        states.add(state);
+                    }
+                }
+            });
+            scanner.scanAll();
+            assertTrue(scanner.awaitIdle(Duration.ofSeconds(30)));
+
+            assertEquals(0, states.getFirst().percent());
+            assertTrue(states.stream().anyMatch(state -> state.percent() == 50 && state.total() > 0 && state.total() < 9));
+            assertTrue(states.stream().noneMatch(state -> state.percent() >= 100));
+            assertEquals(100, scanner.state().percent());
+        }
+    }
+
+    @Test
     void reportsDirectoriesRatherThanFileNamesDuringScan() throws Exception {
         Path root = Files.createDirectories(temp.resolve("named"));
         Path child = Files.createDirectories(root.resolve("child"));
