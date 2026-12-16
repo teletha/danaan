@@ -13,8 +13,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
@@ -27,6 +31,8 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
+
+import com.formdev.flatlaf.FlatLightLaf;
 
 import tuatha.de.danaan.setting.ConsoleSettings;
 import tuatha.de.danaan.terminal.ui.ConsolePanel;
@@ -97,5 +103,59 @@ class ConsolePanelTest {
                 surface.get().termination().get(5, TimeUnit.SECONDS);
             }
         }
+    }
+
+    @Test
+    void unreadFallbackDoesNotMarkUnrelatedOpencodeTabs(@TempDir Path root) throws Exception {
+        FlatLightLaf.setup();
+        laevatain.preference.Theme.install();
+        Path first = Files.createDirectories(root.resolve("first"));
+        Path second = Files.createDirectories(root.resolve("second"));
+
+        List<Boolean> unread = new CopyOnWriteArrayList<>();
+        AtomicReference<Object[]> handles = new AtomicReference<>();
+        SwingUtilities.invokeAndWait(() -> {
+            try {
+                ConsolePanel panel = new ConsolePanel(() -> first);
+                Method addTab = ConsolePanel.class.getDeclaredMethod("addTab", Path.class);
+                addTab.setAccessible(true);
+                Object tabA = addTab.invoke(panel, first);
+                Object tabB = addTab.invoke(panel, second);
+                Field opencode = tabA.getClass().getDeclaredField("opencode");
+                opencode.setAccessible(true);
+                opencode.setBoolean(tabA, true);
+                opencode.setBoolean(tabB, true);
+                panel.onUnreadChanged(unread::add);
+                Method notification = ConsolePanel.class.getDeclaredMethod("notificationUnread", tabA.getClass(),
+                        String.class);
+                notification.setAccessible(true);
+                handles.set(new Object[] {panel, notification, tabA, tabB, opencode});
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        });
+
+        // opencode broadcasts the same notification to every terminal: with two opencode tabs a
+        // title which cannot be tied to a directory must not mark the receiving tab.
+        Object[] state = handles.get();
+        SwingUtilities.invokeAndWait(() -> {
+            try {
+                ((Method) state[1]).invoke(state[0], state[2], "");
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        });
+        assertEquals(List.of(false), unread);
+
+        // When the receiver is the only opencode tab there is no ambiguity.
+        SwingUtilities.invokeAndWait(() -> {
+            try {
+                ((Field) state[4]).setBoolean(state[3], false);
+                ((Method) state[1]).invoke(state[0], state[2], "");
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        });
+        assertEquals(List.of(false, true), unread);
     }
 }

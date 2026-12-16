@@ -33,6 +33,7 @@ import laevatain.preference.Theme;
 import laevatain.util.AutoFont;
 import laevatain.util.CheckThreadViolationRepaintManager;
 import laevatain.util.Language;
+import laevatain.util.PeriodicGc;
 import tuatha.de.danaan.launcher.LauncherWindow;
 import tuatha.de.danaan.media.scan.LibraryScanner;
 import tuatha.de.danaan.media.store.Library;
@@ -207,6 +208,7 @@ public final class Toybox {
             Theme.autoFontFamily(AutoFont.install(Language.language()));
             Theme.install();
             NotificationSettings.apply();
+            PeriodicGc.install();
             if (LauncherWindow.supported()) {
                 LauncherSettings.migrateDiana();
             }

@@ -505,16 +505,40 @@ public final class ConsolePanel extends JPanel {
     /** Flags the opencode tab which owns a session notification as unread. */
     private void notificationUnread(ConsoleTab origin, String title) {
         if (title == null || title.isBlank()) {
-            markUnread(origin);
+            markUnreadIfOnlyOpencodeTab(origin);
             return;
         }
         Thread.ofVirtual().name("danaan-opencode-unread").start(() -> {
             Path directory = OpenCodeSessions.directoryForTitle(title);
             SwingUtilities.invokeLater(() -> {
                 ConsoleTab target = directory == null ? null : opencodeTab(directory);
-                markUnread(target == null ? origin : target);
+                if (target != null) {
+                    markUnread(target);
+                } else {
+                    // opencode broadcasts a completion to every terminal, so the tab which happened
+                    // to receive it is not necessarily the session's own. Only trust the receiver
+                    // when it is the console's sole opencode tab; otherwise a broadcast would put
+                    // the dot on unrelated tabs.
+                    markUnreadIfOnlyOpencodeTab(origin);
+                }
             });
         });
+    }
+
+    /** Attributes an otherwise unidentified notification to the receiver only when unambiguous. */
+    private void markUnreadIfOnlyOpencodeTab(ConsoleTab origin) {
+        if (origin == null || !tabs.contains(origin)) {
+            return;
+        }
+        int opencodeTabs = 0;
+        for (ConsoleTab tab : tabs) {
+            if (tab.opencode) {
+                opencodeTabs++;
+            }
+        }
+        if (opencodeTabs == 1) {
+            markUnread(origin);
+        }
     }
 
     /** The opencode tab which shows the given directory, or null when none matches. */

@@ -65,6 +65,7 @@ import laevatain.component.ARXToast;
 import laevatain.component.ARXToggle;
 import laevatain.composite.ARXSettingsPane;
 import laevatain.composite.PreferenceControls;
+import laevatain.preference.GcSettings;
 import laevatain.preference.Icons;
 import laevatain.preference.Preferences.Preference;
 import laevatain.preference.Theme;
@@ -965,6 +966,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .row(ARXSettingsPane.Text.of("Check for updates"), ARXSettingsPane.Text.of("Compare against the latest release"), check)
                 .keywords("update", "updates", "version", "release"));
         rows.addAll(PreferenceControls.rows(window, Set.of("uiInspectorEnabled")));
+        rows.addAll(PreferenceControls.rows(GcSettings.get()));
         rows.add(ARXSettingsPane
                 .row(ARXSettingsPane.Text.of("Restart the application"), ARXSettingsPane.Text
                         .of("Save your changes and restart ToyBox."), restart)

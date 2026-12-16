@@ -15,6 +15,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,13 +35,18 @@ final class OpenCodeSessions {
             return null;
         }
         String path = directory.toAbsolutePath().normalize().toString().replace('\\', '/');
-        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + database.toUri() + "?mode=ro")) {
+        try (Connection connection = connect(database)) {
             String id = query(connection, "session_v2", path, true);
             return id != null ? id : query(connection, "session", path, false);
         } catch (Exception e) {
             // No opencode store, a schema this version does not know, or a locked database.
             return null;
         }
+    }
+
+    /** Opens the store read-only; the short busy timeout rides out a concurrent write by opencode. */
+    private static Connection connect(Path database) throws SQLException {
+        return DriverManager.getConnection("jdbc:sqlite:" + database.toUri() + "?mode=ro&busy_timeout=1500");
     }
 
     private static String query(Connection connection, String table, String path, boolean viewed) {
@@ -60,16 +66,20 @@ final class OpenCodeSessions {
     }
 
     /**
-     * The directory of the most recently viewed root session with the given title. Notifications
-     * carry the session title, which is the only link back to the tab when opencode broadcasts a
+     * The directory of the most recently viewed session with the given title. Notifications carry
+     * the session title, which is the only link back to the tab when opencode broadcasts a
      * completion to several terminals.
      */
     static Path directoryForTitle(String title) {
-        Path database = database();
+        return directoryForTitle(database(), title);
+    }
+
+    /** Reads the given database, or returns null when nothing matches the title. */
+    static Path directoryForTitle(Path database, String title) {
         if (database == null || title == null || title.isBlank()) {
             return null;
         }
-        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + database.toUri() + "?mode=ro")) {
+        try (Connection connection = connect(database)) {
             Path directory = directoryForTitle(connection, "session_v2", title, true);
             return directory != null ? directory : directoryForTitle(connection, "session", title, false);
         } catch (Exception e) {
@@ -89,8 +99,10 @@ final class OpenCodeSessions {
 
     private static Path queryDirectory(Connection connection, String table, String condition, String value,
             boolean viewed) {
+        // Child sessions (tasks and subagents) share their conversation's folder, and their own
+        // completion notifications carry their own titles, so any session may identify the tab.
         String sql = "select directory from " + table
-                + " where " + condition + " and parent_id is null and time_archived is null"
+                + " where " + condition + " and time_archived is null"
                 + " order by " + (viewed ? "coalesce(time_viewed, time_updated)" : "time_updated")
                 + " desc limit 1";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {

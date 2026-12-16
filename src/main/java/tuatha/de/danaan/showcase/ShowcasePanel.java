@@ -64,6 +64,7 @@ import laevatain.component.ARXTable;
 import laevatain.component.ARXTextField;
 import laevatain.component.ARXToast;
 import laevatain.component.ARXToggle;
+import laevatain.component.ARXToggleButton;
 import laevatain.component.ARXWrapLabel;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
@@ -108,8 +109,9 @@ public final class ShowcasePanel extends JPanel {
 
         body.add(section("入力・操作", Icons.pencil(16, Theme.ACCENT)), "span, wrap");
         body.add(new Card("ボタン", "バリエーション・アイコン付き・無効状態", buttons()), "sgy cardHeights");
-        body.add(new Card("入力", "テキスト・検索・単一選択・複数選択", inputs()), "sgy cardHeights");
+        body.add(new Card("入力", "テキスト・検索・ボタン付き入力・単一選択・複数選択", inputs()), "sgy cardHeights");
         body.add(new Card("スイッチ", "オン／オフの切り替え", switches()), "sgy cardHeights");
+        body.add(new Card("トグルボタン", "複数の選択肢から1つを選ぶセグメント", toggleButtons()), "sgy cardHeights");
         body.add(new Card("タイポグラフィ", "文字の階層とアイコン付きラベル", typography()), "sgy cardHeights");
 
         body.add(section("通知・オーバーレイ", Icons.grid(16, Theme.ACCENT)), "newline, span, wrap, gaptop 8");
@@ -179,6 +181,16 @@ public final class ShowcasePanel extends JPanel {
         form.add(fieldLabel("テキスト"));
         form.add(text, "growx, wmin 0, wrap");
 
+        ARXTextField withButtonField = new ARXTextField("パスを入力して Enter", 18);
+        withButtonField.onAction(() -> report("ボタン付きテキスト: " + withButtonField.getText()));
+        ARXButton fieldAction = new ARXButton("参照", Icons.folder(14, Theme.MUTED), ARXButton.Variant.SECONDARY,
+                () -> report("ボタン付きテキスト: " + withButtonField.getText()));
+        JPanel withButton = transparent(new MigLayout("insets 0, gap 6", "[grow,fill][]"));
+        withButton.add(withButtonField, "growx, wmin 0");
+        withButton.add(fieldAction);
+        form.add(fieldLabel("ボタン付き"));
+        form.add(withButton, "growx, wmin 0, wrap");
+
         ARXSearchField search = new ARXSearchField("検索キーワード", Icons.search());
         search.onAction(() -> report("検索: " + search.getText()));
         form.add(fieldLabel("検索"));
@@ -220,6 +232,19 @@ public final class ShowcasePanel extends JPanel {
         ARXCheckBox disabled = new ARXCheckBox("無効なチェックボックス", true);
         disabled.setEnabled(false);
         rows.add(disabled, "span 2");
+        return rows;
+    }
+
+    private JComponent toggleButtons() {
+        JPanel rows = transparent(new MigLayout("insets 0, gap 0 12, wrap 1"));
+
+        ARXToggleButton<String> mode = new ARXToggleButton<>("名前順", "日付順", "サイズ順");
+        mode.onSelected(value -> report("トグルボタン: " + value));
+        rows.add(mode);
+
+        ARXToggleButton<String> disabled = new ARXToggleButton<>("左", "右");
+        disabled.setEnabled(false);
+        rows.add(disabled);
         return rows;
     }
 
