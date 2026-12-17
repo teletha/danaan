@@ -152,10 +152,6 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         /** Opens the media list in display order, starting at the requested item. */
         void openMedia(List<Path> paths, int start);
 
-        /** Called after files were added, removed or renamed so the catalog can be refreshed. */
-        default void filesChanged() {
-        }
-
         /** Called when the visible file manager's divider moves. */
         default void dividerMoved(int location) {
         }
@@ -1777,7 +1773,6 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 onFailure.accept(done.error());
             }
             refresh();
-            listener.filesChanged();
         });
         VirtualThreadPool.shared().submit(task);
     }

@@ -519,11 +519,6 @@ public final class MainWindow extends JFrame {
             }
 
             @Override
-            public void filesChanged() {
-                scanner.scanAll();
-            }
-
-            @Override
             public void dividerMoved(int location) {
                 syncSidebarDivider(location);
             }
