@@ -10,6 +10,7 @@
 package tuatha.de.danaan.file;
 
 import java.awt.Desktop;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,6 +28,7 @@ import java.util.function.Consumer;
 
 import javax.swing.SwingUtilities;
 
+import kiss.I;
 import laevatain.task.Task;
 import laevatain.task.TaskContext;
 import psychopath.Folder;
@@ -160,9 +162,29 @@ public final class FileOperations {
         });
     }
 
+    /**
+     * Saves a picture copied to the clipboard as a new PNG file in the folder on the operation
+     * thread.
+     *
+     * @param image the clipboard picture
+     * @param folder the destination folder
+     * @param completed receives the created file, or null when the image could not be written
+     */
+    public void saveClipboardImage(BufferedImage image, Path folder, Consumer<Path> completed) {
+        worker.execute(() -> {
+            Path saved = null;
+            try {
+                saved = ClipboardImage.save(image, folder);
+            } catch (Exception e) {
+                I.warn("danaan", e);
+            }
+            Path result = saved;
+            SwingUtilities.invokeLater(() -> completed.accept(result));
+        });
+    }
+
     /** Writes the selected paths into a ZIP archive. */
-    public void pack(List<Path> sources, Path archive, Listener listener) {
-        run(listener, () -> {
+    public void pack(List<Path> sources, Path archive, Listener listener) {        run(listener, () -> {
             try {
                 Files.deleteIfExists(archive);
             } catch (IOException e) {

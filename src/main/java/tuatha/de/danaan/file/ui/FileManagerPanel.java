@@ -28,12 +28,14 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Toolkit;
+import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.HierarchyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.FileSystems;
@@ -132,6 +134,7 @@ import tuatha.de.danaan.action.ActionId;
 import tuatha.de.danaan.action.ActionSurface;
 import tuatha.de.danaan.file.FileBrowser;
 import psychopath.Transfer;
+import tuatha.de.danaan.file.ClipboardImage;
 import tuatha.de.danaan.file.FileClipboard;
 import tuatha.de.danaan.file.FileLocation;
 import tuatha.de.danaan.file.FileOperations;
@@ -1488,6 +1491,30 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         try {
             var clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
             var transferable = clipboard.getContents(null);
+            if (transferable == null) {
+                new ARXToast(this).show(ARXToast.Severity.WARNING, "クリップボードにファイルがありません。");
+                return;
+            }
+            if (!transferable.isDataFlavorSupported(DataFlavor.javaFileListFlavor)) {
+                // A copied picture has no file list; save it as a PNG in the current folder.
+                BufferedImage image = ClipboardImage.read(transferable);
+                if (image == null) {
+                    new ARXToast(this).show(ARXToast.Severity.WARNING, "クリップボードにファイルがありません。");
+                    return;
+                }
+                if (!Files.isDirectory(target)) {
+                    new ARXToast(this).show(ARXToast.Severity.ERROR, "貼り付け先フォルダがありません。");
+                    return;
+                }
+                operations.saveClipboardImage(image, target, saved -> {
+                    if (saved == null) {
+                        new ARXToast(this).show(ARXToast.Severity.ERROR, "画像を貼り付けられませんでした。");
+                    } else {
+                        selectCreated(target, List.of(saved));
+                    }
+                });
+                return;
+            }
             boolean cut = FileClipboard.isCut(transferable);
             List<Path> sources = FileClipboard.read(transferable);
             if (sources.isEmpty()) {
