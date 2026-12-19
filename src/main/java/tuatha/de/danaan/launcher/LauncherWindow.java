@@ -20,9 +20,8 @@ import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice.WindowTranslucency;
-import java.awt.MouseInfo;
+import java.awt.GraphicsEnvironment;
 import java.awt.Point;
-import java.awt.PointerInfo;
 import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
 import java.awt.event.FocusAdapter;
@@ -159,6 +158,14 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         @Override
         public String toString() {
             return Command.CHANGE_DIRECTORY.text + " " + slot + " — " + I.translate("Open favorite slot " + slot).get();
+        }
+    }
+
+    /** A favourite folder found through its launcher alias. */
+    private record FavoriteResult(Path path, String alias) {
+        private String label(boolean fullPath) {
+            String name = fullPath || path.getFileName() == null ? path.toString() : path.getFileName().toString();
+            return alias + " — " + name;
         }
     }
 
@@ -355,6 +362,9 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
                 } else if (value instanceof Command command) {
                     setText(command.text + " — " + I.translate(command.description).get());
                     setIcon(COMMAND_ICON);
+                } else if (value instanceof FavoriteResult favorite) {
+                    setText(favorite.label(settings.showFullPath.get()));
+                    setIcon(icon(favorite.path()));
                 } else if (value instanceof WebSearch || value instanceof FavoriteJump) {
                     setIcon(COMMAND_ICON);
                 }
@@ -426,8 +436,9 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         input.setText("");
         status(settings.globalHotkey.get() && !hotkeyAvailable ? I.translate("The launcher shortcut is unavailable.").get() : "");
         if (!isVisible()) {
-            PointerInfo pointer = MouseInfo.getPointerInfo();
-            GraphicsConfiguration display = pointer == null ? getGraphicsConfiguration() : pointer.getDevice().getDefaultConfiguration();
+            // The launcher always appears on the primary display, not the display under the pointer.
+            GraphicsConfiguration display = GraphicsEnvironment.getLocalGraphicsEnvironment()
+                    .getDefaultScreenDevice().getDefaultConfiguration();
             Rectangle bounds = display.getBounds();
             restingLocation = new Point(bounds.x + (bounds.width - getWidth()) / 2, bounds.y + bounds.height / 3);
             applyReveal(Animator.useAnimation() ? 0f : 1f);
@@ -620,6 +631,9 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
                 matches.addElement(command);
             }
         }
+        for (FavoriteFolders.Favorite favorite : FavoriteFolders.findByAlias(text)) {
+            matches.addElement(new FavoriteResult(favorite.path(), favorite.alias()));
+        }
         index.search(text, 30).forEach(matches::addElement);
     }
 
@@ -659,6 +673,8 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
             launch(web.url(), null);
         } else if (selected instanceof FavoriteJump favorite) {
             openFavorite(favorite.slot());
+        } else if (selected instanceof FavoriteResult favorite) {
+            openFavoritePath(favorite.path());
         } else if (selected instanceof Command command) {
             switch (command) {
                 case CHANGE_DIRECTORY -> status(I.translate("Enter a favorite number from 0 to 9, for example: cd 1.").get());
@@ -699,6 +715,10 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
             status(I.translate("No favorite is assigned to slot {0}.", slot).get());
             return;
         }
+        openFavoritePath(path);
+    }
+
+    private void openFavoritePath(Path path) {
         hideLauncher();
         openFavorite.accept(path);
     }

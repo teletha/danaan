@@ -2059,7 +2059,11 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             FileBrowser.Entry probe = new FileBrowser.Entry(folder, name, Files.isDirectory(folder), PathUtil.isArchive(folder), 0, 0, "");
             int favoriteSlot = FavoriteFolders.shortcut(folder);
             String shortcut = favoriteSlot < 0 ? null : PRESENTATION.primaryShortcutText(favoriteSlotAction(favoriteSlot));
-            JPanel card = linkTile(name, iconFor(probe, 20), () -> openPath(folder), shortcut);
+            String favoriteAlias = FavoriteFolders.alias(folder);
+            JPanel card = favoriteTile(name, iconFor(probe, 20), () -> openPath(folder), shortcut, favoriteAlias);
+            if (!favoriteAlias.isBlank()) {
+                card.setToolTipText(I.translate("Alias: {0}", favoriteAlias).get() + "  ·  " + folder);
+            }
             Path target = folder;
             card.addMouseListener(new MouseAdapter() {
                 @Override
@@ -2101,6 +2105,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                     buildHome();
                 });
             });
+            m.menu(I.translate("Set alias…"), Icons.pencil()).action(() -> editFavoriteAlias(folder));
             m.separator();
             m.menu(I.translate("Remove from favorites")).action(() -> {
                 FavoriteFolders.remove(folder);
@@ -2108,6 +2113,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             });
         });
         menu.show(event.getComponent(), event.getX(), event.getY());
+    }
+
+    /** Lets the user set a word which opens this favourite from the launcher search. */
+    private void editFavoriteAlias(Path folder) {
+        FavoriteAliasDialog.show(this, folder, FavoriteFolders.alias(folder), alias -> {
+            FavoriteFolders.alias(folder, alias);
+            buildHome();
+        });
     }
 
     private static ActionId favoriteSlotAction(int slot) {
@@ -2195,6 +2208,45 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private JPanel linkTile(String name, Icon icon, Runnable action) {
         return linkTile(name, icon, action, null);
+    }
+
+    /** A favourite tile which also shows the launcher alias when one is set. */
+    private JPanel favoriteTile(String name, Icon icon, Runnable action, String hint, String alias) {
+        if (alias == null || alias.isBlank()) {
+            return linkTile(name, icon, action, hint);
+        }
+        JPanel tile = new CardPanel(new MigLayout("insets 4 8 4 8, gap 6, aligny center, hideMode 3"));
+        Dimension size = new Dimension(CARD_WIDTH, CARD_HEIGHT);
+        tile.setPreferredSize(size);
+        tile.setMinimumSize(size);
+        tile.setMaximumSize(size);
+        JLabel label = new ARXLabel(truncate(name, 24));
+        label.setFont(Theme.font(Font.PLAIN, 12));
+        label.setForeground(Theme.TEXT);
+        JLabel aliasLabel = new ARXLabel(truncate(alias, 22), Icons.of("mdi:tag", 11, Theme.MUTED), SwingConstants.LEADING);
+        aliasLabel.setIconTextGap(3);
+        aliasLabel.setFont(Theme.font(Font.PLAIN, 10));
+        aliasLabel.setForeground(Theme.MUTED);
+        ARXFlexPanel texts = new ARXFlexPanel().vertical().gap(0);
+        texts.add(label);
+        texts.add(aliasLabel);
+        tile.add(new ARXLabel(icon));
+        tile.add(texts, "growx, pushx, wmin 0");
+        if (hint != null) {
+            JLabel key = new ARXLabel(hint);
+            key.setFont(Theme.font(Font.BOLD, 11));
+            key.setForeground(Theme.MUTED);
+            tile.add(key);
+        }
+        tile.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent event) {
+                if (event.getButton() == MouseEvent.BUTTON1 && !event.isPopupTrigger()) {
+                    action.run();
+                }
+            }
+        });
+        return tile;
     }
 
     private JPanel linkTile(String name, Icon icon, Runnable action, String hint) {
