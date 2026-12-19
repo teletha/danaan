@@ -2223,8 +2223,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         JLabel label = new ARXLabel(truncate(name, 24));
         label.setFont(Theme.font(Font.PLAIN, 12));
         label.setForeground(Theme.TEXT);
-        JLabel aliasLabel = new ARXLabel(truncate(alias, 22), Icons.of("mdi:tag", 11, Theme.MUTED), SwingConstants.LEADING);
-        aliasLabel.setIconTextGap(3);
+        JLabel aliasLabel = new ARXLabel(truncate(alias, 22));
         aliasLabel.setFont(Theme.font(Font.PLAIN, 10));
         aliasLabel.setForeground(Theme.MUTED);
         ARXFlexPanel texts = new ARXFlexPanel().vertical().gap(0);
