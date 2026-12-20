@@ -13,6 +13,7 @@ import static java.awt.event.KeyEvent.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.awt.BorderLayout;
+import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -24,6 +25,9 @@ import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+
+import com.formdev.flatlaf.FlatLightLaf;
 
 import org.junit.jupiter.api.Test;
 
@@ -125,15 +129,127 @@ class ARXCalendarTest {
         });
     }
 
+    @Test
+    void pagingAcrossShorterMonthsClampsFocusWithoutChangingSelection() throws Exception {
+        onEdt("en", () -> {
+            LocalDate january = LocalDate.of(2024, 1, 31);
+            ARXCalendar calendar = new ARXCalendar(january);
+            List<LocalDate> changes = new ArrayList<>();
+            calendar.onSelected(changes::add);
+
+            activate(focusedDay(calendar), VK_PAGE_DOWN);
+            assertEquals(YearMonth.of(2024, 2), calendar.getDisplayedMonth());
+            assertEquals("29", focusedDay(calendar).getText());
+            assertEquals(january, calendar.getSelectedDate());
+            assertTrue(changes.isEmpty());
+
+            activate(focusedDay(calendar), VK_PAGE_UP);
+            assertEquals(YearMonth.of(2024, 1), calendar.getDisplayedMonth());
+            assertEquals("29", focusedDay(calendar).getText());
+            assertEquals("31", days(calendar).stream().filter(ARXButton::isSelected)
+                    .map(ARXButton::getText).findFirst().orElseThrow());
+        });
+    }
+
+    @Test
+    void tabStopAndNavigationStayWithinTheSupportedDateRange() throws Exception {
+        onEdt("en", () -> {
+            ARXCalendar calendar = new ARXCalendar(LocalDate.MIN);
+            JPanel heading = region(calendar, BorderLayout.NORTH);
+            BorderLayout layout = (BorderLayout) heading.getLayout();
+            var previous = (ARXButton) layout.getLayoutComponent(BorderLayout.LINE_START);
+            var next = (ARXButton) layout.getLayoutComponent(BorderLayout.LINE_END);
+            assertFalse(previous.isEnabled());
+            assertTrue(next.isEnabled());
+            activate(focusedDay(calendar), VK_LEFT);
+            activate(focusedDay(calendar), VK_PAGE_UP);
+            assertEquals(YearMonth.from(LocalDate.MIN), calendar.getDisplayedMonth());
+            assertEquals("1", focusedDay(calendar).getText());
+
+            calendar.selectedDate(LocalDate.MAX);
+            assertTrue(previous.isEnabled());
+            assertFalse(next.isEnabled());
+            activate(focusedDay(calendar), VK_RIGHT);
+            activate(focusedDay(calendar), VK_PAGE_DOWN);
+            assertEquals(YearMonth.from(LocalDate.MAX), calendar.getDisplayedMonth());
+            assertEquals("31", focusedDay(calendar).getText());
+            assertEquals(1, days(calendar).stream().filter(ARXButton::isFocusable).count());
+        });
+    }
+
+    @Test
+    void todayMovesTheSelectionAndNotifiesAfterTheMonthIsUpdated() throws Exception {
+        onEdt("en", () -> {
+            ARXCalendar calendar = new ARXCalendar(LocalDate.of(2000, 1, 1));
+            List<LocalDate> notifiedDates = new ArrayList<>();
+            List<YearMonth> notifiedMonths = new ArrayList<>();
+            calendar.onSelected(date -> {
+                assertEquals(date, calendar.getSelectedDate());
+                notifiedDates.add(date);
+                notifiedMonths.add(calendar.getDisplayedMonth());
+            });
+
+            LocalDate before = LocalDate.now();
+            var today = (ARXButton) region(calendar, BorderLayout.SOUTH).getComponent(0);
+            today.doClick(0);
+            LocalDate after = LocalDate.now();
+
+            LocalDate selected = calendar.getSelectedDate();
+            assertTrue(selected.equals(before) || selected.equals(after));
+            assertEquals(List.of(selected), notifiedDates);
+            assertEquals(List.of(YearMonth.from(selected)), notifiedMonths);
+        });
+    }
+
+    @Test
+    void reattachingTheCalendarResumesLanguageUpdatesWithoutLosingSelection() throws Exception {
+        onEdt("en", () -> {
+            LocalDate selected = LocalDate.of(2024, 2, 29);
+            ARXCalendar calendar = new ARXCalendar(selected);
+            JPanel host = new JPanel();
+            host.add(calendar);
+            JPanel heading = region(calendar, BorderLayout.NORTH);
+            var title = (ARXLabel) ((BorderLayout) heading.getLayout()).getLayoutComponent(BorderLayout.CENTER);
+
+            host.addNotify();
+            try {
+                assertEquals("February 2024", title.getText());
+            } finally {
+                host.removeNotify();
+            }
+            I.Lang.set("ja");
+            assertEquals("February 2024", title.getText());
+
+            host.addNotify();
+            try {
+                assertEquals("2024年2月", title.getText());
+                assertEquals(selected, calendar.getSelectedDate());
+                I.Lang.set("en");
+                assertEquals("February 2024", title.getText());
+            } finally {
+                host.removeNotify();
+            }
+        });
+    }
+
     private static void onEdt(String language, Runnable test) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             String previous = I.Lang.get();
+            var lookAndFeel = UIManager.getLookAndFeel();
+            Object padding = UIManager.get(Theme.Key.BUTTON_PADDING);
             try {
                 I.Lang.set(language);
-                Theme.install();
+                FlatLightLaf.setup();
+                UIManager.put(Theme.Key.BUTTON_PADDING, new Insets(7, 6, 7, 6));
                 test.run();
             } finally {
                 I.Lang.set(previous);
+                UIManager.put(Theme.Key.BUTTON_PADDING, padding);
+                try {
+                    UIManager.setLookAndFeel(lookAndFeel);
+                } catch (javax.swing.UnsupportedLookAndFeelException e) {
+                    throw new IllegalStateException(e);
+                }
             }
         });
     }

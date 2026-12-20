@@ -113,8 +113,11 @@ public final class ARXMultiComboBox<E> extends JComboBox<E> implements Component
         for (Object value : values) {
             selected.add((E) value);
         }
-        rebuildPills();
         List<E> current = getSelectedItems();
+        if (previous.equals(current)) {
+            return;
+        }
+        rebuildPills();
         if (selectionListener != null) {
             selectionListener.accept(current);
         }
@@ -286,23 +289,23 @@ public final class ARXMultiComboBox<E> extends JComboBox<E> implements Component
         remove.setFocusPainted(false);
         remove.setRolloverEnabled(true);
         remove.addActionListener(e -> {
-            selected.remove(item);
-            // Sync the drop-down selection.
             ARXMultiComboPopup popup = (ARXMultiComboPopup) ((ARXMultiComboBoxUI) getUI()).getComboPopup();
             javax.swing.JList<?> list = popup.getList();
             int idx = -1;
-            for (int i = 0; i < list.getModel().getSize(); i++) {
-                if (java.util.Objects.equals(list.getModel().getElementAt(i), item)) {
-                    idx = i;
+            for (int selectedIndex : list.getSelectedIndices()) {
+                if (selectedIndex < list.getModel().getSize()
+                        && java.util.Objects.equals(list.getModel().getElementAt(selectedIndex), item)) {
+                    idx = selectedIndex;
                     break;
                 }
             }
             if (idx >= 0) {
+                // The list listener synchronises both the tracked state and notifications.
                 list.removeSelectionInterval(idx, idx);
-            }
-            rebuildPills();
-            if (selectionListener != null) {
-                selectionListener.accept(List.copyOf(selected));
+            } else {
+                List<E> remaining = new ArrayList<>(selected);
+                remaining.remove(item);
+                updateSelection(remaining);
             }
         });
         pill.add(remove);

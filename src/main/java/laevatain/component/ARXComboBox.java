@@ -42,6 +42,8 @@ public final class ARXComboBox<E> extends JComboBox<E> implements ComponentHelpe
 
     private final List<Disposable> subscriptions = new ArrayList<>();
 
+    private boolean translating;
+
     public ARXComboBox() {
         super();
         useARXPopup();
@@ -97,14 +99,38 @@ public final class ARXComboBox<E> extends JComboBox<E> implements ComponentHelpe
                 String shown = value.get();
                 if (!shown.equals(model.getElementAt(item))) {
                     int selected = getSelectedIndex();
-                    model.removeElementAt(item);
-                    model.insertElementAt((E) shown, item);
-                    if (selected >= 0 && selected < model.getSize()) {
-                        setSelectedIndex(selected);
+                    translating = true;
+                    try {
+                        model.removeElementAt(item);
+                        model.insertElementAt((E) shown, item);
+                        if (selected >= 0 && selected < model.getSize()) {
+                            setSelectedIndex(selected);
+                        }
+                        selectedItemReminder = getSelectedItem();
+                    } finally {
+                        translating = false;
                     }
                     repaint();
                 }
             }));
+        }
+    }
+
+    /** Keeps the remembered item in sync without reporting a selection change for a translation. */
+    @Override
+    protected void selectedItemChanged() {
+        if (translating) {
+            selectedItemReminder = dataModel.getSelectedItem();
+            return;
+        }
+        super.selectedItemChanged();
+    }
+
+    /** Replacing a translated label is not a user selection. */
+    @Override
+    protected void fireActionEvent() {
+        if (!translating) {
+            super.fireActionEvent();
         }
     }
 

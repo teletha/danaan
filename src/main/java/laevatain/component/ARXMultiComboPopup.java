@@ -197,7 +197,8 @@ final class ARXMultiComboPopup implements ComboPopup {
         if (size == 0) {
             return;
         }
-        int next = Math.max(0, Math.min(size - 1, (list.getLeadSelectionIndex() < 0 ? 0 : list.getLeadSelectionIndex()) + delta));
+        int lead = list.isSelectionEmpty() ? -1 : list.getLeadSelectionIndex();
+        int next = lead < 0 ? (delta > 0 ? 0 : size - 1) : Math.max(0, Math.min(size - 1, lead + delta));
         list.addSelectionInterval(next, next);
         list.ensureIndexIsVisible(next);
     }
