@@ -1377,13 +1377,6 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         return selected;
     }
 
-    private Path chooseTarget(String title) {
-        ARXFileChooser chooser = new ARXFileChooser("fileManagerTarget");
-        chooser.setFileSelectionMode(ARXFileChooser.DIRECTORIES_ONLY);
-        chooser.setDialogTitle(I.translate(title).get());
-        return chooser.showOpenDialog(this) == ARXFileChooser.APPROVE_OPTION ? chooser.getSelectedFile().toPath() : null;
-    }
-
     private void transfer(boolean move) {
         List<FileBrowser.Entry> entries = selectedEntries();
         if (entries.isEmpty()) {
@@ -1746,16 +1739,21 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private void extractSelected() {
-        List<Path> paths = selectedPaths();
-        if (paths.size() != 1 || !PathUtil.isArchive(paths.get(0))) {
+        List<FileBrowser.Entry> selected = selectedEntries();
+        if (selected.size() != 1 || !PathUtil.isArchive(selected.get(0).path())) {
             JOptionPane.showMessageDialog(this, "アーカイブを1つ選んでください。", "ファイル", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
-        Path target = chooseTarget("Choose the extraction destination");
-        if (target == null) {
-            return;
-        }
-        startFileTask(operations.extractTask(paths.get(0), target), "解凍");
+        ExtractDialog.show(this, selected.get(0), this::executeExtract);
+    }
+
+    /** Runs the extraction confirmed in the dialog, opening the destination when requested. */
+    private void executeExtract(ExtractDialog.Plan plan) {
+        startFileTask(operations.extractTask(plan.archive(), plan.destination()), "解凍", () -> {
+            if (plan.openDestination()) {
+                openFavoriteTab(plan.destination());
+            }
+        });
     }
 
     /** Binds a file task to the progress toast, starts it and refreshes the view when it ends. */

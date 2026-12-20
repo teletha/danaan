@@ -104,7 +104,7 @@ public final class PhotoDeleteDialog {
                 .topAligned()
                 .gap(8)
                 .size(560, -1)
-                .focusCancellation()
+                .focusConfirmation()
                 .confirmVariant(ARXButton.Variant.DANGER)
                 .confirm(actionLabel(start), Icons.foreground("mdi:trash-can", 16), submit);
         modeToggle.onSelected(mode -> {

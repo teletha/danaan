@@ -27,15 +27,12 @@ import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
 import java.awt.Image;
 import java.awt.Insets;
-import java.awt.KeyEventDispatcher;
-import java.awt.KeyboardFocusManager;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
-import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
@@ -79,7 +76,6 @@ import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JSlider;
-import javax.swing.KeyStroke;
 import javax.swing.MenuSelectionManager;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingConstants;
@@ -168,8 +164,6 @@ import tuatha.de.danaan.util.PathUtil;
  * The main application window.
  */
 public final class MainWindow extends JFrame {
-    private static final KeyStroke ESCAPE = KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0);
-
     private static final String EMPTY_ACTIVITY = "empty";
 
     /** How many thumbnails of the visible page are decoded before its first paint. */
@@ -316,10 +310,6 @@ public final class MainWindow extends JFrame {
 
     private boolean shuttingDown;
 
-    private final KeyboardFocusManager keyboard = KeyboardFocusManager.getCurrentKeyboardFocusManager();
-
-    private final KeyEventDispatcher minimizeShortcut = this::minimizeOnEscape;
-
     private volatile long uiHeartbeat = System.nanoTime();
 
     private volatile boolean uiWatchdogRunning = true;
@@ -400,7 +390,6 @@ public final class MainWindow extends JFrame {
         restoreViewSelection();
         resumeDanbooruQueue();
         InspectorSupport.register(this);
-        keyboard.addKeyEventDispatcher(minimizeShortcut);
     }
 
     private void buildUi() {
@@ -1604,21 +1593,8 @@ public final class MainWindow extends JFrame {
         }
     }
 
-    private boolean minimizeOnEscape(KeyEvent event) {
-        if (event.getID() != KeyEvent.KEY_PRESSED || event.getKeyCode() != KeyEvent.VK_ESCAPE
-                || event.getModifiersEx() != 0 || keyboard.getFocusedWindow() != this
-                || MenuSelectionManager.defaultManager().getSelectedPath().length != 0
-                || getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).get(ESCAPE) != null) {
-            // An open menu or a lightweight dialog can own Escape while this window has focus.
-            return false;
-        }
-        setExtendedState(getExtendedState() | ICONIFIED);
-        return true;
-    }
-
     @Override
     public void dispose() {
-        keyboard.removeKeyEventDispatcher(minimizeShortcut);
         if (scanToast != null) {
             scanToast.close();
             scanToast = null;

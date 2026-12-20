@@ -218,6 +218,7 @@ final class TransferDialog {
                 .topAligned()
                 .gap(8)
                 .size(560, -1)
+                .focusConfirmation()
                 .confirmIf(move ? "移動" : "コピー", Icons.check(16, null), this::submit);
 
         shown = preselectedDestination(currentFolder);
@@ -250,8 +251,6 @@ final class TransferDialog {
         SwingUtilities.invokeLater(() -> {
             dialog.relayout();
             positionBrowseButton();
-            destinationField.requestFocusInWindow();
-            destinationField.selectAll();
         });
     }
 

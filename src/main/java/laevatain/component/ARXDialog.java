@@ -66,9 +66,9 @@ import laevatain.util.ThemedColor;
  * </p>
  * <p>
  * Look: a dimmed backdrop, a generously padded rounded panel with a large title and a quiet close
- * button, sitting slightly above the optical centre. It fades and scales in from a small upward
- * drift. The dialog has a minimum width so short content never looks cramped, and it always keeps a
- * margin to the window edges.
+ * button, centred in the window. It fades and scales in from a small upward drift. The dialog has a
+ * minimum width so short content never looks cramped, and it always keeps a margin to the window
+ * edges.
  * </p>
  */
 public final class ARXDialog {
@@ -471,10 +471,7 @@ public final class ARXDialog {
         header.setVisible(hasTitle || hasSubtitle || closable);
     }
 
-    /**
-     * The panel rectangle: centred a little above the middle, and never wider than the window
-     * allows.
-     */
+    /** The panel rectangle: centred in the window, and never wider than it allows. */
     private Rectangle bounds() {
         JRootPane root = SwingUtilities.getRootPane(owner);
         if (root == null) {
@@ -485,7 +482,7 @@ public final class ARXDialog {
         int w = Math.min(size.width, Math.max(0, pane.getWidth() - 2 * MARGIN));
         int h = Math.min(size.height, Math.max(0, pane.getHeight() - 2 * MARGIN));
         int x = (pane.getWidth() - w) / 2;
-        int y = Math.max(0, (pane.getHeight() - h) / 2 - Math.round(pane.getHeight() * 0.04f));
+        int y = Math.max(0, (pane.getHeight() - h) / 2);
         return new Rectangle(x, y, w, h);
     }
 

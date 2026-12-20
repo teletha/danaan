@@ -53,7 +53,7 @@ final class DeleteDialog {
                 .topAligned()
                 .gap(8)
                 .size(560, -1)
-                .focusCancellation()
+                .focusConfirmation()
                 .confirmVariant(ARXButton.Variant.DANGER)
                 .confirm("削除", Icons.foreground("mdi:trash-can", 16), confirm);
         dialog.show();
