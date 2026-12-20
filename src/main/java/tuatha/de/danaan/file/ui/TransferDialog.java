@@ -34,8 +34,6 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.Timer;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 
 import com.formdev.flatlaf.ui.FlatLineBorder;
 
@@ -140,11 +138,11 @@ final class TransferDialog {
         this.mode = move ? Mode.MOVE : Mode.COPY;
         this.onConfirm = onConfirm;
 
-        conflictToggle.setSelectedItem(TransferSettings.conflict());
-        conflictToggle.onSelected(policy -> {
-            TransferSettings.conflict(policy);
-            queueReplan();
-        });
+        conflictToggle.selectedItem(TransferSettings.conflict())
+                .onSelected(policy -> {
+                    TransferSettings.conflict(policy);
+                    queueReplan();
+                });
         // Natural width only, and no keyboard focus: the segmented control stays compact on the
         // right and never draws its inner focus frame.
         conflictToggle.setMaximumSize(conflictToggle.getPreferredSize());
@@ -225,23 +223,7 @@ final class TransferDialog {
         destinationField.setText(shown.toString());
         destinationField.selectAll();
 
-        destinationField.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent event) {
-                queueReplan();
-            }
-
-            @Override
-            public void removeUpdate(DocumentEvent event) {
-                queueReplan();
-            }
-
-            @Override
-            public void changedUpdate(DocumentEvent event) {
-                queueReplan();
-            }
-        });
-        destinationField.addActionListener(event -> dialog.acceptConfirmation());
+        destinationField.onDocumentChange(this::queueReplan).onAction(dialog::acceptConfirmation);
         debounce.setRepeats(false);
         queueReplan();
     }

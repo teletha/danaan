@@ -25,14 +25,35 @@ public final class ARXTextBinding {
 
     private Disposable current;
 
+    private long revision;
+
     /** Points the setter at {@code value} now and on every later change. */
     public void bind(Variable<String> value, Consumer<String> setter) {
+        long binding = ++revision;
         if (current != null) {
             current.dispose();
             current = null;
         }
         if (value != null) {
-            current = onEDT(value, setter);
+            Disposable subscription = onEDT(value, text -> {
+                // An update may already be queued on the EDT when the source is replaced.
+                if (binding == revision) {
+                    setter.accept(text);
+                }
+            });
+            if (binding == revision) {
+                current = subscription;
+            } else {
+                subscription.dispose();
+            }
+        }
+    }
+
+    /** Replaces the binding and explicitly clears the displayed value when there is no new source. */
+    public void bindOrClear(Variable<String> value, Consumer<String> setter) {
+        bind(value, setter);
+        if (value == null) {
+            setter.accept(null);
         }
     }
 

@@ -16,10 +16,7 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.KeyboardFocusManager;
-import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -30,10 +27,8 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
-import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -55,7 +50,6 @@ import com.formdev.flatlaf.FlatClientProperties;
 import com.formdev.flatlaf.ui.FlatLineBorder;
 
 import kiss.Disposable;
-import kiss.I;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.action.ActionDefinition;
@@ -69,6 +63,7 @@ import laevatain.component.ARXSearchField;
 import laevatain.component.ARXTable;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
+import laevatain.util.Language;
 import net.miginfocom.swing.MigLayout;
 
 /** The searchable list of keyboard shortcuts in Settings. */
@@ -105,7 +100,7 @@ public final class ShortcutPanel<A extends ActionDefinition> extends JPanel {
 
     private final Timer refresh = new Timer(40, event -> reload());
 
-    private final ARXSearchField search = new ARXSearchField(I.translate("Search actions or keys"), null);
+    private final ARXSearchField search = new ARXSearchField(Language.translate("Search actions or keys"), null);
 
     private final ARXComboBox<String> area = new ARXComboBox<>();
 
@@ -113,7 +108,7 @@ public final class ShortcutPanel<A extends ActionDefinition> extends JPanel {
 
     private final ShortcutModel<A> model = new ShortcutModel<>();
 
-    private final JTable table = new ARXTable(model) {
+    private final ARXTable table = new ARXTable(model) {
         @Override
         public Dimension getPreferredScrollableViewportSize() {
             return new Dimension(490, 6 * getRowHeight());
@@ -128,7 +123,7 @@ public final class ShortcutPanel<A extends ActionDefinition> extends JPanel {
 
     private final ARXLabel count = new ARXLabel().color(Theme.MUTED);
 
-    private final Variable<String> countPattern = I.translate("{0} of {1} actions", "{0}", "{1}");
+    private final Variable<String> countPattern = Language.translate("{0} of {1} actions", "{0}", "{1}");
 
     private final ARXButton edit = button("Edit shortcuts…", Icons.pencil(14, Theme.ACCENT), ARXButton.Variant.TINTED, this::edit);
 
@@ -188,9 +183,9 @@ public final class ShortcutPanel<A extends ActionDefinition> extends JPanel {
         toolbar.setOpaque(false);
         area.setSources(Stream.concat(Stream.of("All areas"), areas.stream()).toList());
         assignment.setSources(Arrays.stream(AssignmentFilter.values()).map(value -> value.label).toList());
-        search.getAccessibleContext().setAccessibleName(I.translate("Search actions or keys").get());
-        area.getAccessibleContext().setAccessibleName(I.translate("Area").get());
-        assignment.getAccessibleContext().setAccessibleName(I.translate("Assignment filter").get());
+        search.getAccessibleContext().setAccessibleName(Language.translate("Search actions or keys").get());
+        area.getAccessibleContext().setAccessibleName(Language.translate("Area").get());
+        assignment.getAccessibleContext().setAccessibleName(Language.translate("Assignment filter").get());
         search.onTextChanged(this::filter);
         search.addActionListener(event -> {
             filter();
@@ -210,7 +205,7 @@ public final class ShortcutPanel<A extends ActionDefinition> extends JPanel {
         JPanel empty = new JPanel(new MigLayout("fill, wrap, insets 14, gap 0 8, align center center"));
         empty.setOpaque(false);
         empty.add(new ARXLabel(Icons.search(23, Theme.FAINT)), "center");
-        empty.add(new ARXLabel(I.translate("No shortcuts match your filters")).color(Theme.MUTED), "center");
+        empty.add(new ARXLabel(Language.translate("No shortcuts match your filters")).color(Theme.MUTED), "center");
         empty.add(button("Clear filters", null, ARXButton.Variant.SECONDARY, () -> {
             search.setText("");
             area.setSelectedIndex(0);
@@ -243,26 +238,23 @@ public final class ShortcutPanel<A extends ActionDefinition> extends JPanel {
         table.getColumnModel().getColumn(1).setPreferredWidth(220);
         table.getColumnModel().getColumn(0).setCellRenderer(new ActionCell());
         ShortcutKeyCaps keys = new ShortcutKeyCaps();
-        Variable<String> unassigned = captions.computeIfAbsent("Unassigned", I::translate);
+        Variable<String> unassigned = captions.computeIfAbsent("Unassigned", Language::translate);
         table.getColumnModel().getColumn(1).setCellRenderer((owner, value, selected, focused, row, column) -> {
             ShortcutRow<A> entry = rowAt(row);
             keys.setFont(owner.getFont().deriveFont(Font.PLAIN, Math.max(10f, owner.getFont().getSize2D() - 1)));
             keys.display(entry.keys(), unassigned.get(), selected ? Theme.ACCENT_SOFT : Theme.SURFACE);
             return keys;
         });
-        table.addPropertyChangeListener("font", event -> sizeRows());
+        table.onPropertyChange("font", event -> sizeRows());
         sizeRows();
-        table.getSelectionModel().addListSelectionListener(event -> edit.setEnabled(selectedAction() != null));
-        table.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent event) {
-                if (event.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(event) && table.rowAtPoint(event.getPoint()) >= 0) {
-                    edit();
-                }
-            }
-        });
-        bind(table, WHEN_FOCUSED, KeyEvent.VK_ENTER, "editShortcut", this::edit);
-        bind(table, WHEN_FOCUSED, KeyEvent.VK_F2, "editShortcut", this::edit);
+        table.onSelection(event -> edit.setEnabled(selectedAction() != null))
+                .onClick(event -> {
+                    if (event.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(event) && table.rowAtPoint(event.getPoint()) >= 0) {
+                        edit();
+                    }
+                })
+                .onKeyStroke(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), this::edit)
+                .onKeyStroke(KeyStroke.getKeyStroke(KeyEvent.VK_F2, 0), this::edit);
         table.setFocusTraversalKeys(KeyboardFocusManager.FORWARD_TRAVERSAL_KEYS, null);
         table.setFocusTraversalKeys(KeyboardFocusManager.BACKWARD_TRAVERSAL_KEYS, null);
     }
@@ -345,10 +337,10 @@ public final class ShortcutPanel<A extends ActionDefinition> extends JPanel {
     }
 
     private void restoreAll() {
-        String reset = I.translate("Restore defaults").get();
-        String cancel = I.translate("Cancel").get();
-        int choice = JOptionPane.showOptionDialog(this, I.translate("Restore the default shortcuts for every action?").get(),
-                I.translate("Keyboard shortcuts").get(), JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE,
+        String reset = Language.translate("Restore defaults").get();
+        String cancel = Language.translate("Cancel").get();
+        int choice = JOptionPane.showOptionDialog(this, Language.translate("Restore the default shortcuts for every action?").get(),
+                Language.translate("Keyboard shortcuts").get(), JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE,
                 null, new String[] {reset, cancel}, cancel);
         if (choice == JOptionPane.OK_OPTION) {
             shortcuts.resetAll();
@@ -356,21 +348,11 @@ public final class ShortcutPanel<A extends ActionDefinition> extends JPanel {
     }
 
     private String caption(String source) {
-        return captions.computeIfAbsent(source, I::translate).get();
+        return captions.computeIfAbsent(source, Language::translate).get();
     }
 
     static ARXButton button(String title, Icon icon, ARXButton.Variant variant, Runnable run) {
-        return new ARXButton(I.translate(title), icon, variant, run).focusable(true);
-    }
-
-    static void bind(JComponent component, int condition, int key, String name, Runnable run) {
-        component.getInputMap(condition).put(KeyStroke.getKeyStroke(key, 0), name);
-        component.getActionMap().put(name, new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                run.run();
-            }
-        });
+        return new ARXButton(Language.translate(title), icon, variant, run).focusable(true);
     }
 
     private static String normalize(String text) {

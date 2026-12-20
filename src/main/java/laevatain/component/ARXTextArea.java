@@ -14,11 +14,13 @@ import javax.swing.JTextArea;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
+import laevatain.api.LiveTextHelper;
 import laevatain.api.TextHelper;
 import laevatain.util.InspectorSupport;
 
 /** A multiline text area with the same live text support as {@link ARXTextField}. */
-public final class ARXTextArea extends JTextArea implements ComponentHelper<ARXTextArea>, TextHelper<ARXTextArea> {
+public final class ARXTextArea extends JTextArea
+        implements ComponentHelper<ARXTextArea>, TextHelper<ARXTextArea>, LiveTextHelper<ARXTextArea> {
 
     private final ARXTextBinding textBinding = new ARXTextBinding();
 
@@ -30,16 +32,12 @@ public final class ARXTextArea extends JTextArea implements ComponentHelper<ARXT
 
     /** Enables line wrapping at word boundaries. */
     public ARXTextArea wrapWords() {
-        setLineWrap(true);
-        setWrapStyleWord(true);
-        return this;
+        return lineWrap(true).wrapStyleWord(true);
     }
 
     /** Binds the contents to a live value; passing null clears the area. */
+    @Override
     public void setText(Variable<String> text) {
-        textBinding.bind(text, super::setText);
-        if (text == null) {
-            super.setText(null);
-        }
+        textBinding.bindOrClear(text, super::setText);
     }
 }

@@ -35,6 +35,7 @@ import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.SwingUtilities;
 
+import laevatain.api.ComponentHelper;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 
@@ -43,7 +44,9 @@ import laevatain.preference.Theme;
  * arrow button, hover/pressed) and an animated {@link ARXPopup} drop-down with click-to-toggle
  * selection. Selected items are shown as removable pills inside the combo.
  */
-public final class ARXMultiComboBox<E> extends JComboBox<E> {
+public final class ARXMultiComboBox<E> extends JComboBox<E> implements ComponentHelper<ARXMultiComboBox<E>> {
+
+    private static final String SELECTED_ITEMS = "selectedItems";
 
     private final List<E> selected = new ArrayList<>();
 
@@ -105,14 +108,17 @@ public final class ARXMultiComboBox<E> extends JComboBox<E> {
 
     /** Called by the drop-down when its selection changes. */
     void updateSelection(List<?> values) {
+        List<E> previous = getSelectedItems();
         selected.clear();
         for (Object value : values) {
             selected.add((E) value);
         }
         rebuildPills();
+        List<E> current = getSelectedItems();
         if (selectionListener != null) {
-            selectionListener.accept(List.copyOf(selected));
+            selectionListener.accept(current);
         }
+        firePropertyChange(SELECTED_ITEMS, previous, current);
     }
 
     public List<E> getSelectedItems() {
@@ -130,6 +136,22 @@ public final class ARXMultiComboBox<E> extends JComboBox<E> {
         }
     }
 
+    /** Selects the supplied values using the order of the items in the combo box. */
+    public ARXMultiComboBox<E> selectedItems(Collection<? extends E> values) {
+        setSelectedItems(values);
+        return this;
+    }
+
+    /** Listens for changes to the list of selected items. The supplied list is read-only. */
+    @SuppressWarnings("unchecked")
+    public ARXMultiComboBox<E> onSelected(Consumer<? super List<E>> listener) {
+        if (listener != null) {
+            addPropertyChangeListener(SELECTED_ITEMS, event -> listener.accept((List<E>) event.getNewValue()));
+        }
+        return this;
+    }
+
+    /** Replaces the callback used by callers of this method. */
     public void onSelectionChange(Consumer<List<E>> listener) {
         this.selectionListener = listener;
     }

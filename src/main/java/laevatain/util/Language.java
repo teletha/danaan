@@ -13,19 +13,26 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.MissingResourceException;
+import java.util.ResourceBundle;
 
+import kiss.Disposable;
 import kiss.I;
+import kiss.Signal;
+import kiss.Variable;
 import laevatain.preference.Preferences;
 
 /**
  * The localisation bridge for ARX components.
  * <p>
- * Interface text is written in the source as plain English and passed through {@link I#translate},
- * which resolves it against the language held in {@link I#Lang}. The result is a {@link kiss.Variable},
- * so widgets bound here follow a language change immediately and without restarting the application.
+ * Interface text follows the language held in {@link I#Lang}. Applications can provide their own
+ * translations, with the kit's bundled strings available even outside the host application.
  * </p>
  */
 public class Language extends Preferences {
+
+    private static final ResourceBundle.Control BUNDLE_CONTROL = ResourceBundle.Control
+            .getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES);
 
     /** A language the interface can be shown in. */
     public record Supported(String code, String name) {
@@ -66,6 +73,40 @@ public class Language extends Preferences {
 
     public static Language get() {
         return Preferences.of(Language.class);
+    }
+
+    /** Translates a caption and keeps it up to date as the interface language changes. */
+    public static Variable<String> translate(String source, Object... arguments) {
+        return translate(null, source, arguments);
+    }
+
+    /** Translates a caption with a subscription tied to the caller's lifetime. */
+    public static Variable<String> translate(Disposable disposer, String source, Object... arguments) {
+        Variable<String> text = Variable.of(I.express(source, I.list(arguments)));
+        I.Lang.observing().switchMap(code -> {
+            if ("en".equals(code)) {
+                return I.signal(I.express(source, I.list(arguments)));
+            }
+            Locale locale = Locale.forLanguageTag(code);
+            String pattern = bundledText("translate", locale, source);
+            if (pattern == null) {
+                pattern = bundledText("laevatain.translate", locale, source);
+            }
+            if (pattern != null) {
+                return I.signal(I.express(pattern, I.list(arguments)));
+            }
+            return new Signal<String>((observer, subscription) ->
+                    I.translate(subscription, source, arguments).observing().to(observer, subscription));
+        }).to(text::set, disposer);
+        return text;
+    }
+
+    private static String bundledText(String bundle, Locale locale, String source) {
+        try {
+            return ResourceBundle.getBundle(bundle, locale, BUNDLE_CONTROL).getString(source);
+        } catch (MissingResourceException e) {
+            return null;
+        }
     }
 
     /** Switches the interface language, remembers the choice and notifies the listeners. */

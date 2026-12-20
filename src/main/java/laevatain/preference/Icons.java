@@ -51,10 +51,9 @@ import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.util.UIScale;
 
 /**
- * Bundled SVG icons loaded from the classpath. The application stays offline-capable because the
- * assets are shipped under {@code src/main/resources/icons/mdi}. During development, missing icons
- * are fetched once from Iconify and cached in the source resource tree and in the compiled class
- * path, so the next build bundles them and a packaged application never needs the network.
+ * SVG icons loaded from the classpath. Applications can supply assets and overrides under
+ * {@code /icons}; the built-in icons are bundled under {@code /laevatain/icons}. During development,
+ * missing icons are fetched from Iconify and cached alongside the application's resources.
  */
 public final class Icons {
 
@@ -63,6 +62,10 @@ public final class Icons {
     private static final Logger LOG = Logger.getLogger(Icons.class.getName());
 
     private static final String ICONIFY = "https://api.iconify.design/";
+
+    private static final String DOWNLOAD_PROPERTY = "laevatain.icons.download";
+
+    private static final String ENDPOINT_PROPERTY = "laevatain.icons.endpoint";
 
     /** One Iconify asset: a collection such as {@code mdi} or {@code circum} plus the icon name. */
     private record Ref(String collection, String name) {
@@ -96,7 +99,7 @@ public final class Icons {
 
     /** Background fetches for missing icons; daemon so it cannot keep the JVM alive. */
     private static final ExecutorService fetcher = Executors.newSingleThreadExecutor(runnable -> {
-        Thread thread = new Thread(runnable, "danaan-icon-fetch");
+        Thread thread = new Thread(runnable, "laevatain-icon-fetch");
         thread.setDaemon(true);
         return thread;
     });
@@ -132,8 +135,8 @@ public final class Icons {
      * runs on a background thread so the EDT is not frozen; a placeholder is shown until it
      * completes. Invalid names or failed downloads also return the fallback.</li>
      * </ul>
-     * Set {@code -Ddanaan.icons.download=false} to force offline behaviour and
-     * {@code -Ddanaan.icons.endpoint=...} to override the Iconify base URL.
+     * Set {@code -Dlaevatain.icons.download=false} to force offline behaviour and
+     * {@code -Dlaevatain.icons.endpoint=...} to override the Iconify base URL.
      *
      * @param iconifyName the icon name, with or without an {@code mdi:} prefix
      * @param size the display size in pixels
@@ -172,8 +175,9 @@ public final class Icons {
         if (ref == null) {
             return fallback(size, color);
         }
-        if (bundled(ref)) {
-            return svg(ref, size, color);
+        URL bundled = bundled(ref);
+        if (bundled != null) {
+            return svg(bundled, size, color);
         }
         if (!devMode()) {
             return fallback(size, color);
@@ -247,8 +251,8 @@ public final class Icons {
         return null;
     }
 
-    private static FlatSVGIcon svg(Ref ref, int size, Color color) {
-        FlatSVGIcon icon = new FlatSVGIcon("icons/" + ref.collection() + "/" + ref.name() + ".svg", size, size);
+    private static FlatSVGIcon svg(URL resource, int size, Color color) {
+        FlatSVGIcon icon = new FlatSVGIcon(resource).derive(size, size);
         if (color != null) {
             icon.setColorFilter(new FlatSVGIcon.ColorFilter(ignored -> color));
         }
@@ -267,8 +271,10 @@ public final class Icons {
         }
     }
 
-    private static boolean bundled(Ref ref) {
-        return Icons.class.getResource("/icons/" + ref.collection() + "/" + ref.name() + ".svg") != null;
+    private static URL bundled(Ref ref) {
+        String path = "/icons/" + ref.collection() + "/" + ref.name() + ".svg";
+        URL override = Icons.class.getResource(path);
+        return override == null ? Icons.class.getResource("/laevatain" + path) : override;
     }
 
     private static boolean validName(String name) {
@@ -276,7 +282,7 @@ public final class Icons {
     }
 
     private static boolean devMode() {
-        return !"false".equals(System.getProperty("danaan.icons.download")) && CACHE_DIRS != null;
+        return !"false".equals(System.getProperty(DOWNLOAD_PROPERTY)) && CACHE_DIRS != null;
     }
 
     /**
@@ -293,7 +299,7 @@ public final class Icons {
             return directories;
         }
         // An explicit opt-in still works when the class path cannot be resolved to a source tree.
-        if ("true".equals(System.getProperty("danaan.icons.download"))) {
+        if ("true".equals(System.getProperty(DOWNLOAD_PROPERTY))) {
             Path source = Path.of("src/main/resources/icons").toAbsolutePath().normalize();
             if (Files.isDirectory(source)) {
                 return new Path[]{source};
@@ -336,7 +342,7 @@ public final class Icons {
     }
 
     private static String endpoint(Ref ref) {
-        String custom = System.getProperty("danaan.icons.endpoint");
+        String custom = System.getProperty(ENDPOINT_PROPERTY);
         return custom != null ? custom : ICONIFY + ref.collection() + "/";
     }
 
@@ -685,7 +691,7 @@ public final class Icons {
         return sortName(DEFAULT_SIZE, Theme.MUTED);
     }
 
-    /** A clock with an upward arrow: newest photos first. */
+    /** A clock with an upward arrow: newest first. */
     public static Icon sortNewestFirst(int size, Color color) {
         return of("mdi:sort-calendar-descending", size, color);
     }
@@ -694,7 +700,7 @@ public final class Icons {
         return sortNewestFirst(DEFAULT_SIZE, Theme.MUTED);
     }
 
-    /** A clock with a downward arrow: oldest photos first. */
+    /** A clock with a downward arrow: oldest first. */
     public static Icon sortOldestFirst(int size, Color color) {
         return of("mdi:sort-calendar-ascending", size, color);
     }

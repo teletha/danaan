@@ -24,6 +24,8 @@ import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import javax.swing.text.DefaultCaret;
 
+import kiss.Variable;
+import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
 import laevatain.api.TextHelper;
 import laevatain.util.InspectorSupport;
@@ -49,6 +51,8 @@ public final class ARXWrapLabel extends JTextArea
     private Dimension cachedPreferredSize;
 
     private int cachedForWidth = Integer.MIN_VALUE;
+
+    private final ARXTextBinding textBinding = new ARXTextBinding();
 
     /**
      * A caret which never asks the enclosing scroll pane to follow it. {@code DefaultCaret} calls
@@ -106,6 +110,12 @@ public final class ARXWrapLabel extends JTextArea
         setText(text == null ? "" : text);
         revalidate();
         repaint();
+    }
+
+    /** Follows a live text value and remeasures the wrapped caption when it changes. */
+    public ARXWrapLabel bindText(Variable<String> text) {
+        textBinding.bindOrClear(text, this::setSource);
+        return this;
     }
 
     /** The wording as it was given. */

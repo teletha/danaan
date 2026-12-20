@@ -24,7 +24,7 @@ import laevatain.util.InspectorSupport;
  * viewport on every look and feel change, which breaks the flat ARX surfaces; this component keeps
  * the chrome flat across theme changes.
  * <p>
- * Horizontal scrolling is off and the wheel advances by one navigation row (28 pixels), matching
+ * Horizontal scrolling is off by default and the wheel advances by one navigation row (28 pixels), matching
  * {@link ARXNavList}. {@link #setBackground(Color)} and {@link #setOpaque(boolean)} propagate to the
  * viewport, so the fluent helpers inherited from {@link ComponentHelper} style both layers at once.
  * </p>
@@ -54,6 +54,22 @@ public final class ARXScrollPane extends JScrollPane implements ComponentHelper<
         InspectorSupport.register(this);
     }
 
+    /** Replaces the component shown in the viewport. */
+    public ARXScrollPane view(Component view) {
+        setViewportView(view);
+        return this;
+    }
+
+    public ARXScrollPane horizontalScrollBarPolicy(int policy) {
+        setHorizontalScrollBarPolicy(policy);
+        return this;
+    }
+
+    public ARXScrollPane verticalScrollBarPolicy(int policy) {
+        setVerticalScrollBarPolicy(policy);
+        return this;
+    }
+
     @Override
     public void updateUI() {
         updating = true;
@@ -67,7 +83,6 @@ public final class ARXScrollPane extends JScrollPane implements ComponentHelper<
         super.setBorder(customBorder);
         setOpaque(isOpaque());
         setBackground(getBackground());
-        setHorizontalScrollBarPolicy(HORIZONTAL_SCROLLBAR_NEVER);
         getVerticalScrollBar().setUnitIncrement(UNIT_INCREMENT);
     }
 

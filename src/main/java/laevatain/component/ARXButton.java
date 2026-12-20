@@ -31,18 +31,18 @@ import javax.swing.UIManager;
 import com.formdev.flatlaf.ui.FlatButtonUI;
 import com.formdev.flatlaf.ui.FlatLineBorder;
 
-import kiss.Disposable;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ButtonHelper;
 import laevatain.api.ComponentHelper;
+import laevatain.api.LiveTextHelper;
 import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 
 /**
  * A reusable FlatLaf button with rounded corners and fills adapted to the surrounding surface.
  */
-public class ARXButton extends JButton implements ComponentHelper<ARXButton>, ButtonHelper<ARXButton> {
+public class ARXButton extends JButton implements ComponentHelper<ARXButton>, ButtonHelper<ARXButton>, LiveTextHelper<ARXButton> {
 
     /** Predefined button roles, each mapped to FlatLaf UI defaults. */
     public enum Variant {
@@ -232,10 +232,7 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
      */
     public static ARXButton icon(Icon icon, Variable<String> tooltip, Runnable action) {
         ARXButton button = new ARXButton((String) null, icon, Variant.SECONDARY, action).padding(ICON_PADDING);
-        button.setToolTipText(tooltip);
-        button.setPreferredSize(new Dimension(ICON_SIZE, ICON_SIZE));
-
-        return button;
+        return button.bindTooltip(tooltip).preferredSize(ICON_SIZE, ICON_SIZE);
     }
 
     /** The side of a quiet icon button, matching the settings panel. */
@@ -295,33 +292,24 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         applyStyle();
     }
 
-    private Disposable textBinding;
+    private final ARXTextBinding textBinding = new ARXTextBinding();
 
-    private Disposable tipBinding;
+    private final ARXTextBinding tipBinding = new ARXTextBinding();
 
+    @Override
     public void setText(Variable<String> text) {
-        if (textBinding != null) {
-            textBinding.dispose();
-            textBinding = null;
-        }
-        if (text == null) {
-            super.setText(null);
-        } else {
-            textBinding = ARXTextBinding.onEDT(text, this::setText);
-        }
+        textBinding.bindOrClear(text, this::setText);
     }
 
     /** Binds the tooltip to a live value; passing null clears it. */
     public void setToolTipText(Variable<String> text) {
-        if (tipBinding != null) {
-            tipBinding.dispose();
-        }
-        if (text == null) {
-            super.setToolTipText(null);
-            tipBinding = null;
-        } else {
-            tipBinding = ARXTextBinding.onEDT(text, this::setToolTipText);
-        }
+        tipBinding.bindOrClear(text, this::setToolTipText);
+    }
+
+    /** Follows a live tooltip value. Null clears the tooltip and binding. */
+    public ARXButton bindTooltip(Variable<String> text) {
+        setToolTipText(text);
+        return this;
     }
 
     @Override

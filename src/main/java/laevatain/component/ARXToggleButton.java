@@ -18,7 +18,6 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Shape;
-import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -28,7 +27,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
-import javax.swing.AbstractAction;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.KeyStroke;
@@ -55,7 +53,7 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
 
     private final List<T> items;
 
-    private final List<Consumer<T>> listeners = new ArrayList<>();
+    private final List<Consumer<? super T>> listeners = new ArrayList<>();
 
     private final List<JLabel> labels = new ArrayList<>();
 
@@ -128,13 +126,13 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
                 repaint();
             }
         });
-        bindKey(KeyEvent.VK_LEFT, "previous", -1);
-        bindKey(KeyEvent.VK_RIGHT, "next", 1);
+        onKeyStroke(KeyStroke.getKeyStroke(KeyEvent.VK_LEFT, 0), () -> moveSelection(-1))
+                .onKeyStroke(KeyStroke.getKeyStroke(KeyEvent.VK_RIGHT, 0), () -> moveSelection(1));
         InspectorSupport.register(this);
     }
 
     /** Registers a listener invoked after the selected option changes. */
-    public ARXToggleButton<T> onSelected(Consumer<T> listener) {
+    public ARXToggleButton<T> onSelected(Consumer<? super T> listener) {
         if (listener != null) {
             listeners.add(listener);
         }
@@ -155,6 +153,12 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
         setSelectedIndex(index);
     }
 
+    /** Selects an option by value. */
+    public ARXToggleButton<T> selectedItem(T item) {
+        setSelectedItem(item);
+        return this;
+    }
+
     /** @return the selected option index */
     public int getSelectedIndex() {
         return selectedIndex;
@@ -172,9 +176,15 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
         updateLabels();
         repaint();
         T selected = items.get(index);
-        for (Consumer<T> listener : listeners) {
+        for (Consumer<? super T> listener : listeners) {
             listener.accept(selected);
         }
+    }
+
+    /** Selects an option by position. */
+    public ARXToggleButton<T> selectedIndex(int index) {
+        setSelectedIndex(index);
+        return this;
     }
 
     @Override
@@ -257,18 +267,11 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
         return items.get(index);
     }
 
-    private void bindKey(int keyCode, String name, int direction) {
-        getInputMap(WHEN_FOCUSED).put(KeyStroke.getKeyStroke(keyCode, 0), name);
-        getActionMap().put(name, new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                if (!isEnabled()) {
-                    return;
-                }
-                int next = (selectedIndex + direction + items.size()) % items.size();
-                setSelectedIndex(next);
-            }
-        });
+    private void moveSelection(int direction) {
+        if (isEnabled()) {
+            int next = (selectedIndex + direction + items.size()) % items.size();
+            setSelectedIndex(next);
+        }
     }
 
     private void selectAt(int x) {

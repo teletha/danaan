@@ -55,13 +55,7 @@ public final class Theme {
     /** The size the individual font calls in this application were designed around. */
     private static final int BASE_FONT_SIZE = 13;
 
-    /** Default size of the file manager's list, independent of the general font size. */
-    public static final int BASE_FILE_LIST_FONT_SIZE = 12;
-
-    /** Default height of one file manager list row, in points at the base font size. */
-    public static final int BASE_FILE_LIST_ROW_HEIGHT = 30;
-
-    private record Palette(Color background, Color surface, Color sidebar, Color border, Color text, Color muted, Color faint, Color accent, Color accentSoft, Color accentDark, Color gold, Color danger, Color hover, Color viewer, Color viewerPanel) {
+    private record Palette(Color background, Color surface, Color sidebar, Color border, Color text, Color muted, Color faint, Color accent, Color accentSoft, Color accentDark, Color gold, Color danger, Color hover) {
     }
 
     private static final Color LIGHT_BACKGROUND = new Color(0xF4F6FA);
@@ -69,11 +63,9 @@ public final class Theme {
     private static final Palette LIGHT = new Palette(LIGHT_BACKGROUND, Color.WHITE, LIGHT_BACKGROUND, new Color(0xD6DEEA), // surfaces
             new Color(0x192437), new Color(0x4E5D73), new Color(0x606E84), // text
             new Color(0x2859CB), new Color(0xDCE7FF), new Color(0x2049A7), // accent
-            new Color(0x8C5808), new Color(0xB62F43), new Color(0xE3E9F3), new Color(0x0E0F11), new Color(0x1B1D20)); // neutral
-                                                                                                                      // image
-                                                                                                                      // viewer
+            new Color(0x8C5808), new Color(0xB62F43), new Color(0xE3E9F3)); // states
 
-    private static final Palette DARK = new Palette(new Color(0x151922), new Color(0x222834), new Color(0x1A1F2A), new Color(0x394352), new Color(0xEDF1F7), new Color(0xB0BBCE), new Color(0x9AA8BF), new Color(0x9AB8FF), new Color(0x303F64), new Color(0xC1D2FF), new Color(0xF3C36B), new Color(0xFF95A3), new Color(0x2D3544), new Color(0x0E0F11), new Color(0x1B1D20));
+    private static final Palette DARK = new Palette(new Color(0x151922), new Color(0x222834), new Color(0x1A1F2A), new Color(0x394352), new Color(0xEDF1F7), new Color(0xB0BBCE), new Color(0x9AA8BF), new Color(0x9AB8FF), new Color(0x303F64), new Color(0xC1D2FF), new Color(0xF3C36B), new Color(0xFF95A3), new Color(0x2D3544));
 
     private static final Color LIGHT_BUTTON_HOVER = new Color(0xC9DAFA);
 
@@ -148,12 +140,6 @@ public final class Theme {
     /** The accent used for a tinted, secondary-emphasis button. */
     public static final Color TINT_HOVER = dynamic(p -> mix(p.accentSoft, p.accent, 0.18));
 
-    /** The full screen viewer background. */
-    public static final Color VIEWER = dynamic(p -> p.viewer);
-
-    /** The full screen viewer's raised controls and help panel. */
-    public static final Color VIEWER_PANEL = dynamic(p -> p.viewerPanel);
-
     private static String fontFamily;
 
     private static int fontSize = BASE_FONT_SIZE;
@@ -165,10 +151,6 @@ public final class Theme {
     public static void autoFontFamily(String family) {
         autoFontFamily = family;
     }
-
-    private static int fileListFontSize = BASE_FILE_LIST_FONT_SIZE;
-
-    private static int fileListRowHeight = BASE_FILE_LIST_ROW_HEIGHT;
 
     private Theme() {
     }
@@ -189,8 +171,6 @@ public final class Theme {
         String saved = settings.fontFamily.get();
         fontFamily = saved == null || saved.isBlank() ? autoFontFamily != null ? autoFontFamily : detectJapaneseFont() : saved;
         fontSize = settings.fontSize.get();
-        fileListFontSize = settings.fileListFontSize.get();
-        fileListRowHeight = settings.fileListRowHeight.get();
         applyLookAndFeel();
     }
 
@@ -407,7 +387,7 @@ public final class Theme {
                         ? 0.78
                         : 0.86), isDark ? mix(accent, Color.WHITE, 0.25)
                                 : mix(accent, Color.BLACK, 0.18), base.gold, base.danger, mix(background, text, isDark ? 0.14
-                                        : 0.09), base.viewer, base.viewerPanel);
+                                        : 0.09));
     }
 
     private static Color uiColor(String key, Color fallback) {
@@ -504,9 +484,7 @@ public final class Theme {
         UIManager.put("CheckBoxMenuItem.selectionForeground", TEXT);
         UIManager.put("RadioButtonMenuItem.selectionBackground", menuHover);
         UIManager.put("RadioButtonMenuItem.selectionForeground", TEXT);
-        // The ARX components read their palette and type scale from these keys instead of
-        // importing this class, so laevatain stays reusable outside ToyBox while still following
-        // every light/dark switch and font change.
+        // Components reading these UI defaults follow every palette and font change.
         UIManager.put(Key.BACKGROUND, BACKGROUND);
         UIManager.put(Key.SURFACE, SURFACE);
         UIManager.put(Key.NAV_BACKGROUND, SIDEBAR);
@@ -523,7 +501,7 @@ public final class Theme {
         UIManager.put(Key.FONT_VALUE, font(Font.PLAIN, 12));
         UIManager.put(Key.FONT_ROW, font(Font.PLAIN, 13));
         UIManager.put(Key.FONT_ANNOTATION, font(Font.PLAIN, 11));
-        // One logical size for every navigation row icon, shared by ARXNavList and the folder list.
+        // One logical size for every navigation row icon.
         // Icons apply the display scale themselves, so the value here stays unscaled.
         UIManager.put(Key.NAV_ICON_SIZE, 15);
         UIManager.put(Key.FONT_SECTION, font(Font.BOLD, 11));
@@ -602,8 +580,12 @@ public final class Theme {
      * @return a font which can render Japanese
      */
     public static Font font(int style, int size) {
-        int scaled = Math.max(8, Math.round(size * (float) fontSize / BASE_FONT_SIZE));
-        return new Font(fontFamily, style, scaled);
+        return new Font(fontFamily, style, Math.max(8, scale(size)));
+    }
+
+    /** Scales a logical size by the ratio of the configured base font size to its default. */
+    public static int scale(int size) {
+        return Math.round(size * (float) fontSize / BASE_FONT_SIZE);
     }
 
     /**
@@ -641,38 +623,6 @@ public final class Theme {
     /** Returns the configured base font size. */
     public static int fontSize() {
         return fontSize;
-    }
-
-    /** Returns the configured file list font size. */
-    public static int fileListFontSize() {
-        return fileListFontSize;
-    }
-
-    /** Returns the file list font, scaled with the application's base size. */
-    public static Font fileListFont() {
-        return font(Font.PLAIN, fileListFontSize);
-    }
-
-    /** Changes the file list font size and persists the choice. */
-    public static void setFileListFontSize(int size) {
-        fileListFontSize = Math.max(8, Math.min(28, size));
-        ThemeSettings.get().fileListFontSize.set(fileListFontSize);
-    }
-
-    /** Returns the configured file list row height. */
-    public static int fileListRowHeight() {
-        return fileListRowHeight;
-    }
-
-    /** Returns the row height scaled with the application's base font size. */
-    public static int scaledFileListRowHeight() {
-        return Math.max(16, Math.round(fileListRowHeight * (float) fontSize / BASE_FONT_SIZE));
-    }
-
-    /** Changes the file list row height and persists the choice. */
-    public static void setFileListRowHeight(int height) {
-        fileListRowHeight = Math.max(20, Math.min(80, height));
-        ThemeSettings.get().fileListRowHeight.set(fileListRowHeight);
     }
 
     /** Lists font families available on this system. */

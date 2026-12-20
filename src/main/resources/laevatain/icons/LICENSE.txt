@@ -1,7 +1,7 @@
-Icons in this directory (icons/mdi/*.svg)
+Material Design Icons (laevatain/icons/mdi and icons/mdi)
 ==========================================
 
-The SVG icon files under icons/mdi/ are from Material Design Icons (MDI),
+The SVG icon files in both mdi directories are from Material Design Icons (MDI),
 published by Pictogrammers, originally created by Google as part of
 Material Design.
 

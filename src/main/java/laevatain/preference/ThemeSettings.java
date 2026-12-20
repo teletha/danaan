@@ -24,16 +24,6 @@ public class ThemeSettings extends Preferences {
             .description("Base size in points; every other component font scales from it.")
             .keywords("font", "size", "points", "typeface");
 
-    public final IntPreference fileListFontSize = initialize(12).requireBetween(8, 28)
-            .label("File list font size")
-            .description("Size of the file manager's list text, independent of the general font size.")
-            .keywords("file", "list", "font", "size");
-
-    public final IntPreference fileListRowHeight = initialize(30).requireBetween(20, 80)
-            .label("File list row height")
-            .description("Height of one file manager list row, scaled with the base font size.")
-            .keywords("file", "list", "row", "height");
-
     ThemeSettings() {
         observe().to(event -> Theme.applySettings(this));
     }

@@ -11,7 +11,10 @@ package laevatain.api;
 
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.util.Objects;
 import javax.swing.JTextArea;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.text.Caret;
 import javax.swing.text.JTextComponent;
 
@@ -23,6 +26,34 @@ import javax.swing.text.JTextComponent;
  * @param <C> the concrete text component type returned by every helper, so chains keep the caller's type
  */
 public interface TextHelper<C extends JTextComponent> {
+    /** Sets the current text. Use {@link LiveTextHelper#bindText} to change a live binding. */
+    default C text(String text) {
+        ((JTextComponent) this).setText(text);
+        return self();
+    }
+
+    /** Runs a callback for edits to the current document, including programmatic edits, without debouncing. */
+    default C onDocumentChange(Runnable callback) {
+        Objects.requireNonNull(callback);
+        ((JTextComponent) this).getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent event) {
+                callback.run();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent event) {
+                callback.run();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent event) {
+                callback.run();
+            }
+        });
+        return self();
+    }
+
     /**
      * <p>
      * Stops Swing from beeping when Backspace or Delete is pressed with nothing to remove. The empty

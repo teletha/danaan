@@ -47,6 +47,26 @@ public class ARXSplitPane extends JSplitPane implements ComponentHelper<ARXSplit
         return this;
     }
 
+    public ARXSplitPane dividerSize(int pixels) {
+        setDividerSize(pixels);
+        return this;
+    }
+
+    public ARXSplitPane dividerLocation(int pixels) {
+        setDividerLocation(pixels);
+        return this;
+    }
+
+    public ARXSplitPane resizeWeight(double weight) {
+        setResizeWeight(weight);
+        return this;
+    }
+
+    public ARXSplitPane continuousLayout(boolean continuous) {
+        setContinuousLayout(continuous);
+        return this;
+    }
+
     @Override
     public void updateUI() {
         super.updateUI();

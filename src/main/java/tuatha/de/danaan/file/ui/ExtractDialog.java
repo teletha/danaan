@@ -31,8 +31,6 @@ import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 
 import com.formdev.flatlaf.ui.FlatLineBorder;
 
@@ -193,23 +191,7 @@ final class ExtractDialog {
         show(destinationFor(archive.path(), archive.name(), Layout.SINGLE_FOLDER));
         destinationField.selectAll();
 
-        destinationField.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent event) {
-                destinationChanged();
-            }
-
-            @Override
-            public void removeUpdate(DocumentEvent event) {
-                destinationChanged();
-            }
-
-            @Override
-            public void changedUpdate(DocumentEvent event) {
-                destinationChanged();
-            }
-        });
-        destinationField.addActionListener(event -> dialog.acceptConfirmation());
+        destinationField.onDocumentChange(this::destinationChanged).onAction(dialog::acceptConfirmation);
         refreshMessage();
         Thread.ofVirtual().name("danaan-archive-contents").start(() -> {
             Contents described = describeContents(archive.path());

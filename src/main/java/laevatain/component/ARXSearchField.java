@@ -18,13 +18,12 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
+import java.util.function.Consumer;
 
 import javax.swing.Icon;
 import javax.swing.JTextField;
 import javax.swing.Timer;
 import javax.swing.UIManager;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 import javax.swing.text.AbstractDocument;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.Element;
@@ -35,6 +34,7 @@ import com.formdev.flatlaf.FlatClientProperties;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
+import laevatain.api.LiveTextHelper;
 import laevatain.api.TextHelper;
 import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
@@ -43,7 +43,8 @@ import laevatain.util.InspectorSupport;
  * A reusable search field with a leading icon, placeholder, clear button and a debounced text
  * callback. Fonts and colours come from the active FlatLaf theme.
  */
-public final class ARXSearchField extends JTextField implements ComponentHelper<ARXSearchField>, TextHelper<ARXSearchField> {
+public final class ARXSearchField extends JTextField
+        implements ComponentHelper<ARXSearchField>, TextHelper<ARXSearchField>, LiveTextHelper<ARXSearchField> {
 
     /** Default idle time before a text change is reported to the owner. */
     private static final int DEFAULT_DEBOUNCE_MS = 120;
@@ -105,22 +106,7 @@ public final class ARXSearchField extends JTextField implements ComponentHelper<
             }
             onTextChanged.run();
         });
-        getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent event) {
-                debounce.restart();
-            }
-
-            @Override
-            public void removeUpdate(DocumentEvent event) {
-                debounce.restart();
-            }
-
-            @Override
-            public void changedUpdate(DocumentEvent event) {
-                debounce.restart();
-            }
-        });
+        onDocumentChange(debounce::restart);
         // Swing beeps when Backspace/Delete has nothing to remove; the shared text helper owns that.
         suppressEmptyDeleteBeep();
         InspectorSupport.register(this);
@@ -200,26 +186,39 @@ public final class ARXSearchField extends JTextField implements ComponentHelper<
         } : callback;
     }
 
+    /** Replaces the debounced callback with one that receives the trimmed query. Null removes it. */
+    public ARXSearchField onQueryChanged(Consumer<? super String> callback) {
+        onTextChanged(callback == null ? null : () -> callback.accept(query()));
+        return this;
+    }
+
     /** Replaces the hint, so the placeholder can follow the interface language. */
     public void setPlaceholder(String placeholder) {
         putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, placeholder);
         repaint();
     }
 
+    /** Sets the current placeholder. */
+    public ARXSearchField placeholder(String placeholder) {
+        setPlaceholder(placeholder);
+        return this;
+    }
+
     /** Binds the hint to a live value; passing null clears it. */
     public void setPlaceholder(Variable<String> placeholder) {
-        if (placeholder == null) {
-            setPlaceholder((String) null);
-        }
-        placeholderBinding.bind(placeholder, value -> setPlaceholder(value));
+        placeholderBinding.bindOrClear(placeholder, this::setPlaceholder);
+    }
+
+    /** Follows a live placeholder value. Null clears the placeholder and binding. */
+    public ARXSearchField bindPlaceholder(Variable<String> placeholder) {
+        setPlaceholder(placeholder);
+        return this;
     }
 
     /** Binds the field contents to a live value; passing null clears the field. */
+    @Override
     public void setText(Variable<String> text) {
-        if (text == null) {
-            super.setText(null);
-        }
-        textBinding.bind(text, super::setText);
+        textBinding.bindOrClear(text, super::setText);
     }
 
     /** Returns the trimmed query text. */

@@ -46,6 +46,7 @@ import javax.swing.table.TableRowSorter;
 
 import kiss.I;
 import laevatain.component.ARXButton;
+import laevatain.component.ARXCalendar;
 import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXComboBox;
 import laevatain.component.ARXContextMenu;
@@ -113,6 +114,7 @@ public final class ShowcasePanel extends JPanel {
         body.add(new Card("スイッチ", "オン／オフの切り替え", switches()), "sgy cardHeights");
         body.add(new Card("トグルボタン", "複数の選択肢から1つを選ぶセグメント", toggleButtons()), "sgy cardHeights");
         body.add(new Card("タイポグラフィ", "文字の階層とアイコン付きラベル", typography()), "sgy cardHeights");
+        body.add(new Card("カレンダー", "月を切り替えて日付を選択", calendar()), "sgy cardHeights");
 
         body.add(section("通知・オーバーレイ", Icons.grid(16, Theme.ACCENT)), "newline, span, wrap, gaptop 8");
         body.add(new Card("ポップアップ", "アンカーの上下左右に開きます", popupDemo()), "sgy cardHeights");
@@ -152,6 +154,10 @@ public final class ShowcasePanel extends JPanel {
     // card contents
     // ------------------------------------------------------------------
 
+    private JComponent calendar() {
+        return new ARXCalendar().onSelected(date -> report("カレンダー: " + date));
+    }
+
     private JComponent buttons() {
         JPanel column = transparent(new MigLayout("insets 0, gap 10", "[grow,fill]"));
 
@@ -176,7 +182,7 @@ public final class ShowcasePanel extends JPanel {
     private JComponent inputs() {
         JPanel form = transparent(new MigLayout("insets 0, gap 12 10", "[72!][grow,fill]"));
 
-        ARXTextField text = new ARXTextField("テキストを入力して Enter", 18);
+        ARXTextField text = new ARXTextField(18).text("テキストを入力して Enter");
         text.onAction(() -> report("テキスト: " + text.getText()));
         form.add(fieldLabel("テキスト"));
         form.add(text, "growx, wmin 0, wrap");
@@ -196,8 +202,8 @@ public final class ShowcasePanel extends JPanel {
         form.add(fieldLabel("検索"));
         form.add(search, "growx, wmin 0, wrap");
 
-        ARXComboBox<String> combo = new ARXComboBox<>(new String[] {"one", "two", "three"});
-        combo.addActionListener(event -> report("コンボボックス: " + combo.getSelectedItem()));
+        ARXComboBox<String> combo = new ARXComboBox<>(new String[] {"one", "two", "three"})
+                .onSelected(value -> report("コンボボックス: " + value));
         form.add(fieldLabel("選択"));
         form.add(combo, "growx, wmin 0, wrap");
 
@@ -205,13 +211,12 @@ public final class ShowcasePanel extends JPanel {
         for (int i = 0; i < many.length; i++) {
             many[i] = "アイテム " + (i + 1);
         }
-        ARXComboBox<String> manyCombo = new ARXComboBox<>(many);
-        manyCombo.addActionListener(event -> report("多数の選択: " + manyCombo.getSelectedItem()));
+        ARXComboBox<String> manyCombo = new ARXComboBox<>(many).onSelected(value -> report("多数の選択: " + value));
         form.add(fieldLabel("多数の選択"));
         form.add(manyCombo, "growx, wmin 0, wrap");
 
-        ARXMultiComboBox<String> multiCombo = new ARXMultiComboBox<>(new String[] {"りんご", "バナナ", "ぶどう", "みかん", "いちご", "もも"});
-        multiCombo.onSelectionChange(values -> report("複数選択: " + values));
+        ARXMultiComboBox<String> multiCombo = new ARXMultiComboBox<>(new String[] {"りんご", "バナナ", "ぶどう", "みかん", "いちご", "もも"})
+                .onSelected(values -> report("複数選択: " + values));
         form.add(fieldLabel("複数選択"));
         form.add(multiCombo, "growx, wmin 0");
         return form;
@@ -229,8 +234,7 @@ public final class ShowcasePanel extends JPanel {
         box.onChange(event -> report("チェックボックス: " + (box.isSelected() ? "ON" : "OFF")));
         rows.add(box, "span 2, wrap");
 
-        ARXCheckBox disabled = new ARXCheckBox("無効なチェックボックス", true);
-        disabled.setEnabled(false);
+        ARXCheckBox disabled = new ARXCheckBox("無効なチェックボックス").selected(true).disabled(true);
         rows.add(disabled, "span 2");
         return rows;
     }
@@ -238,12 +242,11 @@ public final class ShowcasePanel extends JPanel {
     private JComponent toggleButtons() {
         JPanel rows = transparent(new MigLayout("insets 0, gap 0 12, wrap 1"));
 
-        ARXToggleButton<String> mode = new ARXToggleButton<>("名前順", "日付順", "サイズ順");
-        mode.onSelected(value -> report("トグルボタン: " + value));
+        ARXToggleButton<String> mode = new ARXToggleButton<>("名前順", "日付順", "サイズ順")
+                .onSelected(value -> report("トグルボタン: " + value));
         rows.add(mode);
 
-        ARXToggleButton<String> disabled = new ARXToggleButton<>("左", "右");
-        disabled.setEnabled(false);
+        ARXToggleButton<String> disabled = new ARXToggleButton<>("左", "右").disabled(true);
         rows.add(disabled);
         return rows;
     }
@@ -318,11 +321,8 @@ public final class ShowcasePanel extends JPanel {
                 report("分割ペイン: " + names[index]);
             }
         });
-        ARXSplitPane split = new ARXSplitPane(JSplitPane.HORIZONTAL_SPLIT, new ARXScrollPane(list), preview);
-        split.setContinuousLayout(true);
-        split.setDividerLocation(84);
-        split.setPreferredSize(new Dimension(0, 150));
-        return split;
+        return new ARXSplitPane(JSplitPane.HORIZONTAL_SPLIT, new ARXScrollPane(list), preview)
+                .continuousLayout(true).dividerLocation(84).preferredSize(0, 150);
     }
 
     private JComponent fileChooserDemo() {
@@ -583,18 +583,11 @@ public final class ShowcasePanel extends JPanel {
     }
 
     private static ARXWrapLabel wrapped(String text, Font font, Color color) {
-        ARXWrapLabel label = new ARXWrapLabel();
-        label.setText(text);
-        label.setFont(font);
-        label.setForeground(color);
-        return label;
+        return new ARXWrapLabel().text(text).font(font).color(color);
     }
 
     private static ARXLabel label(String text, Font font, Color color) {
-        ARXLabel label = new ARXLabel(text);
-        label.setFont(font);
-        label.setForeground(color);
-        return label;
+        return new ARXLabel(text).font(font).color(color);
     }
 
     private static ARXLabel fieldLabel(String text) {

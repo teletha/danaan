@@ -14,14 +14,17 @@ import javax.swing.JCheckBox;
 
 import kiss.Variable;
 import laevatain.ARXTextBinding;
+import laevatain.api.ButtonHelper;
 import laevatain.api.ComponentHelper;
+import laevatain.api.LiveTextHelper;
 import laevatain.util.InspectorSupport;
 
 /**
  * A check box whose caption can follow a {@link Variable}, so a translated option keeps its wording
  * when the interface language changes.
  */
-public final class ARXCheckBox extends JCheckBox implements ComponentHelper<ARXCheckBox> {
+public final class ARXCheckBox extends JCheckBox
+        implements ComponentHelper<ARXCheckBox>, ButtonHelper<ARXCheckBox>, LiveTextHelper<ARXCheckBox> {
 
     private final ARXTextBinding textBinding = new ARXTextBinding();
 
@@ -74,10 +77,8 @@ public final class ARXCheckBox extends JCheckBox implements ComponentHelper<ARXC
     }
 
     /** Binds the caption to a live value; passing null clears it. */
+    @Override
     public void setText(Variable<String> text) {
-        if (text == null) {
-            super.setText(null);
-        }
-        textBinding.bind(text, super::setText);
+        textBinding.bindOrClear(text, super::setText);
     }
 }

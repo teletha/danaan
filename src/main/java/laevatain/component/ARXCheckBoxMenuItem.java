@@ -19,11 +19,14 @@ import com.formdev.flatlaf.FlatClientProperties;
 
 import kiss.Variable;
 import laevatain.ARXTextBinding;
+import laevatain.api.ButtonHelper;
 import laevatain.api.ComponentHelper;
+import laevatain.api.LiveTextHelper;
 import laevatain.util.InspectorSupport;
 
 /** A checkable menu item whose caption can follow a {@link Variable}. */
-public final class ARXCheckBoxMenuItem extends JCheckBoxMenuItem implements ComponentHelper<ARXCheckBoxMenuItem> {
+public final class ARXCheckBoxMenuItem extends JCheckBoxMenuItem
+        implements ComponentHelper<ARXCheckBoxMenuItem>, ButtonHelper<ARXCheckBoxMenuItem>, LiveTextHelper<ARXCheckBoxMenuItem> {
 
     private final ARXTextBinding textBinding = new ARXTextBinding();
 
@@ -82,10 +85,8 @@ public final class ARXCheckBoxMenuItem extends JCheckBoxMenuItem implements Comp
     }
 
     /** Binds the caption to a live value; passing null clears it. */
+    @Override
     public void setText(Variable<String> text) {
-        textBinding.bind(text, super::setText);
-        if (text == null) {
-            super.setText(null);
-        }
+        textBinding.bindOrClear(text, super::setText);
     }
 }

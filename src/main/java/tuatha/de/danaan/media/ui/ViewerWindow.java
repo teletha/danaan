@@ -90,6 +90,10 @@ import tuatha.de.danaan.setting.WindowSettings;
  */
 public final class ViewerWindow extends JDialog implements ViewerHost {
 
+    static final Color VIEWER_BACKGROUND = new Color(0x0E0F11);
+
+    private static final Color VIEWER_PANEL = new Color(0x1B1D20);
+
     /** How long a failed or very slow decode holds the window back before it is shown anyway. */
     private static final int REVEAL_DELAY_MS = Integer.getInteger("danaan.viewer.revealDelayMs", 1500);
 
@@ -238,9 +242,9 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         frames.viewport(Viewport.fullscreen(displayDevice().getDefaultConfiguration()));
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setUndecorated(true);
-        setBackground(Theme.VIEWER);
+        setBackground(VIEWER_BACKGROUND);
         setLayout(new MigLayout("insets 0, hideMode 3"));
-        getContentPane().setBackground(Theme.VIEWER);
+        getContentPane().setBackground(VIEWER_BACKGROUND);
         stage.setLayout(null);
         stage.add(images.component(), JLayeredPane.DEFAULT_LAYER);
         stage.add(videos.component(), JLayeredPane.DEFAULT_LAYER);
@@ -346,7 +350,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         slideshow.add(slideshowStop);
         metadataName.setHorizontalAlignment(JLabel.LEFT);
         imageBottom.setOpaque(true);
-        imageBottom.setBackground(Theme.VIEWER);
+        imageBottom.setBackground(VIEWER_BACKGROUND);
         imageBottom.add(slideshow);
         imageBottom.add(aiEdit);
         // The name takes the leftover room and truncates, so a long file name never pushes the
@@ -1044,7 +1048,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         });
         button.setToolTipText(tooltip);
         button.setForeground(new Color(0xD7DADF));
-        button.setBackground(Theme.VIEWER_PANEL);
+        button.setBackground(VIEWER_PANEL);
         button.setFocusPainted(false);
         button.setContentAreaFilled(false);
         button.setBorder(BorderFactory.createEmptyBorder(5, 8, 5, 8));

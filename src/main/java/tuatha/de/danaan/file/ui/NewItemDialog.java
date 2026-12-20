@@ -11,7 +11,6 @@ package tuatha.de.danaan.file.ui;
 
 import java.awt.Component;
 import java.awt.Font;
-import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.nio.file.Files;
@@ -23,13 +22,10 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 
 import kiss.I;
 import laevatain.component.ARXDialog;
@@ -150,29 +146,11 @@ final class NewItemDialog {
         batchScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
         batchScroll.setVisible(false);
 
-        kindToggle.setSelectedItem(kind);
-        kindToggle.onSelected(this::setKind);
-        modeToggle.setSelectedIndex(0);
-        modeToggle.onSelected(mode -> applyMode());
+        kindToggle.selectedItem(kind).onSelected(this::setKind);
+        modeToggle.selectedIndex(0).onSelected(mode -> applyMode());
 
-        DocumentListener changes = new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent event) {
-                updateInput();
-            }
-
-            @Override
-            public void removeUpdate(DocumentEvent event) {
-                updateInput();
-            }
-
-            @Override
-            public void changedUpdate(DocumentEvent event) {
-                updateInput();
-            }
-        };
-        name.getDocument().addDocumentListener(changes);
-        batch.getDocument().addDocumentListener(changes);
+        name.onDocumentChange(this::updateInput);
+        batch.onDocumentChange(this::updateInput);
 
         destination.setText("作成先: " + compact(parent));
         destination.setToolTipText(parent.toString());
@@ -198,14 +176,8 @@ final class NewItemDialog {
         dialog = new ARXDialog(owner, content).title(I.translate(kind == Kind.FILE ? "New file" : "New folder").get())
                 .size(520, -1)
                 .confirmIf(I.translate("Create").get(), Icons.check(16, null), this::submit);
-        name.addActionListener(event -> dialog.acceptConfirmation());
-        batch.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.CTRL_DOWN_MASK), "create");
-        batch.getActionMap().put("create", new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                dialog.acceptConfirmation();
-            }
-        });
+        name.onAction(dialog::acceptConfirmation);
+        batch.onKeyStroke(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.CTRL_DOWN_MASK), dialog::acceptConfirmation);
         updateInput();
     }
 

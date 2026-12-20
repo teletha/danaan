@@ -51,9 +51,9 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.text.JTextComponent;
 
-import kiss.I;
 import kiss.Variable;
 import laevatain.preference.Theme.Key;
+import laevatain.util.Language;
 import laevatain.util.ThemedColor;
 
 /**
@@ -109,9 +109,9 @@ public final class ARXDialog {
 
     private final JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
 
-    private final ARXButton cancelButton = new ARXButton(I.translate("Cancel"), null, ARXButton.Variant.SECONDARY, this::close).pill();
+    private final ARXButton cancelButton = new ARXButton(Language.translate("Cancel"), null, ARXButton.Variant.SECONDARY, this::close).pill();
 
-    private final ARXButton confirmButton = new ARXButton(I.translate("OK"), null, ARXButton.Variant.PRIMARY, this::acceptConfirmation)
+    private final ARXButton confirmButton = new ARXButton(Language.translate("OK"), null, ARXButton.Variant.PRIMARY, this::acceptConfirmation)
             .pill();
 
     private BooleanSupplier confirmation = () -> true;
@@ -375,7 +375,7 @@ public final class ARXDialog {
      * dialog.
      */
     public ARXDialog confirm(Runnable action) {
-        return installFooter(true, I.translate("OK"), null, () -> {
+        return installFooter(true, Language.translate("OK"), null, () -> {
             action.run();
             return true;
         });
@@ -408,7 +408,7 @@ public final class ARXDialog {
 
     /** Adds a single OK button. OK runs the action and then closes the dialog. */
     public ARXDialog acknowledge(Runnable action) {
-        return installFooter(false, I.translate("OK"), null, () -> {
+        return installFooter(false, Language.translate("OK"), null, () -> {
             action.run();
             return true;
         });

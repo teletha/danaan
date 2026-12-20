@@ -134,13 +134,9 @@ public final class ConsolePanel extends JPanel {
         host.setOpaque(true);
         host.setBackground(Theme.BACKGROUND);
 
-        ARXSplitPane split = new ARXSplitPane(JSplitPane.HORIZONTAL_SPLIT, tabPane(), host).lineDivider();
-        split.setBackground(Theme.BACKGROUND);
-        split.setDividerSize(5);
-        split.setResizeWeight(0.0);
-        split.setContinuousLayout(true);
-        split.setBorder(null);
-        split.setDividerLocation(WindowSettings.sidebarDivider());
+        ARXSplitPane split = new ARXSplitPane(JSplitPane.HORIZONTAL_SPLIT, tabPane(), host)
+                .lineDivider().background(Theme.BACKGROUND).dividerSize(5).resizeWeight(0.0)
+                .continuousLayout(true).border(null).dividerLocation(WindowSettings.sidebarDivider());
         add(split, "grow, push");
         processPoll = new Timer(1000, event -> {
             pollProcessBadges();
@@ -647,9 +643,7 @@ public final class ConsolePanel extends JPanel {
         panel.setBackground(Theme.SIDEBAR);
         panel.setMinimumSize(new Dimension(160, 0));
         panel.setPreferredSize(new Dimension(WindowSettings.sidebarDivider(), 0));
-        tabList.setOnSelect(this::select);
-        tabList.setMenu(row -> tabMenu(row.key()));
-        tabList.setOnReorder(this::move);
+        tabList.onSelect(this::select).menu(row -> tabMenu(row.key())).onReorder(this::move);
         installEmptyAreaDoubleClick(panel.scroll());
         return panel;
     }

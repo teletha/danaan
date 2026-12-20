@@ -10,6 +10,7 @@
 package laevatain.component;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -40,14 +41,14 @@ class ARXToggleButtonTest {
 
             List<String> changes = new ArrayList<>();
             toggle.onSelected(changes::add);
-            toggle.setSelectedIndex(1);
+            assertSame(toggle, toggle.selectedIndex(1));
             assertEquals("One way", toggle.getSelectedItem());
             assertEquals(List.of("One way"), changes);
 
             toggle.setSelectedIndex(1);
             assertEquals(List.of("One way"), changes);
 
-            toggle.setSelectedItem("Return");
+            assertSame(toggle, toggle.selectedItem("Return"));
             assertEquals(List.of("One way", "Return"), changes);
             assertThrows(IllegalArgumentException.class, () -> toggle.setSelectedIndex(2));
             assertThrows(IllegalArgumentException.class, () -> toggle.setSelectedItem("Other"));

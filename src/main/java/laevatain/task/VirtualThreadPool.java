@@ -28,7 +28,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class VirtualThreadPool implements AutoCloseable {
 
-    private static final VirtualThreadPool SHARED = new VirtualThreadPool("danaan-task",
+    private static final VirtualThreadPool SHARED = new VirtualThreadPool("laevatain-task",
             Math.clamp(Runtime.getRuntime().availableProcessors() * 4, 8, 64));
 
     private final String name;

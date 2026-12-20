@@ -265,7 +265,7 @@ public final class AutoFont {
         return magic[0] == 0 && (magic[1] & 0xff) == 1 && magic[2] == 0 && magic[3] == 0 || magic[0] == 'O' && magic[1] == 'T' && magic[2] == 'T' && magic[3] == 'O' || magic[0] == 't' && magic[1] == 'r' && magic[2] == 'u' && magic[3] == 'e';
     }
 
-    /** Shares the application's data directory with the library database. */
+    /** Stores downloaded fonts alongside the application's preferences. */
     private static Path directory() {
         return laevatain.preference.Preferences.directory().resolve("fonts");
     }

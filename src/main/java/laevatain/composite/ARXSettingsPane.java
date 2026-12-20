@@ -41,7 +41,6 @@ import javax.swing.UIManager;
 
 import com.formdev.flatlaf.ui.FlatLineBorder;
 
-import kiss.I;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
@@ -51,6 +50,7 @@ import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
 import laevatain.component.ARXWrapLabel;
 import laevatain.util.InspectorSupport;
+import laevatain.util.Language;
 import net.miginfocom.swing.MigLayout;
 
 /**
@@ -80,7 +80,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
 
         /** Creates a caption whose wording follows the active interface language. */
         public static Text of(String source) {
-            return new Text(source, I.translate(source));
+            return new Text(source, Language.translate(source));
         }
     }
 
@@ -549,7 +549,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
 
         rail.setSection(railTitle.get());
         ARXTextBinding.onEDT(railTitle, rail::setSection);
-        rail.setOnSelect(this::show);
+        rail.onSelect(this::show);
         ARXSectionListPanel railPane = new ARXSectionListPanel(rail.scrolled());
         railPane.opaque(true)
                 .background(navColor())
@@ -653,14 +653,12 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
      * inside the page.
      */
     public final void search(Text placeholder, Text noneMessage) {
-        search = new ARXSearchField(placeholder.display(), null);
-        search.setFont(labelFont());
-        search.onTextChanged(() -> {
-            String query = search.query();
-            if (!query.equals(appliedQuery)) {
-                filter(query);
-            }
-        });
+        search = new ARXSearchField(placeholder.display(), null).font(labelFont())
+                .onQueryChanged(query -> {
+                    if (!query.equals(appliedQuery)) {
+                        filter(query);
+                    }
+                });
         ARXTextBinding.onEDT(placeholder.value(), search::setPlaceholder);
         ARXTextBinding.onEDT(noneMessage.value(), none::setText);
         search.setPreferredSize(new Dimension(340, 30));
@@ -689,8 +687,8 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
     }
 
     /**
-     * Places a component at the right edge of the search row. ToyBox uses this for the actions which
-     * apply to the whole settings page, keeping them on the same line as the search field.
+     * Places a component at the right edge of the search row, for example actions that apply to the
+     * whole settings page.
      *
      * @param component the accessory, e.g. a small toolbar of icon buttons
      */

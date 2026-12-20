@@ -14,14 +14,17 @@ import javax.swing.JMenuItem;
 
 import kiss.Variable;
 import laevatain.ARXTextBinding;
+import laevatain.api.ButtonHelper;
 import laevatain.api.ComponentHelper;
+import laevatain.api.LiveTextHelper;
 import laevatain.util.InspectorSupport;
 
 /**
  * A menu item whose caption can follow a {@link Variable}. Menus are built on demand, so a late
  * translation still reaches an item which is already on screen.
  */
-public final class ARXMenuItem extends JMenuItem implements ComponentHelper<ARXMenuItem> {
+public final class ARXMenuItem extends JMenuItem
+        implements ComponentHelper<ARXMenuItem>, ButtonHelper<ARXMenuItem>, LiveTextHelper<ARXMenuItem> {
 
     private final ARXTextBinding textBinding = new ARXTextBinding();
 
@@ -58,10 +61,8 @@ public final class ARXMenuItem extends JMenuItem implements ComponentHelper<ARXM
     }
 
     /** Binds the caption to a live value; passing null clears it. */
+    @Override
     public void setText(Variable<String> text) {
-        if (text == null) {
-            super.setText(null);
-        }
-        textBinding.bind(text, super::setText);
+        textBinding.bindOrClear(text, super::setText);
     }
 }

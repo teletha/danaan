@@ -19,6 +19,23 @@ import javax.swing.AbstractButton;
  * @param <C> the concrete button type returned by every helper, so chains keep the caller's type
  */
 public interface ButtonHelper<C extends AbstractButton> {
+    /** Sets the current caption. Use {@link LiveTextHelper#bindText} to change a live binding. */
+    default C text(String text) {
+        ((AbstractButton) this).setText(text);
+        return self();
+    }
+
+    /**
+     * Sets the selected state of a button.
+     *
+     * @param selected true to select the button
+     * @return this button
+     */
+    default C selected(boolean selected) {
+        ((AbstractButton) this).setSelected(selected);
+        return self();
+    }
+
     /**
      * Sets whether the button paints its own content area. Flat custom buttons turn this off and
      * paint their background themselves.

@@ -144,6 +144,7 @@ import tuatha.de.danaan.file.FileTab;
 import tuatha.de.danaan.file.FileTabs;
 import tuatha.de.danaan.file.WindowsDisplayMode;
 import tuatha.de.danaan.setting.FavoriteFolders;
+import tuatha.de.danaan.setting.FileListSettings;
 import tuatha.de.danaan.setting.WindowSettings;
 import tuatha.de.danaan.util.FileIcons;
 import tuatha.de.danaan.util.PathUtil;
@@ -326,12 +327,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         layout(new MigLayout("insets 0, hideMode 3")).background(Theme.BACKGROUND);
         listScroll.background(Theme.BACKGROUND);
         listScroll.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-        split = new ARXSplitPane(JSplitPane.HORIZONTAL_SPLIT, tabPane(), filePane()).lineDivider();
-        split.setBackground(Theme.BACKGROUND);
-        split.setDividerSize(5);
-        split.setResizeWeight(0.0);
-        split.setContinuousLayout(true);
-        split.border(null);
+        split = new ARXSplitPane(JSplitPane.HORIZONTAL_SPLIT, tabPane(), filePane())
+                .lineDivider().background(Theme.BACKGROUND).dividerSize(5)
+                .resizeWeight(0.0).continuousLayout(true).border(null);
         split.addPropertyChangeListener(JSplitPane.DIVIDER_LOCATION_PROPERTY, event -> {
             if (split.isShowing()) {
                 listener.dividerMoved(split.getDividerLocation());
@@ -866,17 +864,19 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     /** Applies the separately configurable file list font and row height. */
     public void applyListSettings() {
-        Font font = Theme.fileListFont();
+        FileListSettings settings = FileListSettings.get();
+        Font font = settings.listFont();
+        int rowHeight = settings.scaledRowHeight();
         table.setBackground(Theme.BACKGROUND);
         contentList.setBackground(Theme.BACKGROUND);
         tileList.setBackground(Theme.BACKGROUND);
         table.setFont(font);
         table.getTableHeader().setFont(font);
-        table.setRowHeight(Theme.scaledFileListRowHeight());
+        table.setRowHeight(rowHeight);
         table.fitColumns(largestListedFile);
         updateHorizontalScrollPolicy();
         contentList.setFont(font);
-        contentList.setFixedCellHeight(Math.max(48, Theme.scaledFileListRowHeight() + 20));
+        contentList.setFixedCellHeight(Math.max(48, rowHeight + 20));
         tileList.setFont(font);
         tileList.setFixedCellWidth(TileRenderer.cellWidth(tileList, font));
         tileList.setFixedCellHeight(TileRenderer.cellHeight(tileList, font));
@@ -2057,7 +2057,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         List<Path> favorites = FavoriteFolders.folders();
         if (favorites.isEmpty()) {
             JLabel empty = new ARXLabel("お気に入りフォルダはありません");
-            empty.setFont(Theme.fileListFont());
+            empty.setFont(FileListSettings.get().listFont());
             empty.setForeground(Theme.MUTED);
             items.add(empty);
         }
@@ -2318,7 +2318,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         List<FileBrowser.Entry> found = entries.stream().filter(entry -> section.equals(entry.section())).toList();
         if (found.isEmpty()) {
             JLabel empty = new ARXLabel(section.equals("ネットワーク") ? "ネットワークの場所はありませんでした" : "ドライブはありませんでした");
-            empty.setFont(Theme.fileListFont());
+            empty.setFont(FileListSettings.get().listFont());
             empty.setForeground(Theme.MUTED);
             items.add(empty);
         }
@@ -2350,7 +2350,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             // is: 70% used is worth a second look, 90% is urgent.
             int percent = (int) Math.round(entry.free() * 100.0 / entry.total());
             int used = 100 - percent;
-            Font detailFont = Theme.font(Font.PLAIN, Math.max(8, Theme.fileListFontSize() - 2));
+            Font detailFont = Theme.font(Font.PLAIN, Math.max(8, FileListSettings.get().fileListFontSize.get() - 2));
             JPanel detail = new ARXFlexPanel().gap(0);
             detail.setAlignmentX(Component.LEFT_ALIGNMENT);
             JLabel sizes = new ARXLabel("残り " + humanSize(entry.free()) + " / " + humanSize(entry.total()) + " ");

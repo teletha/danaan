@@ -88,6 +88,11 @@ public final class SettingsBackup {
         for (Map.Entry<String, byte[]> entry : json) {
             Files.write(directory.resolve(entry.getKey()), entry.getValue());
         }
+        FileListSettings.migrateFromTheme();
+        FileListSettings fileList = FileListSettings.get();
+        if (Files.notExists(fileList.locate())) {
+            fileList.reset();
+        }
         Preferences.reload();
     }
 

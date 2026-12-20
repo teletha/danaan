@@ -121,11 +121,11 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
         top.setOpaque(false);
         // The captions are written in English; each row binds its own live translation, so a
         // language change reaches them without a restart and without ARXLang callbacks here.
-        library.setSection(I.translate("Library"));
+        library.bindSection(I.translate("Library"));
         library.add("ALL", I.translate("All photos"), Icons.grid());
         library.add("FAVORITES", I.translate("Favorites"), Icons.star());
         library.add("RECENT", I.translate("Recent photos"), Icons.clock());
-        library.setOnSelect(key -> select(Mode.valueOf(key), -1));
+        library.onSelect(key -> select(Mode.valueOf(key), -1));
         // A vertical flex column hands a child only what it asked for and centres the sliver, so the
         // list goes into a stretching holder: the rows then span the sidebar instead of parking on
         // the right.

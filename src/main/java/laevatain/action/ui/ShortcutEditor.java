@@ -39,13 +39,13 @@ import javax.swing.SwingUtilities;
 import com.formdev.flatlaf.FlatClientProperties;
 
 import kiss.Disposable;
-import kiss.I;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.action.ActionDefinition;
 import laevatain.action.ActionPresentation;
 import laevatain.action.ShortcutSettings;
 import laevatain.action.ShortcutSettings.Conflict;
+import laevatain.api.KeyBindingHelper;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXScrollPane;
@@ -53,6 +53,7 @@ import laevatain.component.ARXTextField;
 import laevatain.component.ARXWrapLabel;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
+import laevatain.util.Language;
 import net.miginfocom.swing.MigLayout;
 
 /** Edits a single action's assignment as a draft until Save is pressed. */
@@ -80,8 +81,6 @@ final class ShortcutEditor<A extends ActionDefinition> extends JDialog {
     private final ARXTextField input = new ARXTextField();
 
     private final ARXWrapLabel message = new ARXWrapLabel();
-
-    private final ARXTextBinding messageBinding = new ARXTextBinding();
 
     private final CardLayout keysLayout = new CardLayout();
 
@@ -126,7 +125,7 @@ final class ShortcutEditor<A extends ActionDefinition> extends JDialog {
         body.add(footer(), "growx, gaptop 4");
         setContentPane(body);
         getRootPane().setDefaultButton(save);
-        ShortcutPanel.bind(getRootPane(), JComponent.WHEN_IN_FOCUSED_WINDOW, KeyEvent.VK_ESCAPE, "closeEditor",
+        KeyBindingHelper.bind(getRootPane(), JComponent.WHEN_IN_FOCUSED_WINDOW, KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
                 () -> {
                     if (recording == IDLE) {
                         dispose();
@@ -158,6 +157,7 @@ final class ShortcutEditor<A extends ActionDefinition> extends JDialog {
     @Override
     public void dispose() {
         translations.dispose();
+        message.bindText(null);
         super.dispose();
     }
 
@@ -186,7 +186,7 @@ final class ShortcutEditor<A extends ActionDefinition> extends JDialog {
                 }
             }
         });
-        ShortcutPanel.bind(keys, JComponent.WHEN_FOCUSED, KeyEvent.VK_ENTER, "changeShortcut", this::changeSelected);
+        KeyBindingHelper.bind(keys, JComponent.WHEN_FOCUSED, KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), this::changeSelected);
         JPanel empty = new JPanel(new MigLayout("fill, insets 10"));
         empty.setOpaque(false);
         empty.add(new ARXLabel(text("No shortcut assigned")).color(Theme.MUTED), "push, center");
@@ -356,8 +356,7 @@ final class ShortcutEditor<A extends ActionDefinition> extends JDialog {
             // Measure the first wrapped message at the actual dialog width.
             message.setSize(tools.getWidth(), 1);
         }
-        messageBinding.bind(value, message::setSource);
-        message.setVisible(value != null);
+        message.bindText(value).visible(value != null);
         input.putClientProperty(FlatClientProperties.OUTLINE, value != null && recording != IDLE ? "error" : null);
     }
 
@@ -377,7 +376,7 @@ final class ShortcutEditor<A extends ActionDefinition> extends JDialog {
     }
 
     private Variable<String> text(String source, Object... args) {
-        return I.translate(translations, source, args);
+        return Language.translate(translations, source, args);
     }
 
     private ARXButton button(String title, Icon icon, ARXButton.Variant variant, Runnable run) {

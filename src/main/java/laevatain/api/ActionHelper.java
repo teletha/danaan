@@ -21,6 +21,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
+import java.beans.PropertyChangeListener;
 import java.util.function.Consumer;
 import javax.swing.AbstractButton;
 import javax.swing.JComboBox;
@@ -28,6 +29,7 @@ import javax.swing.JList;
 import javax.swing.JSlider;
 import javax.swing.JSpinner;
 import javax.swing.JTabbedPane;
+import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.event.ChangeListener;
 import javax.swing.event.ListSelectionListener;
@@ -243,6 +245,12 @@ public interface ActionHelper<C extends Component> {
         return self();
     }
 
+    /** Listens for changes to a named component property. */
+    default C onPropertyChange(String property, PropertyChangeListener listener) {
+        ((Component) this).addPropertyChangeListener(property, listener);
+        return self();
+    }
+
     /**
      * Registers a change listener on the components which support one. A change listener belongs to
      * buttons, sliders, tabbed panes and spinners rather than to {@link Component} itself.
@@ -264,7 +272,7 @@ public interface ActionHelper<C extends Component> {
     }
 
     /**
-     * Registers a list-selection listener on a {@link JList}; a no-op on other components.
+     * Listens for changes to a list selection or table row selection. Other components ignore it.
      *
      * @param listener the listener
      * @return this component
@@ -272,6 +280,8 @@ public interface ActionHelper<C extends Component> {
     default C onSelection(ListSelectionListener listener) {
         if (this instanceof JList<?> list) {
             list.addListSelectionListener(listener);
+        } else if (this instanceof JTable table) {
+            table.getSelectionModel().addListSelectionListener(listener);
         }
         return self();
     }

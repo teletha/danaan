@@ -656,9 +656,21 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
         } : handler;
     }
 
+    /** Replaces the callback for selections made by the user. */
+    public ARXNavList onSelect(Consumer<String> handler) {
+        setOnSelect(handler);
+        return this;
+    }
+
     /** Enables drag-to-reorder and reports the row key and its final index after the move. */
     public void setOnReorder(BiConsumer<String, Integer> handler) {
         onReorder = handler;
+    }
+
+    /** Configures drag-to-reorder and its callback. Null disables reordering. */
+    public ARXNavList onReorder(BiConsumer<String, Integer> handler) {
+        setOnReorder(handler);
+        return this;
     }
 
     private DropPosition findDropPosition(Row source, Point pointer, boolean autoscroll) {
@@ -729,11 +741,23 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
         menu = provider;
     }
 
+    /** Configures the context menu for each row. Null disables it. */
+    public ARXNavList menu(Function<Row, JPopupMenu> provider) {
+        setMenu(provider);
+        return this;
+    }
+
     /**
      * Marks the row as selected without notifying the host, e.g. when the view changed elsewhere.
      */
     public void setSelected(String key) {
         select(key, false);
+    }
+
+    /** Marks a row as selected without invoking {@link #onSelect(Consumer)}. */
+    public ARXNavList selected(String key) {
+        setSelected(key);
+        return this;
     }
 
     /** The selected key, or null when nothing is selected. */
@@ -774,6 +798,18 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
     public void setSection(Variable<String> text) {
         setSection(ARXTextBinding.get(text));
         sectionBinding.bind(text, value -> setSection(value == null || value.isBlank() ? null : value));
+    }
+
+    /** Sets the current heading above the rows. Null hides it. */
+    public ARXNavList section(String text) {
+        setSection(text);
+        return this;
+    }
+
+    /** Follows a live heading. Null clears the heading and binding. */
+    public ARXNavList bindSection(Variable<String> text) {
+        setSection(text);
+        return this;
     }
 
     /**

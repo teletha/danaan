@@ -18,6 +18,7 @@ import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
 import laevatain.api.LabelHelper;
+import laevatain.api.LiveTextHelper;
 import laevatain.util.InspectorSupport;
 
 /**
@@ -26,7 +27,7 @@ import laevatain.util.InspectorSupport;
  * subscription, so
  * the caption stays in sync when the interface language changes.
  */
-public class ARXLabel extends JLabel implements ComponentHelper<ARXLabel>, LabelHelper<ARXLabel> {
+public class ARXLabel extends JLabel implements ComponentHelper<ARXLabel>, LabelHelper<ARXLabel>, LiveTextHelper<ARXLabel> {
 
     private final ARXTextBinding textBinding = new ARXTextBinding();
 
@@ -81,19 +82,20 @@ public class ARXLabel extends JLabel implements ComponentHelper<ARXLabel>, Label
     }
 
     /** Binds the caption to a live value; passing null clears the caption. */
+    @Override
     public void setText(Variable<String> text) {
-        if (text == null) {
-            super.setText(null);
-        }
-        textBinding.bind(text, super::setText);
+        textBinding.bindOrClear(text, super::setText);
     }
 
     /** Binds the tooltip to a live value; passing null clears it. */
     public void setToolTipText(Variable<String> text) {
-        if (text == null) {
-            super.setToolTipText(null);
-        }
-        tipBinding.bind(text, super::setToolTipText);
+        tipBinding.bindOrClear(text, super::setToolTipText);
+    }
+
+    /** Follows a live tooltip value. Null clears the tooltip and binding. */
+    public ARXLabel bindTooltip(Variable<String> text) {
+        setToolTipText(text);
+        return this;
     }
 
     /** Convenience for the common left-aligned caption. */

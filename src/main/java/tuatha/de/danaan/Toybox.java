@@ -37,6 +37,7 @@ import laevatain.util.PeriodicGc;
 import tuatha.de.danaan.launcher.LauncherWindow;
 import tuatha.de.danaan.media.scan.LibraryScanner;
 import tuatha.de.danaan.media.store.Library;
+import tuatha.de.danaan.setting.FileListSettings;
 import tuatha.de.danaan.setting.LauncherSettings;
 import tuatha.de.danaan.setting.NotificationSettings;
 
@@ -174,6 +175,10 @@ public final class Toybox {
             return;
         }
 
+        // Keep the former ToyBox JVM options working when launching with laevatain.
+        inheritIconProperty("download");
+        inheritIconProperty("endpoint");
+
         // Swing only tolerates off-EDT updates until a repaint race corrupts the view. The manager
         // logs each distinct offending call site; -Ddev.checkEdt.strict=true turns that into a
         // fail-fast exception while fixing them.
@@ -205,6 +210,7 @@ public final class Toybox {
         // need a one-off download, so it and the theme which consumes it run here too, before any
         // window is built.
         Thread bootstrap = new Thread(() -> {
+            FileListSettings.migrateFromTheme();
             Theme.autoFontFamily(AutoFont.install(Language.language()));
             Theme.install();
             NotificationSettings.apply();
@@ -272,5 +278,12 @@ public final class Toybox {
      */
     public static Path defaultDatabase() {
         return Preferences.directory().resolve("library.db");
+    }
+
+    private static void inheritIconProperty(String name) {
+        String previous = System.getProperty("danaan.icons." + name);
+        if (previous != null) {
+            System.getProperties().putIfAbsent("laevatain.icons." + name, previous);
+        }
     }
 }

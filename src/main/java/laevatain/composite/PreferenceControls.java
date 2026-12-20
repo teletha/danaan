@@ -27,7 +27,6 @@ import javax.swing.JList;
 import javax.swing.JPopupMenu;
 import javax.swing.ListCellRenderer;
 
-import kiss.I;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.component.ARXButton;
@@ -42,6 +41,7 @@ import laevatain.preference.Labeled;
 import laevatain.preference.Preferences;
 import laevatain.preference.Theme;
 import laevatain.preference.Preferences.Preference;
+import laevatain.util.Language;
 
 /**
  * Builds settings rows straight from annotated {@link Preference} fields. Each row gets a control
@@ -88,7 +88,7 @@ public final class PreferenceControls {
     /** Same as {@link #addTo(ARXSettingsPane.Section, Preferences)}, with extra rows in the same card. */
     public static void addTo(ARXSettingsPane.Section section, Preferences preferences, ARXSettingsPane.Row... extra) {
         ARXButton resetAll = new ARXButton((String) null, Icons.refresh(), ARXButton.Variant.SECONDARY, preferences::reset);
-        resetAll.setToolTipText(I.translate("Reset all defaults"));
+        resetAll.setToolTipText(Language.translate("Reset all defaults"));
         resetAll.setPreferredSize(new Dimension(30, 30));
         section.accessory(resetAll);
         List<ARXSettingsPane.Row> all = rows(preferences);
@@ -134,7 +134,7 @@ public final class PreferenceControls {
         JPopupMenu menu = ARXContextMenu.of(m -> {
             m.menu(defaultText(preference.defaultValue())).disableWhen(true);
             m.separator();
-            m.menu(I.translate("Reset to default"), Icons.refresh())
+            m.menu(Language.translate("Reset to default"), Icons.refresh())
                     .disableWhen(() -> Objects.equals(preference.get(), preference.defaultValue()))
                     .action(preference::reset);
         });
@@ -165,14 +165,14 @@ public final class PreferenceControls {
     /** Builds the live "Default: value" caption, translating enum captions through {@link Labeled}. */
     private static Variable<String> defaultText(Object value) {
         if (value instanceof Labeled labeled) {
-            return I.translate("Default").flatMap(prefix -> I.translate(labeled.label()).map(label -> prefix + ": " + label));
+            return Language.translate("Default").flatMap(prefix -> Language.translate(labeled.label()).map(label -> prefix + ": " + label));
         }
-        return I.translate("Default").map(prefix -> prefix + ": " + value);
+        return Language.translate("Default").map(prefix -> prefix + ": " + value);
     }
 
     /** The translated wording of an enum constant, falling back to its string form. */
     private static String display(Object value) {
-        return value instanceof Labeled labeled ? I.translate(labeled.label()).get() : String.valueOf(value);
+        return value instanceof Labeled labeled ? Language.translate(labeled.label()).get() : String.valueOf(value);
     }
 
     /**
@@ -305,7 +305,7 @@ public final class PreferenceControls {
             setOpaque(true);
             setBackground(selected ? list.getSelectionBackground() : list.getBackground());
             setForeground(selected ? list.getSelectionForeground() : list.getForeground());
-            setText(value == null ? Variable.of("") : value instanceof Labeled ? I.translate(((Labeled) value).label()) : Variable
+            setText(value == null ? Variable.of("") : value instanceof Labeled ? Language.translate(((Labeled) value).label()) : Variable
                     .of(display(value)));
             return this;
         }
@@ -334,7 +334,7 @@ public final class PreferenceControls {
             } else {
                 // Non-ASCII captions such as native language names are already display text.
                 boolean translate = !literalLabels && source.chars().allMatch(c -> c < 128);
-                setText(translate ? I.translate(source) : Variable.of(source));
+                setText(translate ? Language.translate(source) : Variable.of(source));
             }
             return this;
         }

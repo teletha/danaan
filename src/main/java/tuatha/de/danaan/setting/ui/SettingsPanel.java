@@ -79,6 +79,7 @@ import tuatha.de.danaan.launcher.LauncherWindow;
 import tuatha.de.danaan.setting.AiEditSettings;
 import tuatha.de.danaan.setting.ConsoleSettings;
 import tuatha.de.danaan.setting.DanbooruSettings;
+import tuatha.de.danaan.setting.FileListSettings;
 import tuatha.de.danaan.setting.FileSettings;
 import tuatha.de.danaan.setting.GitSyncSettings;
 import tuatha.de.danaan.setting.LauncherSettings;
@@ -800,6 +801,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     /** The font section: family and size controls plus a live preview card. */
     private void fontSection() {
         ThemeSettings settings = ThemeSettings.get();
+        FileListSettings fileList = FileListSettings.get();
         ARXComboBox<String> family = new ARXComboBox<>(Theme.availableFontFamilies());
         family.setSelectedItem(Theme.fontFamily());
         family.setFont(Theme.font(Font.PLAIN, 13));
@@ -822,8 +824,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             previousSize[0] = value;
             refreshPreview();
         });
-        settings.fileListFontSize.observe().to(value -> listener.onFileListFontChanged());
-        settings.fileListRowHeight.observe().to(value -> listener.onFileListRowHeightChanged());
+        fileList.fileListFontSize.observe().to(value -> listener.onFileListFontChanged());
+        fileList.fileListRowHeight.observe().to(value -> listener.onFileListRowHeightChanged());
 
         preview = new ARXLabel("Aa Bb あいうえお カタカナ 0123456789 — ToyBox");
         preview.setForeground(Theme.TEXT);
@@ -837,7 +839,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         List<ARXSettingsPane.Row> rows = new ArrayList<>();
         rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("Font family"), ARXSettingsPane.Text.of("Typeface to use"), family)
                 .keywords("font", "typeface", "family"));
-        rows.addAll(PreferenceControls.rows(settings, Set.of("fontSize", "fileListFontSize", "fileListRowHeight")));
+        rows.addAll(PreferenceControls.rows(settings, Set.of("fontSize")));
+        rows.addAll(PreferenceControls.rows(fileList));
 
         ConsoleSettings console = ConsoleSettings.get();
         List<String> consoleChoices = TerminalFonts.choices();

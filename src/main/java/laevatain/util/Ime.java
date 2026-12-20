@@ -40,7 +40,7 @@ public final class Ime {
     private static final int IMC_SETOPENSTATUS = 0x006;
 
     private static final ExecutorService WORKER = Executors
-            .newSingleThreadExecutor(runnable -> Thread.ofVirtual().name("danaan-ime").unstarted(runnable));
+            .newSingleThreadExecutor(runnable -> Thread.ofVirtual().name("laevatain-ime").unstarted(runnable));
 
     private Ime() {
     }

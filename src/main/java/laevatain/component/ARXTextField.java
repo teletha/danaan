@@ -16,6 +16,7 @@ import javax.swing.JTextField;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
+import laevatain.api.LiveTextHelper;
 import laevatain.api.TextHelper;
 import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
@@ -24,7 +25,8 @@ import laevatain.util.InspectorSupport;
  * A text field whose contents can follow a {@link Variable}. Useful for values which are edited in
  * place and also change elsewhere, such as the current name of a folder.
  */
-public final class ARXTextField extends JTextField implements ComponentHelper<ARXTextField>, TextHelper<ARXTextField> {
+public final class ARXTextField extends JTextField
+        implements ComponentHelper<ARXTextField>, TextHelper<ARXTextField>, LiveTextHelper<ARXTextField> {
 
     private final ARXTextBinding textBinding = new ARXTextBinding();
 
@@ -80,10 +82,8 @@ public final class ARXTextField extends JTextField implements ComponentHelper<AR
     }
 
     /** Binds the field contents to a live value; passing null clears the field. */
+    @Override
     public void setText(Variable<String> text) {
-        if (text == null) {
-            super.setText(null);
-        }
-        textBinding.bind(text, super::setText);
+        textBinding.bindOrClear(text, super::setText);
     }
 }

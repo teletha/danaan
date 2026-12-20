@@ -10,24 +10,26 @@
 package laevatain.component;
 
 import java.awt.Dimension;
+import java.awt.event.ItemEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import javax.swing.ComboBoxModel;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComboBox;
 
 import kiss.Disposable;
-import kiss.I;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
 import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
+import laevatain.util.Language;
 
 /**
  * A combo box whose items can follow live translations. Each source string passed to
- * {@link #setSources(String...)} is translated through {@link I#translate(String, Object...)} and the
+ * {@link #sources(String...)} is translated through {@link Language#translate(String, Object...)} and the
  * displayed item is replaced whenever that translation changes, while the selected index stays put.
  * <p>
  * The class is generic so it can replace a plain {@link JComboBox} of any item type; the
@@ -88,7 +90,7 @@ public final class ARXComboBox<E> extends JComboBox<E> implements ComponentHelpe
         model.removeAllElements();
         for (int index = 0; index < sources.size(); index++) {
             String source = sources.get(index);
-            Variable<String> value = I.translate(source);
+            Variable<String> value = Language.translate(source);
             model.addElement((E) value.get());
             int item = index;
             subscriptions.add(ARXTextBinding.onEDT(value, ignored -> {
@@ -109,6 +111,44 @@ public final class ARXComboBox<E> extends JComboBox<E> implements ComponentHelpe
     /** Replaces the items with live translations of the given source strings. */
     public void setSources(String... sources) {
         setSources(List.of(sources));
+    }
+
+    /** Fluent equivalent of {@link #setSources(List)} for a combo box of strings. */
+    public ARXComboBox<E> sources(List<String> sources) {
+        setSources(sources);
+        return this;
+    }
+
+    /** Fluent equivalent of {@link #setSources(String...)} for a combo box of strings. */
+    public ARXComboBox<E> sources(String... sources) {
+        return sources(List.of(sources));
+    }
+
+    /** Selects an item by value. Null clears the selection. */
+    public ARXComboBox<E> selectedItem(E item) {
+        setSelectedItem(item);
+        return this;
+    }
+
+    /** Selects an item by position. An index of -1 clears the selection. */
+    public ARXComboBox<E> selectedIndex(int index) {
+        setSelectedIndex(index);
+        return this;
+    }
+
+    /** Listens for selection changes, including clearing to null. Editable values must have type E. */
+    @SuppressWarnings("unchecked")
+    public ARXComboBox<E> onSelected(Consumer<? super E> listener) {
+        if (listener != null) {
+            addItemListener(event -> {
+                if (event.getStateChange() == ItemEvent.SELECTED) {
+                    listener.accept((E) event.getItem());
+                } else if (getSelectedItem() == null) {
+                    listener.accept(null);
+                }
+            });
+        }
+        return this;
     }
 
     @Override

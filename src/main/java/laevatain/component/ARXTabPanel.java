@@ -30,6 +30,7 @@ import javax.swing.event.ChangeListener;
 
 import kiss.Variable;
 import laevatain.ARXTextBinding;
+import laevatain.api.ComponentHelper;
 import laevatain.preference.Theme;
 
 /**
@@ -41,7 +42,7 @@ import laevatain.preference.Theme;
  * changes ease the underline from its previous position to the new tab.
  * </p>
  */
-public class ARXTabPanel extends JTabbedPane {
+public class ARXTabPanel extends JTabbedPane implements ComponentHelper<ARXTabPanel> {
 
     private static final int DURATION = 240;
 
@@ -121,6 +122,12 @@ public class ARXTabPanel extends JTabbedPane {
     /** Adds a tab with a fixed caption. */
     public ARXTabPanel addTab(String title, JPanel pane) {
         super.addTab(title, pane);
+        return this;
+    }
+
+    /** Selects a tab by position. */
+    public ARXTabPanel selectedIndex(int index) {
+        setSelectedIndex(index);
         return this;
     }
 

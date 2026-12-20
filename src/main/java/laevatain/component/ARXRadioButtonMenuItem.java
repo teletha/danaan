@@ -14,11 +14,14 @@ import javax.swing.JRadioButtonMenuItem;
 
 import kiss.Variable;
 import laevatain.ARXTextBinding;
+import laevatain.api.ButtonHelper;
 import laevatain.api.ComponentHelper;
+import laevatain.api.LiveTextHelper;
 import laevatain.util.InspectorSupport;
 
 /** A radio menu item whose caption can follow a {@link Variable}, mirroring {@link ARXMenuItem}. */
-public final class ARXRadioButtonMenuItem extends JRadioButtonMenuItem implements ComponentHelper<ARXRadioButtonMenuItem> {
+public final class ARXRadioButtonMenuItem extends JRadioButtonMenuItem
+        implements ComponentHelper<ARXRadioButtonMenuItem>, ButtonHelper<ARXRadioButtonMenuItem>, LiveTextHelper<ARXRadioButtonMenuItem> {
 
     private final ARXTextBinding textBinding = new ARXTextBinding();
 
@@ -66,10 +69,8 @@ public final class ARXRadioButtonMenuItem extends JRadioButtonMenuItem implement
     }
 
     /** Binds the caption to a live value; passing null clears it. */
+    @Override
     public void setText(Variable<String> text) {
-        if (text == null) {
-            super.setText(null);
-        }
-        textBinding.bind(text, super::setText);
+        textBinding.bindOrClear(text, super::setText);
     }
 }

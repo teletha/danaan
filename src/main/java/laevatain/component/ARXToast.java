@@ -55,13 +55,13 @@ import javax.swing.text.View;
 import com.formdev.flatlaf.FlatClientProperties;
 import com.formdev.flatlaf.util.UIScale;
 
-import kiss.I;
 import laevatain.preference.Icons;
 import laevatain.preference.Labeled;
 import laevatain.preference.Theme;
 import laevatain.task.Task;
 import laevatain.task.TaskProgress;
 import laevatain.task.TaskState;
+import laevatain.util.Language;
 import laevatain.util.OpaquePainting;
 import laevatain.util.ThemedColor;
 import net.miginfocom.swing.MigLayout;
@@ -458,7 +458,7 @@ public final class ARXToast {
 
     /** Shows a notice of the given severity, using that severity's default title. */
     public void show(Severity severity, String message) {
-        show(severity, I.translate(severity.label()).get(), message);
+        show(severity, Language.translate(severity.label()).get(), message);
     }
 
     /** Shows a notice of the given severity with an explicit title. */
@@ -645,7 +645,7 @@ public final class ARXToast {
     private static ARXButton cancelButton(Runnable action) {
         ARXButton button = new ARXButton((String) null, Icons.foreground("mdi:close", 16), ARXButton.Variant.DANGER, action)
                 .focusable(true).opaque(false).tooltip("処理をキャンセル");
-        button.getAccessibleContext().setAccessibleName(I.translate("Cancel").get());
+        button.getAccessibleContext().setAccessibleName(Language.translate("Cancel").get());
         button.addActionListener(event -> button.setEnabled(false));
         button.addPropertyChangeListener("enabled", event -> button.setCursor(button.isEnabled()
                 ? Cursor.getPredefinedCursor(Cursor.HAND_CURSOR) : Cursor.getDefaultCursor()));

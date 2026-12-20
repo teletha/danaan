@@ -9,12 +9,17 @@
  */
 package laevatain.api;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.event.KeyEvent;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
 
 import org.junit.jupiter.api.Test;
 
@@ -70,6 +75,16 @@ class TextHelperTest {
             }
             assertTrue(event.isConsumed(), field.getClass().getSimpleName() + " should not beep");
         }
+    }
+
+    @Test
+    void documentChangeObservesBothInsertingAndRemovingText() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            ARXTextField field = new ARXTextField();
+            List<String> values = new ArrayList<>();
+            assertSame(field, field.onDocumentChange(() -> values.add(field.getText())).text("sample").text(""));
+            assertEquals(List.of("sample", ""), values);
+        });
     }
 
     private static KeyEvent pressed(JTextField field, int key) {
