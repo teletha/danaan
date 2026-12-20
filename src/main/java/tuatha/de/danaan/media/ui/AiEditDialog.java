@@ -84,7 +84,7 @@ public final class AiEditDialog {
      * @param preview a picture of the photo for the header, or null
      * @param saved receives the saved image after a successful run
      */
-    public static void show(Component owner, Photo photo, BufferedImage preview, Consumer<Path> saved) {
+    public static ARXDialog show(Component owner, Photo photo, BufferedImage preview, Consumer<Path> saved) {
         if (owner == null || photo == null) {
             throw new IllegalArgumentException("An owner and a photo are required");
         }
@@ -101,6 +101,7 @@ public final class AiEditDialog {
             return false;
         });
         dialog.show();
+        return dialog;
     }
 
     private ARXPanel content(BufferedImage preview) {

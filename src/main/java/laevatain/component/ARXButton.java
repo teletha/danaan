@@ -328,9 +328,8 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         Color surface = enclosingBackground();
         Color fill = fillAgainst(surface);
         background(fill).color(readableForeground(foreground(), fill));
-        // A zero-width flat line border supplies the arc FlatLaf paints the background with. The
-        // active theme is expected to publish its padding under BUTTON_PADDING.
-        Insets padding = UIManager.getInsets(BUTTON_PADDING);
+        // A zero-width flat line border supplies the arc FlatLaf paints the background with.
+        Insets padding = buttonPadding();
         if (exactPadding >= 0) {
             padding = new Insets(padding.top, exactPadding, padding.bottom, exactPadding);
         } else if (horizontalPadding >= 0) {
@@ -338,6 +337,15 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
                     Math.max(padding.right, horizontalPadding));
         }
         border(new FlatLineBorder(padding, fill, 0, themeArc()));
+    }
+
+    /** Uses the active theme's button padding, with a sensible fallback for other look and feels. */
+    private static Insets buttonPadding() {
+        Insets padding = UIManager.getInsets(BUTTON_PADDING);
+        if (padding == null) {
+            padding = UIManager.getInsets("Button.margin");
+        }
+        return padding != null ? padding : new Insets(7, 6, 7, 6);
     }
 
     @Override

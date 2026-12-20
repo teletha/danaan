@@ -295,6 +295,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private Thread folderWatcher;
 
+    /** Keep watching the active folder even when no native window makes this panel showing. */
+    private boolean monitoringChanges;
+
     /** Batches bursts of filesystem changes and waits for any pending listing to finish. */
     private final Timer folderRefresh = new Timer(250, event -> {
         if (!listingInProgress) {
@@ -397,11 +400,16 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 this::dropFolder,
                 this::moveDropped,
                 this::highlightDropTarget);
-        table.setDragEnabled(true);
+        // Swing rejects drag enablement in a headless JVM.
+        if (!java.awt.GraphicsEnvironment.isHeadless()) {
+            table.setDragEnabled(true);
+            for (FileList list : List.of(contentList, tileList)) {
+                list.setDragEnabled(true);
+            }
+        }
         table.setTransferHandler(drag);
         table.setDropMode(DropMode.ON);
         for (FileList list : List.of(contentList, tileList)) {
-            list.setDragEnabled(true);
             list.setTransferHandler(drag);
             list.setDropMode(DropMode.ON);
         }
@@ -1815,9 +1823,15 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         refresh(null);
     }
 
+    /** Enables or disables folder watching when the host has no native showing state. */
+    void monitorChanges(boolean active) {
+        monitoringChanges = active;
+        updateFolderWatch();
+    }
+
     /** Only the active real folder is watched, even when the file manager is detached. */
     private void updateFolderWatch() {
-        Path path = isShowing() && lastTabLocation != null ? lastTabLocation.path() : null;
+        Path path = (isShowing() || monitoringChanges) && lastTabLocation != null ? lastTabLocation.path() : null;
         Path folder = path != null && path.getFileSystem().equals(FileSystems.getDefault()) ? path : null;
         if (Objects.equals(folder, watchedFolder)) {
             return;

@@ -1130,6 +1130,30 @@ public final class ARXToast {
         }
     }
 
+    /** Closes the toast at once without waiting for its exit animation or stack reflow. */
+    public void closeImmediately() {
+        if (dismissTimer != null) {
+            dismissTimer.stop();
+            dismissTimer = null;
+        }
+        if (workerListener != null && worker != null) {
+            worker.removePropertyChangeListener(workerListener);
+            workerListener = null;
+        }
+        if (slideTimer != null) {
+            slideTimer.stop();
+            slideTimer = null;
+        }
+        releaseTask();
+        layer.closeImmediately();
+        removeNow();
+        if (screenWindow != null) {
+            JWindow window = screenWindow;
+            screenWindow = null;
+            window.dispose();
+        }
+    }
+
     /** @return true while the toast is showing */
     public boolean isShowing() {
         return layer.isShowing();

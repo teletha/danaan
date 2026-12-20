@@ -13,6 +13,7 @@ import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -24,10 +25,13 @@ import javax.swing.Timer;
 /** The shared collection of submitted tasks which backs the progress view and status badges. */
 public final class TaskRegistry {
 
-    private static final TaskRegistry GLOBAL = new TaskRegistry();
+    /** How long a finished top-level task and its children stay visible by default. */
+    private static final Duration DEFAULT_FINISHED_LINGER = Duration.ofSeconds(30);
 
-    /** How long a finished top-level task and its children stay visible. */
-    private static final Duration FINISHED_LINGER = Duration.ofSeconds(30);
+    private static final TaskRegistry GLOBAL = new TaskRegistry(DEFAULT_FINISHED_LINGER);
+
+    /** How long this registry keeps a finished top-level task and its children. */
+    private final Duration finishedLinger;
 
     private final Map<Task<?>, Timer> removals = new ConcurrentHashMap<>();
 
@@ -37,7 +41,11 @@ public final class TaskRegistry {
 
     private final AtomicBoolean publishPending = new AtomicBoolean();
 
-    private TaskRegistry() {
+    TaskRegistry(Duration finishedLinger) {
+        this.finishedLinger = Objects.requireNonNull(finishedLinger, "finishedLinger");
+        if (finishedLinger.isNegative()) {
+            throw new IllegalArgumentException("finishedLinger must not be negative");
+        }
     }
 
     /** @return the process-wide registry */
@@ -147,7 +155,7 @@ public final class TaskRegistry {
         if (!tasks.contains(task) || removals.containsKey(task) || !task.isDone() || hasRegisteredAncestor(task)) {
             return;
         }
-        Timer timer = new Timer((int) FINISHED_LINGER.toMillis(), event -> {
+        Timer timer = new Timer((int) finishedLinger.toMillis(), event -> {
             if (removals.remove(task, event.getSource()) && !hasRegisteredAncestor(task)) {
                 remove(task);
             }

@@ -12,9 +12,7 @@ package tuatha.de.danaan.file.ui;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
-import java.awt.GraphicsEnvironment;
 import java.awt.Point;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -26,7 +24,6 @@ import java.util.function.Predicate;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-import javax.swing.JFrame;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
@@ -55,7 +52,6 @@ class FileManagerScrollTest {
 
     @BeforeEach
     void isolate() throws Exception {
-        assumeFalse(GraphicsEnvironment.isHeadless(), "The file manager viewport needs a display");
         previousDirectory = System.getProperty("PreferenceDirectory");
         System.setProperty("PreferenceDirectory", directory.resolve("prefs").toString());
         edt(() -> {
@@ -156,15 +152,11 @@ class FileManagerScrollTest {
         JTable table = field(panel, "table");
         JScrollPane scroll = field(panel, "listScroll");
         Point offset = new Point(0, 300);
-        JFrame window = edt(() -> {
-            JFrame frame = new JFrame();
-            frame.setAutoRequestFocus(false);
-            frame.setContentPane(panel);
-            frame.setSize(900, 600);
-            frame.setVisible(true);
+        edt(() -> {
+            panel.monitorChanges(true);
             table.setRowSelectionInterval(0, 0);
             scroll.getViewport().setViewPosition(offset);
-            return frame;
+            return null;
         });
         try {
             Path added = Files.writeString(folder.resolve("added.txt"), "x");
@@ -185,7 +177,7 @@ class FileManagerScrollTest {
             assertEquals(0, edt(table::getSelectedRow));
         } finally {
             edt(() -> {
-                window.dispose();
+                panel.monitorChanges(false);
                 return null;
             });
         }
@@ -199,14 +191,10 @@ class FileManagerScrollTest {
         }
         var panel = open(folder);
         JTable table = field(panel, "table");
-        JFrame window = edt(() -> {
-            JFrame frame = new JFrame();
-            frame.setAutoRequestFocus(false);
-            frame.setContentPane(panel);
-            frame.setSize(900, 600);
-            frame.setVisible(true);
+        edt(() -> {
+            panel.monitorChanges(true);
             table.setRowSelectionInterval(1, 1);
-            return frame;
+            return null;
         });
         try {
             Files.delete(folder.resolve("b.txt"));
@@ -222,7 +210,7 @@ class FileManagerScrollTest {
             assertEquals("a.txt", edt(() -> table.getValueAt(0, 1).toString()));
         } finally {
             edt(() -> {
-                window.dispose();
+                panel.monitorChanges(false);
                 return null;
             });
         }

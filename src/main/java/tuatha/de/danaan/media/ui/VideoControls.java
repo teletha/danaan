@@ -193,7 +193,9 @@ final class VideoControls extends JPanel {
         rowLeft.add(subtitle);
         // Switching displays only makes sense when more than one is attached; the reference to the
         // viewer remembers the choice for the next playback.
-        display.setVisible(GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices().length > 1);
+        boolean multipleDisplays = !GraphicsEnvironment.isHeadless()
+                && GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices().length > 1;
+        display.setVisible(multipleDisplays);
         rowLeft.add(display);
         rowLeft.add(mute);
         rowLeft.add(volume);

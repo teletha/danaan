@@ -12,6 +12,7 @@ package laevatain.component;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -94,7 +95,7 @@ class ARXToastTest {
                 toast.completeProgress("4 件を更新", true, null, "1.5秒");
                 assertEquals("1.5秒", elapsed.getText());
             } finally {
-                toast.close();
+                toast.closeImmediately();
             }
         });
     }
@@ -120,7 +121,7 @@ class ARXToastTest {
             });
         } finally {
             if (shown.get() != null) {
-                SwingUtilities.invokeAndWait(shown.get()::close);
+                SwingUtilities.invokeAndWait(shown.get()::closeImmediately);
             }
         }
     }
@@ -176,7 +177,7 @@ class ARXToastTest {
         } finally {
             releaseSnapshot.countDown();
             if (shown.get() != null) {
-                SwingUtilities.invokeAndWait(shown.get()::close);
+                SwingUtilities.invokeAndWait(shown.get()::closeImmediately);
             }
         }
     }
@@ -200,7 +201,7 @@ class ARXToastTest {
             });
         } finally {
             if (shown.get() != null) {
-                SwingUtilities.invokeAndWait(shown.get()::close);
+                SwingUtilities.invokeAndWait(shown.get()::closeImmediately);
             }
         }
     }
@@ -297,7 +298,7 @@ class ARXToastTest {
                     () -> "expected a dark card, found " + color);
         } finally {
             if (shown.get() != null) {
-                SwingUtilities.invokeAndWait(shown.get()::close);
+                SwingUtilities.invokeAndWait(shown.get()::closeImmediately);
             }
         }
     }
@@ -324,9 +325,30 @@ class ARXToastTest {
             });
         } finally {
             if (shown.get() != null) {
-                SwingUtilities.invokeAndWait(shown.get()::close);
+                SwingUtilities.invokeAndWait(shown.get()::closeImmediately);
             }
         }
+    }
+
+    @Test
+    void closeImmediatelyRemovesTheToastWithoutAnExitAnimation() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            JRootPane root = new JRootPane();
+            root.setSize(600, 400);
+            root.doLayout();
+            ARXToast toast = new ARXToast(root.getContentPane()).display(ARXToast.Display.WINDOW).timeout(0);
+            try {
+                toast.show(ARXToast.Severity.INFO, "通知", "メッセージ");
+                assertTrue(toast.isShowing());
+                assertNotNull(findMessage(root.getLayeredPane(), "メッセージ"));
+
+                toast.closeImmediately();
+                assertFalse(toast.isShowing());
+                assertNull(findMessage(root.getLayeredPane(), "メッセージ"));
+            } finally {
+                toast.closeImmediately();
+            }
+        });
     }
 
     private static ARXWrapLabel findMessage(Container parent, String text) {

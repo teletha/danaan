@@ -9,12 +9,11 @@
  */
 package tuatha.de.danaan.media.ui;
 
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.awt.GraphicsEnvironment;
 import java.nio.file.Path;
 
-import javax.swing.JFrame;
+import javax.swing.JRootPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
@@ -22,6 +21,7 @@ import org.junit.jupiter.api.Test;
 
 import com.formdev.flatlaf.FlatLightLaf;
 
+import laevatain.component.ARXDialog;
 import laevatain.preference.Theme;
 import tuatha.de.danaan.media.Photo;
 
@@ -29,24 +29,35 @@ class AiEditDialogSmokeTest {
 
     @Test
     void opensWithoutException() throws Exception {
-        assumeFalse(GraphicsEnvironment.isHeadless(), "needs a display");
-        SwingUtilities.invokeAndWait(() -> {
-            try {
-                UIManager.setLookAndFeel(new FlatLightLaf());
-                Theme.install();
-            } catch (Exception e) {
-                throw new AssertionError(e);
-            }
-            JFrame frame = new JFrame();
-            frame.setSize(900, 700);
-            frame.setVisible(true);
-            try {
-                AiEditDialog.show(frame, photo(), null, path -> {
+        javax.swing.LookAndFeel previous = UIManager.getLookAndFeel();
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                try {
+                    UIManager.setLookAndFeel(new FlatLightLaf());
+                    Theme.install();
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+                JRootPane root = new JRootPane();
+                root.setSize(900, 700);
+                root.doLayout();
+                ARXDialog dialog = AiEditDialog.show(root.getContentPane(), photo(), null, path -> {
                 });
-            } finally {
-                frame.dispose();
-            }
-        });
+                try {
+                    assertTrue(dialog.isShowing());
+                } finally {
+                    dialog.closeImmediately();
+                }
+            });
+        } finally {
+            SwingUtilities.invokeAndWait(() -> {
+                try {
+                    UIManager.setLookAndFeel(previous);
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+            });
+        }
     }
 
     private static Photo photo() {

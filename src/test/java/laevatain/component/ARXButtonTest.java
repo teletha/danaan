@@ -128,6 +128,28 @@ class ARXButtonTest {
         }
     }
 
+    @Test
+    void stylesSafelyWhenTheThemeButtonPaddingIsMissing() throws Exception {
+        var previousLaf = UIManager.getLookAndFeel();
+        Object previousPadding = UIManager.get(Theme.Key.BUTTON_PADDING);
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                FlatLightLaf.setup();
+                UIManager.put(Theme.Key.BUTTON_PADDING, null);
+                ARXButton button = new ARXButton("Fallback", null, ARXButton.Variant.SECONDARY, () -> {});
+                JPanel host = new JPanel();
+                host.add(button);
+                host.remove(button);
+
+                assertTrue(button.getBorder() != null);
+                assertTrue(button.getBorder().getBorderInsets(button).top > 0);
+            });
+        } finally {
+            UIManager.put(Theme.Key.BUTTON_PADDING, previousPadding);
+            UIManager.setLookAndFeel(previousLaf);
+        }
+    }
+
     private static Color paintedFill(ARXButton button) {
         BufferedImage image = new BufferedImage(button.getWidth(), button.getHeight(), BufferedImage.TYPE_INT_RGB);
         var graphics = image.createGraphics();
