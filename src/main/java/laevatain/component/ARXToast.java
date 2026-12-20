@@ -371,9 +371,7 @@ public final class ARXToast {
                 .dismissOnOutsideClick(false)
                 .closeOnEscape(false)
                 .duration(220, exitDuration)
-                .easing(ARXLayer.Easing.EASE_OUT_QUART, ARXLayer.Easing.EASE_IN_QUART)
-                .scale(0.96f)
-                .scaleOrigin(cornerScaleX(), cornerScaleY());
+                .easing(ARXLayer.Easing.EASE_OUT_QUART, ARXLayer.Easing.EASE_IN_QUART);
         applySlide(created);
         return created;
     }
@@ -1524,14 +1522,6 @@ public final class ARXToast {
         }
         return GraphicsEnvironment.getLocalGraphicsEnvironment()
                 .getDefaultScreenDevice().getDefaultConfiguration();
-    }
-
-    private float cornerScaleX() {
-        return corner == Corner.TOP_LEFT || corner == Corner.BOTTOM_LEFT ? 0f : 1f;
-    }
-
-    private float cornerScaleY() {
-        return corner == Corner.TOP_LEFT || corner == Corner.TOP_RIGHT ? 0f : 1f;
     }
 
     /** Slides in and out horizontally from the nearest window edge. */

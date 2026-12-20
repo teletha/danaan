@@ -1749,11 +1749,20 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     /** Runs the extraction confirmed in the dialog, opening the destination when requested. */
     private void executeExtract(ExtractDialog.Plan plan) {
-        startFileTask(operations.extractTask(plan.archive(), plan.destination()), "解凍", () -> {
-            if (plan.openDestination()) {
-                openFavoriteTab(plan.destination());
-            }
-        });
+        String archive = plan.archive().getFileName() == null ? plan.archive().toString()
+                : plan.archive().getFileName().toString();
+        startFileTask(operations.extractTask(plan.archive(), plan.destination()), archive + " を解凍中",
+                state -> switch (state) {
+                case SUCCEEDED -> archive + " を解凍しました";
+                case FAILED -> archive + " を解凍できませんでした";
+                case CANCELLED -> archive + " の解凍をキャンセルしました";
+                default -> null;
+                }, () -> {
+                    if (plan.openDestination()) {
+                        openFavoriteTab(plan.destination());
+                    }
+                }, error -> {
+                }, null);
     }
 
     /** Binds a file task to the progress toast, starts it and refreshes the view when it ends. */
