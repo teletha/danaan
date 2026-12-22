@@ -113,9 +113,11 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         CHANGE_DIRECTORY("cd", "Open a favorite by its number (0–9)"),
         FILE("file", "Open the file manager"),
         GOOGLE("g", "Search the web with Google", "Google", "https://www.google.co.jp/search?q="),
+        IMAGE("image", "Open the media viewer"),
         MEDIA("media", "Open the photo library"),
         RESTART("restart", "Restart the application"),
-        SCAN("scan", "Rescan applications");
+        SCAN("scan", "Rescan applications"),
+        VIDEO("video", "Open the media viewer with the video filter applied");
 
         private final String text;
         private final String description;
@@ -682,7 +684,9 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
                 case CONSOLE -> showPane("console");
                 case DISPLAY_TOGGLE -> launch(WindowsDisplayMode::toggle);
                 case FILE -> showPane("files");
+                case IMAGE -> showPane("image");
                 case MEDIA -> showPane("viewer");
+                case VIDEO -> showPane("video");
                 case EXIT -> {
                     hideLauncher();
                     exit.run();

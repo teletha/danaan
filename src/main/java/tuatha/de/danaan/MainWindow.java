@@ -1896,9 +1896,21 @@ public final class MainWindow extends JFrame {
     }
 
     private void showLauncherPane(String pane) {
-        switchPane(pane);
-        if ("settings".equals(pane)) {
-            settingsPanel.showLauncherSettings();
+        switch (pane) {
+        case "image" -> {
+            setVideosOnly(false);
+            switchPane("viewer");
+        }
+        case "video" -> {
+            setVideosOnly(true);
+            switchPane("viewer");
+        }
+        default -> {
+            switchPane(pane);
+            if ("settings".equals(pane)) {
+                settingsPanel.showLauncherSettings();
+            }
+        }
         }
     }
 
@@ -2850,8 +2862,16 @@ public final class MainWindow extends JFrame {
 
     /** Toggles the video-only restriction without changing the sidebar mode or the search text. */
     private void toggleVideosOnly() {
-        videosOnly = !videosOnly;
-        WindowSettings.get().videosOnly.set(videosOnly);
+        setVideosOnly(!videosOnly);
+    }
+
+    /** Applies the video-only restriction without changing the sidebar mode or the search text. */
+    private void setVideosOnly(boolean enabled) {
+        if (videosOnly == enabled) {
+            return;
+        }
+        videosOnly = enabled;
+        WindowSettings.get().videosOnly.set(enabled);
         updateVideoFilterButton();
         scheduleRefresh();
     }
