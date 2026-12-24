@@ -81,6 +81,13 @@ Everything is built on a reusable Swing component kit (laevatain), a shared acti
 			<exclusions/>
 		</dependency>
 		<dependency>
+			<groupId>io.github.teletha</groupId>
+			<artifactId>laevatain</artifactId>
+			<version>1.0</version>
+			<scope>compile</scope>
+			<exclusions/>
+		</dependency>
+		<dependency>
 			<groupId>com.miglayout</groupId>
 			<artifactId>miglayout-swing</artifactId>
 			<version>11.5.2</version>

@@ -123,6 +123,7 @@ ToyBox depends on the following products on runtime.
 * [jna-platform-5.19.1](https://mvnrepository.com/artifact/net.java.dev.jna/jna-platform/5.19.1)
 * [jsvg-2.2.0](https://mvnrepository.com/artifact/com.github.weisj/jsvg/2.2.0)
 * [kotlin-stdlib-2.4.20](https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-stdlib/2.4.20)
+* [laevatain-1.0](https://mvnrepository.com/artifact/io.github.teletha/laevatain/1.0)
 * [miglayout-core-11.5.2](https://mvnrepository.com/artifact/com.miglayout/miglayout-core/11.5.2)
 * [miglayout-swing-11.5.2](https://mvnrepository.com/artifact/com.miglayout/miglayout-swing/11.5.2)
 * [org.eclipse.jgit-8.0.0.202612020050-r](https://mvnrepository.com/artifact/org.eclipse.jgit/org.eclipse.jgit/8.0.0.202612020050-r)

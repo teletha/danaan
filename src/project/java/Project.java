@@ -31,6 +31,7 @@ public class Project extends bee.api.Project {
         versionControlSystem("https://github.com/teletha/danaan");
 
         require("io.github.teletha", "sinobu");
+        require("io.github.teletha", "laevatain");
         require("io.github.teletha", "psychopath");
         require("io.github.teletha", "imagify");
         require("io.github.teletha", "conjure");
