@@ -11,33 +11,24 @@ package tuatha.de.danaan;
 
 import static tuatha.de.danaan.action.DanaanActions.*;
 
-import java.awt.BasicStroke;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.FontMetrics;
 import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
-import java.awt.Image;
 import java.awt.Insets;
 import java.awt.Rectangle;
-import java.awt.RenderingHints;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.awt.font.TextAttribute;
 import java.awt.image.BufferedImage;
 import java.io.IOError;
 import java.io.IOException;
@@ -78,7 +69,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JSlider;
 import javax.swing.MenuSelectionManager;
 import javax.swing.ScrollPaneConstants;
-import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.WindowConstants;
@@ -86,8 +76,6 @@ import javax.swing.event.MenuEvent;
 import javax.swing.event.MenuListener;
 
 import com.formdev.flatlaf.extras.FlatInspector;
-import com.formdev.flatlaf.extras.FlatSVGIcon;
-import com.formdev.flatlaf.util.UIScale;
 
 import imagify.Imagify;
 import kiss.I;
@@ -107,6 +95,7 @@ import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
 import laevatain.component.ARXSplitPane;
 import laevatain.component.ARXToast;
+import laevatain.composite.ARXActivityWorkspace;
 import laevatain.preference.Icons;
 import laevatain.preference.Preferences;
 import laevatain.preference.Theme;
@@ -164,21 +153,9 @@ import tuatha.de.danaan.util.PathUtil;
  * The main application window.
  */
 public final class MainWindow extends JFrame {
-    private static final String EMPTY_ACTIVITY = "empty";
 
     /** How many thumbnails of the visible page are decoded before its first paint. */
     private static final int THUMBNAIL_WARMUP = 36;
-
-    /**
-     * Window icon plate and glyph shades. The light plate holds a dark glyph, which stays readable
-     * on the light title bar Windows gives Java frames even when the application is in dark mode,
-     * and on a dark title bar or task bar as well.
-     */
-    private static final Color WINDOW_ICON_PLATE = new Color(0xF7F8FA);
-
-    private static final Color WINDOW_ICON_BORDER = new Color(0xDDE3EA);
-
-    private static final Color WINDOW_ICON_GLYPH = new Color(0x243043);
 
     private final Library library;
 
@@ -237,18 +214,12 @@ public final class MainWindow extends JFrame {
 
     private final ARXCheckBoxMenuItem inspectorItem = new ARXCheckBoxMenuItem("インスペクター", true);
 
-    /** The library activity's menu, moved into its window while that activity is detached. */
-    private JMenu libraryMenu;
-
-    /** The console activity's menu, moved into its window while that activity is detached. */
-    private JMenu consoleMenu;
-
     private ScanFoldersDialog scanFoldersDialog;
 
     /** The overlay confirmation currently shown for a photo deletion, if any. */
     private ARXDialog photoDeleteConfirmation;
 
-    private JPanel panes;
+    private final ARXActivityWorkspace activityWorkspace = new ARXActivityWorkspace();
 
     private SettingsPanel settingsPanel;
 
@@ -261,8 +232,6 @@ public final class MainWindow extends JFrame {
     private GitManagementPanel gitPanel;
 
     private TasksPanel tasksPanel;
-
-    private ActivityButton activeActivity;
 
     private javax.swing.JSplitPane split;
 
@@ -359,7 +328,7 @@ public final class MainWindow extends JFrame {
         watchdog.start();
         buildUi();
         restorePreferences();
-        restoreActivities();
+        activityWorkspace.restore();
         wireActions();
         scanner.addListener(new LibraryScanner.Listener() {
             @Override
@@ -431,20 +400,11 @@ public final class MainWindow extends JFrame {
                 syncSidebarDivider(sidebarSplit.getDividerLocation());
             }
         });
-        panes = new ARXPanel(new CardLayout());
-        ARXLabel empty = new ARXLabel(I.translate("All panels are open in separate windows."));
-        empty.setHorizontalAlignment(SwingConstants.CENTER);
-        empty.setForeground(Theme.MUTED);
-        panes.add(empty, EMPTY_ACTIVITY);
         settingsPanel = new SettingsPanel(new SettingsPanel.Listener() {
             @Override
             public void onFontChanged(float ratio) {
                 Theme.scaleFonts(MainWindow.this, ratio);
-                for (ActivityButton activity : activityButtons) {
-                    if (activity.detachedWindow != null) {
-                        Theme.scaleFonts(activity.detachedWindow, ratio);
-                    }
-                }
+                activityWorkspace.scaleDetachedWindows(ratio);
                 if (fileManager != null) {
                     fileManager.applyListSettings();
                 }
@@ -523,15 +483,38 @@ public final class MainWindow extends JFrame {
         consolePanel = new ConsolePanel(this::consoleDirectory, () -> switchPane("console"));
         gitPanel = new GitManagementPanel(() -> switchPane("settings"));
         tasksPanel = new TasksPanel();
-        add(panes, "grow, push");
-        add(activityBar(), "dock west, growy");
-        consolePanel.onUnreadChanged(unread -> setActivityUnread("console", unread));
-        gitPanel.onUnreadChanged(unread -> setActivityUnread("git", unread));
-        TaskRegistry.global().onChanged(tasks -> setActivityCount("tasks", TaskRegistry.global().activeCount()));
+        buildActivityWorkspace();
+        add(activityWorkspace, "grow, push");
+        consolePanel.onUnreadChanged(unread -> activityWorkspace.setUnread("console", unread));
+        gitPanel.onUnreadChanged(unread -> activityWorkspace.setUnread("git", unread));
+        TaskRegistry.global().onChanged(tasks -> activityWorkspace.setCount("tasks", TaskRegistry.global().activeCount()));
         setJMenuBar(menuBar());
         // Apply the saved visibility before the window is shown. Doing it in start() let a hidden
         // inspector appear for one frame and then disappear once the scanner had started.
         setInspectorVisible(WindowSettings.get().inspectorVisible.get());
+    }
+
+    /** Configures the activity workspace and registers the main panes in the far-left bar. */
+    private void buildActivityWorkspace() {
+        activityWorkspace.bar().badgeFont(TerminalFonts::font);
+        activityWorkspace.onShow(activity -> showActivity(activity.id()))
+                .onHide(activity -> {
+                    if ("console".equals(activity.id())) {
+                        consolePanel.deactivate();
+                    }
+                })
+                .windowSetup(this::installApplicationActions)
+                .applicationMenu(this::toyboxMenu)
+                .defaultTitle("ToyBox")
+                .defaultActivity("viewer")
+                .defaultWindowIcons(AppIcon::applicationImages);
+        activityWorkspace.add("files", Icons.folder(20, Theme.MUTED), "ファイル", fileManager);
+        activityWorkspace.add("console", Icons.of("mdi:console", 20, Theme.MUTED), "コンソール", consolePanel);
+        activityWorkspace.add("viewer", Icons.image(20, Theme.MUTED), "ライブラリ", sidebarSplit);
+        activityWorkspace.add("git", Icons.of("mdi:source-branch", 20, Theme.MUTED), "Git管理", gitPanel);
+        activityWorkspace.add("tasks", Icons.clock(20, Theme.MUTED), I.translate("Tasks").get(), tasksPanel);
+        activityWorkspace.add("settings", Icons.settings(20, Theme.MUTED), "設定", settingsPanel);
+        activityWorkspace.add("showcase", Icons.of("mdi:monitor", 20, Theme.MUTED), "UI ショーケース", new ShowcasePanel());
     }
 
     /** Enables or disables both development inspectors for this window. */
@@ -556,88 +539,11 @@ public final class MainWindow extends JFrame {
         applyUiInspector(uiInspector == null || !uiInspector.isEnabled());
     }
 
-    private final List<ActivityButton> activityButtons = new ArrayList<>();
-
-    /** The VS Code-style strip on the far left which switches between the main panes. */
-    private JComponent activityBar() {
-        ARXFlexPanel bar = new ARXFlexPanel().vertical().gap(0);
-        bar.setBackground(Theme.SIDEBAR);
-        bar.setOpaque(true);
-        bar.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, Theme.BORDER));
-        bar.setPreferredSize(new Dimension(48, 0));
-        bar.add(Box.createVerticalStrut(8));
-        activityButtons.add(new ActivityButton("files", Icons.folder(20, Theme.MUTED), "ファイル", fileManager));
-        activityButtons.add(new ActivityButton("console", Icons.of("mdi:console", 20, Theme.MUTED), "コンソール", consolePanel));
-        activityButtons.add(new ActivityButton("viewer", Icons.image(20, Theme.MUTED), "ライブラリ", sidebarSplit));
-        activityButtons.add(new ActivityButton("git", Icons.of("mdi:source-branch", 20, Theme.MUTED), "Git管理", gitPanel));
-        activityButtons.add(new ActivityButton("tasks", Icons.clock(20, Theme.MUTED), I.translate("Tasks").get(), tasksPanel));
-        activityButtons.add(new ActivityButton("settings", Icons.settings(20, Theme.MUTED), "設定", settingsPanel));
-        activityButtons.add(new ActivityButton("showcase", Icons.of("mdi:monitor", 20, Theme.MUTED), "UI ショーケース", new ShowcasePanel()));
-        for (ActivityButton button : activityButtons) {
-            panes.add(button.panel, button.id);
-            bar.add(button);
-        }
-        bar.spacer();
-        return bar;
-    }
-
     private void switchPane(String id) {
-        ActivityButton activity = activity(id);
-        if (activity.detachedWindow != null) {
-            bringToFront(activity.detachedWindow);
-            showActivity(id);
-        } else {
-            showDockedActivity(activity);
-            if (isShowing()) {
-                bringToFront(this);
-            }
-        }
+        activityWorkspace.select(id);
     }
 
-    private ActivityButton activity(String id) {
-        return activityButtons.stream().filter(button -> button.id.equals(id)).findFirst().orElseThrow();
-    }
-
-    private void restoreActivities() {
-        Map<String, Rectangle> saved = WindowSettings.get().detachedWindowBounds();
-        for (ActivityButton activity : activityButtons) {
-            Rectangle bounds = saved.get(activity.id);
-            if (bounds != null) {
-                createDetachedWindow(activity, bounds);
-            }
-        }
-        String selected = WindowSettings.activity();
-        showDockedActivity(activityButtons.stream().filter(button -> button.detachedWindow == null && button.id.equals(selected))
-                .findFirst().orElseGet(this::defaultDockedActivity));
-    }
-
-    private ActivityButton defaultDockedActivity() {
-        ActivityButton viewer = activity("viewer");
-        return viewer.detachedWindow == null ? viewer : activityButtons.stream()
-                .filter(button -> button.detachedWindow == null).findFirst().orElse(null);
-    }
-
-    private void showDockedActivity(ActivityButton activity) {
-        if (activeActivity != null && "console".equals(activeActivity.id)
-                && activeActivity != activity && activeActivity.detachedWindow == null) {
-            consolePanel.deactivate();
-        }
-        activeActivity = activity;
-        setIconImages(activity == null ? AppIcon.applicationImages() : windowImages(activity.icon));
-        String id = activity == null ? EMPTY_ACTIVITY : activity.id;
-        ((CardLayout) panes.getLayout()).show(panes, id);
-        for (ActivityButton button : activityButtons) {
-            button.setSelected(button == activity);
-        }
-        if (activity != null) {
-            WindowSettings.activity(id);
-            showActivity(id);
-        }
-        updateWindowTitle();
-        panes.revalidate();
-        panes.repaint();
-    }
-
+    /** Called by the workspace after an activity becomes visible. */
     private void showActivity(String id) {
         if ("console".equals(id)) {
             consolePanel.ensureOpen();
@@ -647,221 +553,8 @@ public final class MainWindow extends JFrame {
         }
     }
 
-    private void detachActivity(ActivityButton activity) {
-        if (shuttingDown) {
-            return;
-        }
-        if (activity.detachedWindow != null) {
-            switchPane(activity.id);
-            return;
-        }
-        createDetachedWindow(activity, null);
-        if (activeActivity == activity) {
-            showDockedActivity(defaultDockedActivity());
-        }
-        showDetachedActivity(activity);
-    }
-
-    private void createDetachedWindow(ActivityButton activity, Rectangle savedBounds) {
-        GraphicsDevice display = savedBounds == null ? null : screenShowing(savedBounds);
-        GraphicsConfiguration screen = display == null ? getGraphicsConfiguration() : display.getDefaultConfiguration();
-        JFrame window = new JFrame(activity.caption, screen);
-        window.setIconImages(windowImages(activity.icon));
-        window.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-        window.addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosing(WindowEvent event) {
-                if (activity.detachedWindow == window) {
-                    reattachActivity(activity);
-                }
-            }
-        });
-        installApplicationActions(window);
-        JMenuBar applicationMenu = new JMenuBar();
-        applicationMenu.add(toyboxMenu());
-        JMenu activityMenu = activityMenu(activity.id);
-        if (activityMenu != null) {
-            getJMenuBar().remove(activityMenu);
-            applicationMenu.add(activityMenu);
-        }
-        window.setJMenuBar(applicationMenu);
-        activity.detachedWindow = window;
-        activity.setToolTipText(I.translate("{0} (separate window)", activity.caption).get());
-        window.add(activity.panel);
-        // CardLayout hides inactive cards; the same panel must become visible in its new host.
-        activity.panel.setVisible(true);
-        Rectangle usable = usableBounds(screen.getDevice());
-        int width = savedBounds == null ? Math.max(720, getWidth() * 4 / 5) : savedBounds.width;
-        int height = savedBounds == null ? Math.max(500, getHeight() * 4 / 5) : savedBounds.height;
-        window.setSize(Math.min(width, usable.width), Math.min(height, usable.height));
-        if (display == null) {
-            window.setLocationRelativeTo(this);
-        } else {
-            window.setLocation(Math.clamp(savedBounds.x, usable.x, usable.x + usable.width - window.getWidth()),
-                    Math.clamp(savedBounds.y, usable.y, usable.y + usable.height - window.getHeight()));
-        }
-        window.addComponentListener(new ComponentAdapter() {
-            @Override
-            public void componentMoved(ComponentEvent event) {
-                saveDetachedBounds(activity, window);
-            }
-
-            @Override
-            public void componentResized(ComponentEvent event) {
-                saveDetachedBounds(activity, window);
-            }
-        });
-    }
-
-    private void showDetachedActivity(ActivityButton activity) {
-        JFrame window = activity.detachedWindow;
-        window.setVisible(true);
-        saveDetachedBounds(activity, window);
-        showActivity(activity.id);
-    }
-
-    /** The named activity's glyph as native-sized window icons, or the app icon when unknown. */
-    private List<Image> activityImages(String id) {
-        for (ActivityButton activity : activityButtons) {
-            if (activity.id.equals(id)) {
-                return windowImages(activity.icon);
-            }
-        }
-        return AppIcon.applicationImages();
-    }
-
-    /**
-     * Renders an activity glyph at the sizes a window manager asks for, so the taskbar and title bar
-     * show the activity's own icon instead of the application's.
-     */
-    private static List<Image> windowImages(javax.swing.Icon icon) {
-        int[] sizes = {16, 20, 32, 48, 128};
-        List<Image> images = new ArrayList<>(sizes.length);
-        for (int size : sizes) {
-            images.add(windowImage(icon, size));
-        }
-        return images;
-    }
-
-    /**
-     * Draws one activity glyph on a small contrast plate at an exact native pixel size. The plate
-     * and glyph keep fixed shades instead of {@link Theme} colours: the title bar and task bar
-     * belong to the operating system, which can stay light while the application switches to dark
-     * mode. A themed glyph turns pale in dark mode and then disappears on that light chrome, while
-     * a dark glyph on a light plate reads on either one. The glyph nearly fills the plate so the
-     * icon keeps the weight it had when it was a bare glyph.
-     */
-    private static BufferedImage windowImage(javax.swing.Icon icon, int size) {
-        BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D graphics = image.createGraphics();
-        try {
-            graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            graphics.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
-            graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-            int arc = Math.max(3, Math.round(size * 0.22f));
-            graphics.setColor(WINDOW_ICON_PLATE);
-            graphics.fillRoundRect(0, 0, size, size, arc, arc);
-            graphics.setColor(WINDOW_ICON_BORDER);
-            graphics.setStroke(new BasicStroke(1f));
-            graphics.drawRoundRect(0, 0, size - 1, size - 1, arc, arc);
-            int glyph = Math.max(1, Math.round(size * 0.9f));
-            int offset = (size - glyph) / 2;
-            Graphics2D scaled = (Graphics2D) graphics.create();
-            try {
-                scaled.translate(offset, offset);
-                scaled.scale(glyph / (double) Math.max(1, icon.getIconWidth()),
-                        glyph / (double) Math.max(1, icon.getIconHeight()));
-                if (icon instanceof FlatSVGIcon svg) {
-                    // Copy before retinting: the toolbar glyph keeps its themed colour.
-                    FlatSVGIcon tinted = new FlatSVGIcon(svg);
-                    tinted.setColorFilter(new FlatSVGIcon.ColorFilter(ignored -> WINDOW_ICON_GLYPH));
-                    tinted.paintIcon(null, scaled, 0, 0);
-                } else {
-                    icon.paintIcon(null, scaled, 0, 0);
-                }
-            } finally {
-                scaled.dispose();
-            }
-        } finally {
-            graphics.dispose();
-        }
-        return image;
-    }
-
-    private void saveDetachedBounds(ActivityButton activity, JFrame window) {
-        if (!shuttingDown && activity.detachedWindow == window && window.isShowing() && (window.getExtendedState() & ICONIFIED) == 0) {
-            WindowSettings.get().rememberDetachedWindow(activity.id, window.getBounds());
-        }
-    }
-
-    private void reattachActivity(ActivityButton activity) {
-        JFrame window = activity.detachedWindow;
-        if (shuttingDown || window == null) {
-            return;
-        }
-        activity.detachedWindow = null;
-        WindowSettings.get().rememberDetachedWindow(activity.id, null);
-        activity.setToolTipText(activity.caption);
-        panes.add(activity.panel, activity.id);
-        JMenu activityMenu = activityMenu(activity.id);
-        if (activityMenu != null) {
-            restoreActivityMenu(activityMenu);
-        }
-        window.dispose();
-        if (activeActivity == null) {
-            showDockedActivity(activity);
-            return;
-        }
-        if ("console".equals(activity.id)) {
-            consolePanel.deactivate();
-        }
-        panes.revalidate();
-        panes.repaint();
-    }
-
-    private static void bringToFront(JFrame window) {
-        int state = window.getExtendedState();
-        if ((state & JFrame.ICONIFIED) != 0) {
-            window.setExtendedState(state & ~JFrame.ICONIFIED);
-        }
-        if (!window.isFocused()) {
-            window.toFront();
-        }
-    }
-
     private JFrame activityWindow(JComponent panel) {
         return SwingUtilities.getWindowAncestor(panel) instanceof JFrame window ? window : this;
-    }
-
-    /** Marks one activity button with the unread notification dot. */
-    private void setActivityUnread(String id, boolean unread) {
-        for (ActivityButton button : activityButtons) {
-            if (button.id.equals(id)) {
-                button.setUnread(unread);
-                return;
-            }
-        }
-    }
-
-    /** Marks one activity button with the number of running tasks. */
-    private void setActivityCount(String id, int count) {
-        for (ActivityButton button : activityButtons) {
-            if (button.id.equals(id)) {
-                button.setCount(count);
-                return;
-            }
-        }
-    }
-
-    /**
-     * The title is the active activity's name instead of the application name and a description.
-     */
-    private void updateWindowTitle() {
-        if (activeActivity == null) {
-            setTitle("ToyBox");
-        } else {
-            setTitle(activeActivity.caption);
-        }
     }
 
     /** The folder a new console starts in: the active file manager folder, else the home folder. */
@@ -878,151 +571,6 @@ public final class MainWindow extends JFrame {
                 sidebarSplit.setDividerLocation(location);
             }
             fileManager.setDividerLocation(location);
-        }
-    }
-
-    private final class ActivityButton extends JPanel {
-        private final String id;
-
-        private final String caption;
-
-        private final JComponent panel;
-
-        /** The activity glyph, reused as the icon of its detached window. */
-        private final javax.swing.Icon icon;
-
-        private JFrame detachedWindow;
-
-        private boolean selected;
-
-        private boolean hovered;
-
-        private boolean unread;
-
-        private int count;
-
-        ActivityButton(String id, javax.swing.Icon icon, String caption, JComponent panel) {
-            this.id = id;
-            this.caption = caption;
-            this.panel = panel;
-            this.icon = icon;
-            setOpaque(true);
-            // A fixed square target keeps the icon centred whatever the font size is. MigLayout
-            // scales unit-less insets with the base font, so padding here moved the icon instead.
-            setLayout(new MigLayout("insets 0, hideMode 3"));
-            Dimension size = new Dimension(48, 48);
-            setPreferredSize(size);
-            setMinimumSize(size);
-            setMaximumSize(size);
-            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            setToolTipText(caption);
-            setComponentPopupMenu(ARXContextMenu.of(menu -> {
-                if (detachedWindow == null) {
-                    menu.menu(I.translate("Open in a separate window")).action(() -> detachActivity(this));
-                } else {
-                    menu.menu(I.translate("Return to the main window")).action(() -> reattachActivity(this));
-                }
-            }));
-            ARXLabel glyph = new ARXLabel(icon);
-            glyph.setInheritsPopupMenu(true);
-            add(glyph, "push, align center");
-            addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseClicked(MouseEvent event) {
-                    if (SwingUtilities.isLeftMouseButton(event)) {
-                        switchPane(id);
-                    } else if (event.getButton() == MouseEvent.BUTTON2) {
-                        detachActivity(ActivityButton.this);
-                    }
-                }
-
-                @Override
-                public void mouseEntered(MouseEvent event) {
-                    hovered = true;
-                    paintState();
-                }
-
-                @Override
-                public void mouseExited(MouseEvent event) {
-                    hovered = false;
-                    paintState();
-                }
-            });
-        }
-
-        void setSelected(boolean value) {
-            selected = value;
-            paintState();
-        }
-
-        void setUnread(boolean value) {
-            if (unread != value) {
-                unread = value;
-                repaint();
-            }
-        }
-
-        void setCount(int value) {
-            if (count != value) {
-                count = value;
-                repaint();
-            }
-        }
-
-        @Override
-        protected void paintComponent(Graphics graphics) {
-            super.paintComponent(graphics);
-            if (selected) {
-                graphics.setColor(Theme.ACCENT);
-                graphics.fillRect(0, 0, 3, getHeight());
-            }
-        }
-
-        @Override
-        protected void paintChildren(Graphics graphics) {
-            super.paintChildren(graphics);
-            if (!unread && count == 0) {
-                return;
-            }
-            Graphics2D g = (Graphics2D) graphics.create();
-            try {
-                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                if (count > 0) {
-                    String text = count > 99 ? "99+" : Integer.toString(count);
-                    g.setFont(TerminalFonts.font().deriveFont(Font.BOLD, Theme.font(Font.BOLD, 8).getSize())
-                            .deriveFont(Map.of(TextAttribute.WEIGHT, TextAttribute.WEIGHT_EXTRABOLD)));
-                    FontMetrics metrics = g.getFontMetrics();
-                    int textWidth = metrics.stringWidth(text);
-                    int diameter = Math.max(UIScale.scale(16), textWidth + 2 * UIScale.scale(4));
-                    int x = getWidth() - diameter - UIScale.scale(2);
-                    int y = UIScale.scale(2);
-                    g.setColor(Theme.DANGER);
-                    g.fillOval(x, y, diameter, diameter);
-                    g.setColor(Color.WHITE);
-                    g.drawString(text, x + (diameter - textWidth) / 2,
-                            y + (diameter - metrics.getHeight()) / 2 + metrics.getAscent());
-                }
-                if (!unread) {
-                    return;
-                }
-                int dot = UIScale.scale(5);
-                int ring = UIScale.scale(2);
-                int maxX = Math.max(ring, getWidth() - dot - ring);
-                int maxY = Math.max(ring, getHeight() - dot - ring);
-                int x = Math.min(Math.max(getWidth() / 2 + UIScale.scale(5), ring), maxX);
-                int y = Math.min(Math.max(getHeight() / 2 - UIScale.scale(5) - dot, ring), maxY);
-                g.setColor(getBackground());
-                g.fillOval(x - ring, y - ring, dot + ring * 2, dot + ring * 2);
-                g.setColor(Theme.DANGER);
-                g.fillOval(x, y, dot, dot);
-            } finally {
-                g.dispose();
-            }
-        }
-
-        private void paintState() {
-            setBackground(selected ? Theme.ACCENT_SOFT : hovered ? Theme.HOVER : Theme.SIDEBAR);
-            repaint();
         }
     }
 
@@ -1469,33 +1017,12 @@ public final class MainWindow extends JFrame {
     private JMenuBar menuBar() {
         JMenuBar bar = new JMenuBar();
         bar.add(toyboxMenu());
-        libraryMenu = buildLibraryMenu();
-        bar.add(libraryMenu);
-        consoleMenu = buildConsoleMenu();
-        bar.add(consoleMenu);
+        JMenu library = buildLibraryMenu();
+        bar.add(library);
+        JMenu console = buildConsoleMenu();
+        bar.add(console);
+        activityWorkspace.activityMenu("viewer", library).activityMenu("console", console);
         return bar;
-    }
-
-    /** The menu which belongs to an activity, or null when that activity has none of its own. */
-    private JMenu activityMenu(String id) {
-        return switch (id) {
-        case "viewer" -> libraryMenu;
-        case "console" -> consoleMenu;
-        default -> null;
-        };
-    }
-
-    /** Puts an activity menu back beside the application menu in its usual order. */
-    private void restoreActivityMenu(JMenu menu) {
-        JMenuBar bar = getJMenuBar();
-        if (bar == null) {
-            return;
-        }
-        if (menu == libraryMenu) {
-            bar.add(menu, Math.min(1, bar.getMenuCount()));
-        } else {
-            bar.add(menu);
-        }
     }
 
     /**
@@ -1599,12 +1126,7 @@ public final class MainWindow extends JFrame {
             scanToast.close();
             scanToast = null;
         }
-        for (ActivityButton activity : activityButtons) {
-            if (activity.detachedWindow != null) {
-                activity.detachedWindow.dispose();
-                activity.detachedWindow = null;
-            }
-        }
+        activityWorkspace.disposeDetachedWindows();
         super.dispose();
     }
 
@@ -1866,11 +1388,7 @@ public final class MainWindow extends JFrame {
      * Starts the background services used by the main window.
      */
     public void start() {
-        for (ActivityButton activity : activityButtons) {
-            if (activity.detachedWindow != null && !activity.detachedWindow.isVisible()) {
-                showDetachedActivity(activity);
-            }
-        }
+        activityWorkspace.showDetachedWindows();
         if (launcher == null && LauncherWindow.supported()) {
             launcher = new LauncherWindow(this::showLauncherPane, path -> {
                 showLauncherPane("files");
@@ -2547,7 +2065,7 @@ public final class MainWindow extends JFrame {
         closeViewer();
         viewer = ViewerWindow.openFiles(activityWindow(fileManager), files.size(), start, index -> mediaForViewer(files.get(index)),
                 index -> PathUtil.isImage(files.get(index)), viewerListener(), this::viewerPlaceholder);
-        viewer.setIconImages(activityImages("viewer"));
+        viewer.setIconImages(activityWorkspace.windowIcons("viewer"));
     }
 
     /** Resolves the catalog entry, or prepares the original source for standalone viewing. */
@@ -2583,7 +2101,7 @@ public final class MainWindow extends JFrame {
         }
         closeViewer();
         viewer = ViewerWindow.open(activityWindow(sidebarSplit), photos, photo, viewerListener(), this::viewerPlaceholder);
-        viewer.setIconImages(activityImages("viewer"));
+        viewer.setIconImages(activityWorkspace.windowIcons("viewer"));
     }
 
     private void closeViewer() {
@@ -3014,7 +2532,7 @@ public final class MainWindow extends JFrame {
         sidebar.setData(data.stats(), data.visibleFolders(), data.mode(), data.folderId());
         statusCount.setText(data.stats().photos() + " 枚  ·  " + Photo.formatSize(data.stats().bytes()));
         updateSelectionInfo();
-        updateWindowTitle();
+        activityWorkspace.updateWindowTitle();
         showInspector(grid.selectedPhoto());
         if (data.stats().folders() == 0 && data.mode() == Sidebar.Mode.ALL) {
             centerCards.show(center, "welcome");
