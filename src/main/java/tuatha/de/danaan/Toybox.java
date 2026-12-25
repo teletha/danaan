@@ -13,10 +13,6 @@ import java.awt.EventQueue;
 import java.awt.GraphicsEnvironment;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.net.ServerSocket;
-import java.net.Socket;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -34,6 +30,7 @@ import laevatain.util.AutoFont;
 import laevatain.util.CheckThreadViolationRepaintManager;
 import laevatain.util.Language;
 import laevatain.util.PeriodicGc;
+import laevatain.util.SingleInstance;
 import tuatha.de.danaan.launcher.LauncherWindow;
 import tuatha.de.danaan.media.scan.LibraryScanner;
 import tuatha.de.danaan.media.store.Library;
@@ -51,54 +48,13 @@ public final class Toybox {
     /** Loopback port used to detect an already running instance. */
     private static final int INSTANCE_PORT = 45671;
 
-    private static volatile ServerSocket instanceSocket;
+    private static volatile SingleInstance instance;
 
     private static volatile MainWindow window;
 
     private static String[] launchArgs = new String[0];
 
     private Toybox() {
-    }
-
-    /** Binds the instance port and watches for a newer process asking this one to exit. */
-    private static boolean claimInstance() {
-        try {
-            instanceSocket = new ServerSocket(INSTANCE_PORT, 1, InetAddress.getLoopbackAddress());
-            Thread watcher = new Thread(Toybox::watchForNewerInstance, "danaan-single-instance");
-            watcher.setDaemon(true);
-            watcher.start();
-            return true;
-        } catch (IOException e) {
-            return false;
-        }
-    }
-
-    private static void watchForNewerInstance() {
-        try {
-            Socket request = instanceSocket.accept();
-            request.close();
-        } catch (IOException e) {
-            return;
-        }
-        SwingUtilities.invokeLater(() -> {
-            MainWindow current = window;
-            if (current != null) {
-                current.requestShutdown();
-            } else {
-                System.exit(0);
-            }
-        });
-    }
-
-    /** Asks the instance holding the port to shut down so this one can take over. */
-    private static void retireExistingInstance() {
-        try (Socket request = new Socket()) {
-            request.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), INSTANCE_PORT), 500);
-            request.getOutputStream().write('Q');
-            request.getOutputStream().flush();
-        } catch (IOException ignored) {
-            // The port may belong to an unrelated process; starting anyway is the safe fallback.
-        }
     }
 
     /** Restarts the application with the same arguments and JVM options. */
@@ -184,22 +140,19 @@ public final class Toybox {
         // fail-fast exception while fixing them.
         RepaintManager.setCurrentManager(new CheckThreadViolationRepaintManager());
 
-        if (!claimInstance()) {
-            // A newer launch takes over: ask the old process to close, then take its port.
-            retireExistingInstance();
-            boolean reclaimed = false;
-            for (int attempt = 0; attempt < 30 && !reclaimed; attempt++) {
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    return;
-                }
-                reclaimed = claimInstance();
+        instance = new SingleInstance("danaan-single-instance", INSTANCE_PORT);
+        if (!instance.claim(() -> {
+            MainWindow current = window;
+            if (current != null) {
+                current.requestShutdown();
+            } else {
+                System.exit(0);
             }
-            if (!reclaimed) {
-                System.err.println("既存のインスタンスを終了できませんでした。");
+        })) {
+            if (Thread.currentThread().isInterrupted()) {
+                return;
             }
+            System.err.println("既存のインスタンスを終了できませんでした。");
         }
 
         Path location = database == null ? defaultDatabase() : database;

@@ -508,13 +508,13 @@ public final class MainWindow extends JFrame {
                 .defaultTitle("ToyBox")
                 .defaultActivity("viewer")
                 .defaultWindowIcons(AppIcon::applicationImages);
-        activityWorkspace.add("files", Icons.folder(20, Theme.MUTED), "ファイル", fileManager);
-        activityWorkspace.add("console", Icons.of("mdi:console", 20, Theme.MUTED), "コンソール", consolePanel);
-        activityWorkspace.add("viewer", Icons.image(20, Theme.MUTED), "ライブラリ", sidebarSplit);
-        activityWorkspace.add("git", Icons.of("mdi:source-branch", 20, Theme.MUTED), "Git管理", gitPanel);
-        activityWorkspace.add("tasks", Icons.clock(20, Theme.MUTED), I.translate("Tasks").get(), tasksPanel);
-        activityWorkspace.add("settings", Icons.settings(20, Theme.MUTED), "設定", settingsPanel);
-        activityWorkspace.add("showcase", Icons.of("mdi:monitor", 20, Theme.MUTED), "UI ショーケース", new ShowcasePanel());
+        activityWorkspace.addIcon("files", "mdi:folder", "ファイル", fileManager);
+        activityWorkspace.addIcon("console", "mdi:console", "コンソール", consolePanel);
+        activityWorkspace.addIcon("viewer", "mdi:image", "ライブラリ", sidebarSplit);
+        activityWorkspace.addIcon("git", "mdi:source-branch", "Git管理", gitPanel);
+        activityWorkspace.addIcon("tasks", "mdi:clock", I.translate("Tasks").get(), tasksPanel);
+        activityWorkspace.addIcon("settings", "mdi:cog", "設定", settingsPanel);
+        activityWorkspace.addIcon("showcase", "mdi:monitor", "UI ショーケース", new ShowcasePanel());
     }
 
     /** Enables or disables both development inspectors for this window. */
