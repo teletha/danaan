@@ -110,6 +110,42 @@ jobs:
           java -XX:+TieredCompilation -XX:TieredStopAtLevel=1 -cp bee-${version}.jar bee.Bee install
         fi
 
+    - name: Enable Google sign-in in the release JAR
+      env:
+        PRODUCT_VERSION: ${{ steps.release.outputs.version }}
+        GOOGLE_CLIENT_ID: ${{ vars.TOYBOX_GOOGLE_CLIENT_ID }}
+        GOOGLE_CLIENT_SECRET: ${{ secrets.TOYBOX_GOOGLE_CLIENT_SECRET }}
+      run: |
+        artifact="$PWD/target/danaan-${PRODUCT_VERSION}.jar"
+        resource=toybox-google-oauth.properties
+        directory=$(mktemp -d)
+        trap 'rm -f "$directory/$resource"; rmdir "$directory"' EXIT
+
+        if [[ -z "$GOOGLE_CLIENT_ID" ]]; then
+          (cd "$directory" && jar --extract --file "$artifact" "$resource")
+          if [[ ! -f "$directory/$resource" ]] || ! grep -Eq \
+            '^[[:blank:]]*clientId[[:blank:]]*[:=][[:blank:]]*[0-9a-zA-Z_-]+\.apps\.googleusercontent\.com[[:space:]]*$' \
+            "$directory/$resource"; then
+            echo "::error::Bundle src/main/resources/$resource with a desktop client ID or set the TOYBOX_GOOGLE_CLIENT_ID repository variable."
+            exit 1
+          fi
+          exit 0
+        fi
+
+        if [[ ! "$GOOGLE_CLIENT_ID" =~ ^[0-9a-zA-Z_-]+\.apps\.googleusercontent\.com$ ]]; then
+          echo "::error::Set the TOYBOX_GOOGLE_CLIENT_ID repository variable to ToyBox's desktop OAuth client ID."
+          exit 1
+        fi
+        if [[ ! "$GOOGLE_CLIENT_SECRET" =~ ^[0-9a-zA-Z_-]*$ ]]; then
+          echo "::error::TOYBOX_GOOGLE_CLIENT_SECRET must be the desktop OAuth client secret."
+          exit 1
+        fi
+
+        # Include the public desktop client's configuration in the binary, before release signing.
+        # Do not use a web client secret, service account key, or user token here.
+        printf 'clientId=%s\nclientSecret=%s\n' "$GOOGLE_CLIENT_ID" "$GOOGLE_CLIENT_SECRET" > "$directory/$resource"
+        jar --update --file "$artifact" -C "$directory" "$resource"
+
     - name: Stage artifacts in Maven repository layout
       env:
         PRODUCT_VERSION: ${{ steps.release.outputs.version }}

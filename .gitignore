@@ -97,3 +97,6 @@ $RECYCLE.BIN/
 
 # End of https://www.toptal.com/developers/gitignore/api/Java,Maven,Windows,Linux
 /bin/
+
+# Local desktop OAuth client configuration; release builds inject it from repository secrets.
+src/main/resources/toybox-google-oauth.properties

@@ -32,20 +32,33 @@ import com.sun.jna.platform.win32.WinUser.MSG;
 /** Owns the Windows registration and message queue on the same thread. */
 final class GlobalHotkey implements AutoCloseable {
 
-    private static final int ID = 1;
+    private static final int ID_A = 1;
+
+    private static final int ID_B = 2;
 
     private static final int REBIND = 0x8001; // WM_APP + 1
 
     private static final int IME_TRIGGER = 0x8002;
 
-    private record Binding(int modifiers, int key) {
+    record Binding(int modifiers, int key) {
     }
 
     private final Runnable triggered;
 
     private final Consumer<Boolean> available;
 
+    private final Consumer<Binding> effectiveChanged;
+
+    private final Binding restored;
+
     private volatile Binding requested;
+
+    /** The binding actually registered right now, which may differ from the requested one. */
+    private volatile Binding effective;
+
+    private volatile boolean imeActive;
+
+    private volatile int consumedKey;
 
     private int threadId;
 
@@ -53,18 +66,19 @@ final class GlobalHotkey implements AutoCloseable {
 
     private final LowLevelKeyboardProc imeCallback = this::onImeKey;
 
-    private int consumedKey;
-
-    GlobalHotkey(Runnable triggered, Consumer<Boolean> available) {
+    GlobalHotkey(Runnable triggered, Consumer<Boolean> available, Consumer<Binding> effectiveChanged,
+            Binding requested, Binding restored) {
         this.triggered = triggered;
         this.available = available;
+        this.effectiveChanged = effectiveChanged;
+        this.requested = requested;
+        this.restored = restored;
         Thread thread = new Thread(this::run, "danaan-launcher-hotkey");
         thread.setDaemon(true);
         thread.start();
     }
 
-    synchronized void bind(boolean enabled, int modifiers, int key) {
-        Binding next = enabled ? new Binding(modifiers, key) : null;
+    synchronized void bind(Binding next) {
         if (Objects.equals(next, requested)) {
             return;
         }
@@ -85,30 +99,90 @@ final class GlobalHotkey implements AutoCloseable {
                 user.PeekMessage(message, null, 0, 0, 0); // Create the queue before publishing its id.
                 threadId = Kernel32.INSTANCE.GetCurrentThreadId();
             }
-            Binding attempted = null;
-            boolean registered = false;
             HHOOK imeHook = null;
+            int nativeId = 0;
+            int nextId = ID_A;
+            Binding processed = null;
+            boolean processedOnce = false;
             try {
+                if (restored != null) {
+                    // Re-register the binding that was effective before the last restart. The
+                    // requested binding is checked below and only replaces it when available.
+                    if (user.RegisterHotKey(null, nextId, restored.modifiers() | MOD_NOREPEAT, restored.key())) {
+                        nativeId = nextId;
+                        nextId = nextId == ID_A ? ID_B : ID_A;
+                        effective = restored;
+                    } else if (isImeKey(restored.key())) {
+                        HHOOK hook = user.SetWindowsHookEx(WinUser.WH_KEYBOARD_LL, imeCallback,
+                                Kernel32.INSTANCE.GetModuleHandle(null), 0);
+                        if (hook != null) {
+                            imeHook = hook;
+                            imeActive = true;
+                            effective = restored;
+                        }
+                    }
+                }
                 while (!closed) {
-                    Binding next = requested;
-                    if (!Objects.equals(next, attempted)) {
-                        if (registered) {
-                            user.UnregisterHotKey(null, ID);
-                        }
-                        if (imeHook != null) {
-                            user.UnhookWindowsHookEx(imeHook);
-                            imeHook = null;
+                    Binding target = requested;
+                    if (!processedOnce || !Objects.equals(target, processed)) {
+                        processedOnce = true;
+                        processed = target;
+                        boolean ok;
+                        if (target == null) {
+                            // An explicit disable drops even a preserved previous binding.
+                            if (nativeId != 0) {
+                                user.UnregisterHotKey(null, nativeId);
+                                nativeId = 0;
+                            }
+                            if (imeHook != null) {
+                                user.UnhookWindowsHookEx(imeHook);
+                                imeHook = null;
+                            }
+                            imeActive = false;
                             consumedKey = 0;
+                            effective = null;
+                            rememberEffective(null);
+                            ok = true;
+                        } else if (Objects.equals(target, effective)
+                                && (nativeId != 0 || imeHook != null && imeActive)) {
+                            ok = true;
+                        } else {
+                            // Reserve the new registration before dropping the previous one so a
+                            // failed request keeps the working shortcut alive.
+                            int candidateId = nextId;
+                            boolean installedNative = user.RegisterHotKey(null, candidateId,
+                                    target.modifiers() | MOD_NOREPEAT, target.key());
+                            HHOOK newHook = null;
+                            if (installedNative) {
+                                nextId = candidateId == ID_A ? ID_B : ID_A;
+                            } else if (isImeKey(target.key())) {
+                                newHook = imeHook != null ? imeHook : user.SetWindowsHookEx(WinUser.WH_KEYBOARD_LL,
+                                        imeCallback, Kernel32.INSTANCE.GetModuleHandle(null), 0);
+                            }
+                            if (installedNative || newHook != null) {
+                                int installedId = installedNative ? candidateId : 0;
+                                if (nativeId != 0) {
+                                    user.UnregisterHotKey(null, nativeId);
+                                    nativeId = 0;
+                                }
+                                if (imeHook != null && imeHook != newHook) {
+                                    user.UnhookWindowsHookEx(imeHook);
+                                    consumedKey = 0;
+                                }
+                                if (!installedNative) {
+                                    consumedKey = 0;
+                                }
+                                nativeId = installedId;
+                                imeHook = newHook;
+                                imeActive = newHook != null;
+                                effective = target;
+                                rememberEffective(target);
+                                ok = true;
+                            } else {
+                                ok = false;
+                            }
                         }
-                        attempted = next;
-                        registered = next != null && user.RegisterHotKey(null, ID, next.modifiers() | MOD_NOREPEAT, next.key());
-                        if (next != null && !registered && isImeKey(next.key())) {
-                            // The IME can reserve Convert/Non-convert before ToyBox starts. Diana
-                            // handled those keys with a low-level hook rather than a registration.
-                            imeHook = user.SetWindowsHookEx(WinUser.WH_KEYBOARD_LL, imeCallback,
-                                    Kernel32.INSTANCE.GetModuleHandle(null), 0);
-                        }
-                        available.accept(next == null || registered || imeHook != null);
+                        available.accept(ok);
                     }
                     int result = user.GetMessage(message, null, 0, 0);
                     if (result <= 0) {
@@ -117,19 +191,24 @@ final class GlobalHotkey implements AutoCloseable {
                         }
                         break;
                     }
-                    boolean hotkey = message.message == WM_HOTKEY && registered && message.wParam.intValue() == ID;
-                    boolean imeKey = message.message == IME_TRIGGER && imeHook != null && message.wParam.intValue() == attempted.key();
-                    if ((hotkey || imeKey) && attempted.equals(requested) && !closed) {
+                    boolean hotkey = message.message == WM_HOTKEY && nativeId != 0
+                            && message.wParam.intValue() == nativeId;
+                    boolean imeKey = message.message == IME_TRIGGER && imeActive && effective != null
+                            && message.wParam.intValue() == effective.key();
+                    if ((hotkey || imeKey) && effective != null && !closed) {
                         triggered.run();
                     }
                 }
             } finally {
-                if (registered) {
-                    user.UnregisterHotKey(null, ID);
+                if (nativeId != 0) {
+                    user.UnregisterHotKey(null, nativeId);
                 }
                 if (imeHook != null) {
                     user.UnhookWindowsHookEx(imeHook);
                 }
+                imeActive = false;
+                consumedKey = 0;
+                effective = null;
             }
         } catch (RuntimeException | LinkageError e) {
             System.err.println("Launcher shortcut: " + e.getMessage());
@@ -141,10 +220,16 @@ final class GlobalHotkey implements AutoCloseable {
         }
     }
 
+    private void rememberEffective(Binding binding) {
+        if (effectiveChanged != null) {
+            effectiveChanged.accept(binding);
+        }
+    }
+
     private LRESULT onImeKey(int code, WPARAM event, KBDLLHOOKSTRUCT key) {
         User32 user = User32.INSTANCE;
-        Binding binding = requested;
-        if (code >= 0 && !closed) {
+        Binding binding = effective;
+        if (code >= 0 && !closed && imeActive && binding != null) {
             int message = event.intValue();
             boolean down = message == WinUser.WM_KEYDOWN || message == WinUser.WM_SYSKEYDOWN;
             boolean up = message == WinUser.WM_KEYUP || message == WinUser.WM_SYSKEYUP;
@@ -154,7 +239,7 @@ final class GlobalHotkey implements AutoCloseable {
                 }
                 return new LRESULT(1); // Suppress key repeat and the matching release.
             }
-            if (down && binding != null && key.vkCode == binding.key() && isImeKey(binding.key())
+            if (down && key.vkCode == binding.key() && isImeKey(binding.key())
                     && modifierPressed(user, binding.modifiers())
                     && user.PostThreadMessage(threadId, IME_TRIGGER, new WPARAM(binding.key()), null) != 0) {
                 consumedKey = key.vkCode;

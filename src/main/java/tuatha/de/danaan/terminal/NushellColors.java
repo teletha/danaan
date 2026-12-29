@@ -65,7 +65,7 @@ final class NushellColors {
     Styles styles(TerminalPalette theme) {
         return new Styles(marker, rgb(theme, settings.displayedColor(settings.promptColor)),
                 rgb(theme, settings.displayedColor(settings.inputColor)),
-                rgb(theme, settings.displayedColor(settings.tableHeaderColor)), settings.promptBold.get());
+                rgb(theme, settings.displayedColor(settings.tableHeaderColor)));
     }
 
     private String marker(int role) {
@@ -77,7 +77,7 @@ final class NushellColors {
         return preset == null ? Integer.parseInt(value.substring(1), 16) : theme.rgb(preset.paletteIndex());
     }
 
-    record Styles(int marker, int prompt, int input, int header, boolean promptBold) {
+    record Styles(int marker, int prompt, int input, int header) {
         int color(int rgb) {
             return switch (rgb - marker) {
             case 0 -> prompt;

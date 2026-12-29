@@ -23,11 +23,21 @@ import java.util.Objects;
 import java.util.Properties;
 import java.util.stream.Collectors;
 
+import kiss.Variable;
 import laevatain.preference.Labeled;
 import laevatain.preference.Preferences;
 
 /** Preferences for the Windows application launcher, including its scan roots. */
 public final class LauncherSettings extends Preferences {
+
+    /** Whether the effective launcher shortcut could be registered on this PC. */
+    public static final Variable<Boolean> GLOBAL_HOTKEY_AVAILABLE = Variable.of(true);
+
+    private static final int DEFAULT_KEY = 0x1C;
+
+    private static final int MIN_KEY = 1;
+
+    private static final int MAX_KEY = 254;
 
     public enum Modifier implements Labeled {
         NONE("None", 0), CTRL("Ctrl", 2), ALT("Alt", 1), SHIFT("Shift", 4);
@@ -62,6 +72,18 @@ public final class LauncherSettings extends Preferences {
     // Stored as text so the preference control displays the virtual key names in a combo box.
     public final Preference<String> key = initialize("28").label("Launcher shortcut key");
 
+    public final Preference<Boolean> localHotkeyOverride = initialize(false)
+            .label("Use a shortcut specific to this PC")
+            .description("Ignore the shared launcher shortcut on this PC and use the local shortcut below.");
+
+    public final Preference<Boolean> localHotkeyEnabled = initialize(true).label("Local launcher shortcut")
+            .description("Open the launcher even when another application is active.");
+
+    public final Preference<Modifier> localHotkeyModifier = initialize(Modifier.SHIFT)
+            .label("Local launcher shortcut modifier");
+
+    public final Preference<String> localHotkeyKey = initialize("28").label("Local launcher shortcut key");
+
     public final IntPreference width = initialize(420).requireMin(240).requireMax(1200);
 
     public final Preference<Boolean> showFullPath = initialize(true).label("Show full paths")
@@ -74,6 +96,7 @@ public final class LauncherSettings extends Preferences {
         description("Find and open Windows applications and shortcuts.");
         width.label("Launcher width");
         key.literalOptions(keyNames());
+        localHotkeyKey.literalOptions(keyNames());
     }
 
     public static LauncherSettings get() {
@@ -81,7 +104,126 @@ public final class LauncherSettings extends Preferences {
     }
 
     public int virtualKey() {
-        return number(key.get(), 0x1C);
+        return Math.clamp(number(key.get(), DEFAULT_KEY), MIN_KEY, MAX_KEY);
+    }
+
+    public int localVirtualKey() {
+        return Math.clamp(number(localHotkeyKey.get(), DEFAULT_KEY), MIN_KEY, MAX_KEY);
+    }
+
+    /** The shared global launcher shortcut profile, encoding its enabled state, modifier and key together. */
+    public static String globalHotkeyProfile() {
+        LauncherSettings settings = get();
+        synchronized (LauncherSettings.class) {
+            return "enabled=" + settings.globalHotkey.get() + ";modifier=" + settings.modifier.get().name()
+                    + ";key=" + settings.virtualKey();
+        }
+    }
+
+    /** An empty profile is valid and means the default launcher shortcut. */
+    public static boolean validGlobalHotkeyProfile(String profile) {
+        return profile != null && (profile.isEmpty() || parseGlobalHotkeyProfile(profile) != null);
+    }
+
+    /** A key caption for the sync conflict dialog; an empty caption means disabled. */
+    public static String globalHotkeyCaption(String profile) {
+        LauncherSettings settings = get();
+        Profile binding = profile.isEmpty()
+                ? new Profile(settings.globalHotkey.defaultValue(), settings.modifier.defaultValue(), DEFAULT_KEY)
+                : parseGlobalHotkeyProfile(profile);
+        if (binding == null || !binding.enabled()) {
+            return "";
+        }
+        String code = Integer.toString(binding.key());
+        String key = keyNames().getOrDefault(code, code);
+        return binding.modifier() == Modifier.NONE ? key : binding.modifier().label() + "+" + key;
+    }
+
+    /** Applies a shared launcher shortcut profile to the existing global shortcut preferences. */
+    public static void applyGlobalHotkeyProfile(String profile) {
+        if (!validGlobalHotkeyProfile(profile)) {
+            throw new IllegalArgumentException("Invalid global hotkey profile");
+        }
+        LauncherSettings settings = get();
+        boolean enabled;
+        Modifier modifier;
+        int key;
+        if (profile.isEmpty()) {
+            enabled = settings.globalHotkey.defaultValue();
+            modifier = settings.modifier.defaultValue();
+            key = Math.clamp(number(settings.key.defaultValue(), DEFAULT_KEY), MIN_KEY, MAX_KEY);
+        } else {
+            Profile parsed = parseGlobalHotkeyProfile(profile);
+            enabled = parsed.enabled();
+            modifier = parsed.modifier();
+            key = parsed.key();
+        }
+        synchronized (LauncherSettings.class) {
+            settings.globalHotkey.set(enabled);
+            settings.modifier.set(modifier);
+            settings.key.set(Integer.toString(key));
+            settings.store();
+        }
+    }
+
+    private record Profile(boolean enabled, Modifier modifier, int key) {
+    }
+
+    /** Returns the parsed profile, or null when the profile is empty or invalid. */
+    private static Profile parseGlobalHotkeyProfile(String profile) {
+        if (profile == null || profile.isEmpty()) {
+            return null;
+        }
+        String[] parts = profile.split(";", -1);
+        if (parts.length != 3) {
+            return null;
+        }
+        Boolean enabled = null;
+        Modifier modifier = null;
+        Integer key = null;
+        for (String part : parts) {
+            String[] entry = part.split("=", -1);
+            if (entry.length != 2) {
+                return null;
+            }
+            switch (entry[0]) {
+            case "enabled" -> {
+                if (enabled != null || !(entry[1].equals("true") || entry[1].equals("false"))) {
+                    return null;
+                }
+                enabled = Boolean.parseBoolean(entry[1]);
+            }
+            case "modifier" -> {
+                if (modifier != null || !validModifier(entry[1])) {
+                    return null;
+                }
+                modifier = Modifier.valueOf(entry[1]);
+            }
+            case "key" -> {
+                if (key != null || !entry[1].matches("[1-9][0-9]{0,2}")) {
+                    return null;
+                }
+                int code = Integer.parseInt(entry[1]);
+                if (code < MIN_KEY || code > MAX_KEY) {
+                    return null;
+                }
+                key = code;
+            }
+            default -> {
+                return null;
+            }
+            }
+        }
+        return enabled != null && modifier != null && key != null ? new Profile(enabled, modifier, key) : null;
+    }
+
+    private static boolean validModifier(String value) {
+        try {
+            Modifier.valueOf(value);
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
 
     public List<ScanLocation> locations() {

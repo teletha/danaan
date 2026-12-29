@@ -164,6 +164,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     private static final String NOTIFICATIONS = "notifications";
 
+    private static final String SETTINGS_SYNC = "settings-sync";
+
     /** The number of theme tiles across the appearance picker. */
     private static final int THEME_COLUMNS = 4;
 
@@ -178,6 +180,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     private static final String[] THEMES = {"All themes", "Light themes", "Dark themes"};
 
     private final Listener listener;
+
+    private final GoogleSettingsControls settingsSync;
 
     private final ARXSettingsPane pane = new ARXSettingsPane(I.translate("Settings"));
 
@@ -203,6 +207,10 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     public SettingsPanel(Listener listener) {
         this.listener = listener;
+        settingsSync = new GoogleSettingsControls(this, () -> {
+            refreshTheme();
+            listener.onThemeChanged();
+        });
         layout(new MigLayout("insets 0, hideMode 3")).opaque(true).background(Theme.BACKGROUND);
         add(pane, "grow, push");
         // The search box narrows the page to the rows which answer to it, in any language.
@@ -220,6 +228,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         aiEditSection();
         gitManagementSection();
         notificationSection();
+        settingsSyncSection();
         systemSection();
         pane.show(APPEARANCE);
         InspectorSupport.register(this);
@@ -564,7 +573,6 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         NushellSettings settings = NushellSettings.get();
         List<ARXSettingsPane.Row> rows = new ArrayList<>(PreferenceControls.rows(settings, Set.of("customize")));
         rows.add(NushellColorPicker.row(settings.promptColor));
-        rows.addAll(PreferenceControls.rows(settings, Set.of("promptBold")));
         rows.add(NushellColorPicker.row(settings.inputColor));
         rows.add(NushellColorPicker.row(settings.tableHeaderColor));
         pane.addSection(NUSHELL, ARXSettingsPane.Text.of("Console"), ARXSettingsPane.Text
@@ -968,13 +976,35 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         ARXSettingsPane.Section section = pane.addSection(LAUNCHER, ARXSettingsPane.Text.of(settings.title()), ARXSettingsPane.Text
                 .of(settings.description()), Icons.search());
         List<ARXSettingsPane.Row> rows = PreferenceControls
-                .rows(settings, Set.of("globalHotkey", "modifier", "key", "width", "showFullPath"));
+                .rows(settings, Set.of("globalHotkey", "modifier", "key", "localHotkeyOverride",
+                        "localHotkeyEnabled", "localHotkeyModifier", "localHotkeyKey", "width", "showFullPath"));
+        ARXLabel hotkeyStatus = new ARXLabel();
+        LauncherSettings.GLOBAL_HOTKEY_AVAILABLE.observing().to(available -> hotkeyStatus.setText(I.translate(available
+                ? "No registration conflict" : "The launcher shortcut is unavailable on this PC.").get()));
+        rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("Launcher shortcut status"), "", hotkeyStatus)
+                .keywords("launcher", "shortcut", "hotkey", "status", "conflict"));
         ARXButton edit = new ARXButton(I
                 .translate("Edit launcher folders…"), null, ARXButton.Variant.SECONDARY, () -> new LauncherFoldersDialog(SwingUtilities
                         .getWindowAncestor(this)).setVisible(true));
         rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("Launcher scan folders"), ARXSettingsPane.Text
                 .of("Choose which folders the launcher searches for applications."), edit));
         section.addCard(rows);
+    }
+
+    private void settingsSyncSection() {
+        ARXSettingsPane.Section section = pane.addSection(SETTINGS_SYNC, ARXSettingsPane.Text.of("Settings sync"),
+                ARXSettingsPane.Text.of("Share ToyBox settings across your devices using Google Drive."), Icons.settings());
+        section.addCard(List.of(ARXSettingsPane.row(ARXSettingsPane.Text.of("Google Drive"), settingsSync.status(), settingsSync.buttons()),
+                settingsSync.backgroundRow()));
+    }
+
+    public JComponent googleLoginIndicator(Runnable openSettings) {
+        return settingsSync.accountIndicator(openSettings);
+    }
+
+    public void showSyncSettings() {
+        pane.clearSearch();
+        SwingUtilities.invokeLater(() -> pane.show(SETTINGS_SYNC));
     }
 
     /** The system section: update controls, app information and restart. */

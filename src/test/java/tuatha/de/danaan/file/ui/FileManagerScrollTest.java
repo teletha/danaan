@@ -22,6 +22,7 @@ import java.awt.Font;
 import java.awt.GraphicsEnvironment;
 import java.awt.KeyboardFocusManager;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.nio.file.Files;
@@ -55,6 +56,7 @@ import laevatain.preference.Theme;
 import tuatha.de.danaan.file.FileBrowser.Entry;
 import tuatha.de.danaan.file.FileTabs;
 import tuatha.de.danaan.file.ui.FileManagerPanel.FileList;
+import tuatha.de.danaan.setting.FileSettings;
 import tuatha.de.danaan.setting.FileTabsSettings;
 
 @EnabledOnOs(OS.WINDOWS)
@@ -307,6 +309,41 @@ class FileManagerScrollTest {
     }
 
     @Test
+    void folderActivationFollowsTheClickPreference() throws Exception {
+        Path parent = Files.createDirectories(directory.resolve("activation"));
+        Files.writeString(parent.resolve("file.txt"), "x");
+        Path child = Files.createDirectories(parent.resolve("child"));
+        Files.writeString(child.resolve("nested.txt"), "x");
+
+        FileSettings settings = FileSettings.get();
+        FileSettings.ClickActivation original = settings.clickActivation.get();
+        try {
+            settings.clickActivation.set(FileSettings.ClickActivation.DOUBLE);
+            var panel = open(parent);
+            JTable table = field(panel, "table");
+            FileTabs tabs = field(panel, "tabs");
+
+            clickTableEntry(table, "child", 1);
+            assertEquals(parent, edt(() -> tabs.active().current().path()));
+            clickTableEntry(table, "child", 2);
+            awaitEntries(panel, 1);
+            assertEquals(child, edt(() -> tabs.active().current().path()));
+
+            edt(() -> {
+                tabs.navigate(parent);
+                return null;
+            });
+            awaitEntries(panel, 2);
+            settings.clickActivation.set(FileSettings.ClickActivation.SINGLE);
+            clickTableEntry(table, "child", 1);
+            awaitEntries(panel, 1);
+            assertEquals(child, edt(() -> tabs.active().current().path()));
+        } finally {
+            settings.clickActivation.set(original);
+        }
+    }
+
+    @Test
     void enteringAnArchiveFocusesItsFirstEntry() throws Exception {
         Path folder = Files.createDirectories(directory.resolve("archived"));
         Path archive = folder.resolve("bundle.zip");
@@ -362,6 +399,23 @@ class FileManagerScrollTest {
                 assertEquals(list.getBackground(), list.getCellRenderer().getListCellRendererComponent(
                         list, list.getModel().getElementAt(1), 1, false, false).getBackground());
             }
+            return null;
+        });
+    }
+
+    private static void clickTableEntry(JTable table, String name, int clicks) throws Exception {
+        edt(() -> {
+            int row = -1;
+            for (int candidate = 0; candidate < table.getRowCount(); candidate++) {
+                if (name.equals(table.getValueAt(candidate, 1).toString())) {
+                    row = candidate;
+                    break;
+                }
+            }
+            assertTrue(row >= 0, "Expected table row " + name);
+            Rectangle bounds = table.getCellRect(row, 1, true);
+            table.dispatchEvent(new MouseEvent(table, MouseEvent.MOUSE_CLICKED, System.currentTimeMillis(), 0,
+                    bounds.x + 5, bounds.y + Math.min(5, bounds.height / 2), clicks, false, MouseEvent.BUTTON1));
             return null;
         });
     }

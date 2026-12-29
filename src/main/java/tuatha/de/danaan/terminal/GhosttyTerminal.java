@@ -22,6 +22,7 @@ import java.lang.foreign.MemorySegment;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -68,6 +69,8 @@ final class GhosttyTerminal implements AutoCloseable {
     private static final int CELL_BACKGROUND = 5;
     private static final int CELL_FOREGROUND = 6;
     private static final int CELL_WIDE = 3;
+    private static final int CELL_HAS_HYPERLINK = 7;
+    private static final int POINT_VIEWPORT = 1;
     private static final int BOLD = 1;
     private static final int ITALIC = 1 << 1;
     private static final int FAINT = 1 << 2;
@@ -90,7 +93,10 @@ final class GhosttyTerminal implements AutoCloseable {
     private final Arena arena = Arena.ofConfined();
     private final MemorySegment pointer = arena.allocate(ADDRESS);
     private final MemorySegment number = arena.allocate(JAVA_LONG);
-    private final MemorySegment scroll = arena.allocate(GhosttyBindings.SCROLL_LAYOUT);
+    private final MemorySegment scroll = arena.allocate(GhosttyBindings.TAGGED_COORDINATE_LAYOUT);
+    private final MemorySegment gridPoint = arena.allocate(GhosttyBindings.TAGGED_COORDINATE_LAYOUT);
+    private final MemorySegment gridRef = arena.allocate(GhosttyBindings.GRID_REF_LAYOUT);
+    private final MemorySegment linkBytes = arena.allocate(8192);
     private final MemorySegment vtBytes = arena.allocate(8192);
     private final MemorySegment keyBytes = arena.allocate(128);
     private final MemorySegment rgb = arena.allocate(3);
@@ -164,6 +170,7 @@ final class GhosttyTerminal implements AutoCloseable {
             }
             colors.set(JAVA_LONG, 0, colors.byteSize());
             cursor.set(JAVA_LONG, 0, cursor.byteSize());
+            gridPoint.set(JAVA_INT, 0, POINT_VIEWPORT);
             graphemes.set(ADDRESS, 0, codepoints);
             graphemes.set(JAVA_LONG, 8, GRAPHEME_CAPACITY);
             resize(size);
@@ -416,11 +423,11 @@ final class GhosttyTerminal implements AutoCloseable {
             Cell blank = new Cell("", foreground, background, 1, false, false, false, false);
             pointer.set(ADDRESS, 0, rows);
             renderGet(RENDER_ROW_ITERATOR, pointer);
-            while ((boolean) api.rowNext.invokeExact(rows)) {
+            for (int row = 0; (boolean) api.rowNext.invokeExact(rows); row++) {
                 pointer.set(ADDRESS, 0, cells);
                 check("render_state_row_get", query(api.rowGet, rows, ROW_CELLS, pointer));
-                while ((boolean) api.cellsNext.invokeExact(cells)) {
-                    grid.add(readCell(blank));
+                for (int column = 0; (boolean) api.cellsNext.invokeExact(cells); column++) {
+                    grid.add(readCell(blank, column, row));
                 }
             }
             check("render_state_clean", (int) api.renderClean.invokeExact(render));
@@ -438,7 +445,7 @@ final class GhosttyTerminal implements AutoCloseable {
         }
     }
 
-    private Cell readCell(Cell blank) throws Throwable {
+    private Cell readCell(Cell blank, int column, int row) throws Throwable {
         check("row_cells_raw", query(api.cellsGet, cells, CELL_RAW, number));
         long raw = number.get(JAVA_LONG, 0);
         check("cell_wide", (int) api.cellGet.invokeExact(raw, CELL_WIDE, number));
@@ -452,7 +459,7 @@ final class GhosttyTerminal implements AutoCloseable {
         check("row_cells_style", query(api.cellsGet, cells, CELL_STYLE, style));
         int flags = Short.toUnsignedInt(style.get(JAVA_SHORT, 12));
         if (nushellStyles != null) {
-            if (nushellStyles.isPrompt(fg) && nushellStyles.promptBold()) {
+            if (nushellStyles.isPrompt(fg)) {
                 flags |= BOLD;
             }
             fg = nushellStyles.color(fg);
@@ -467,11 +474,40 @@ final class GhosttyTerminal implements AutoCloseable {
             fg = ((fg & 0xfefefe) >>> 1) + ((bg & 0xfefefe) >>> 1);
         }
         String text = width == 0 || (flags & INVISIBLE) != 0 ? "" : grapheme();
-        if (text.isEmpty() && flags == 0 && width == 1 && fg == blank.foreground() && bg == blank.background()) {
+        URI link = width == 0 || (flags & INVISIBLE) != 0 ? null : hyperlink(raw, column, row);
+        if (link == null && text.isEmpty() && flags == 0 && width == 1 && fg == blank.foreground() && bg == blank.background()) {
             return blank;
         }
         return new Cell(text, fg, bg, width, (flags & BOLD) != 0, (flags & ITALIC) != 0,
-                (flags & UNDERLINE) != 0, (flags & STRIKE) != 0);
+                (flags & UNDERLINE) != 0, (flags & STRIKE) != 0, link);
+    }
+
+    private URI hyperlink(long raw, int column, int row) throws Throwable {
+        check("cell_has_hyperlink", (int) api.cellGet.invokeExact(raw, CELL_HAS_HYPERLINK, number));
+        if (!number.get(JAVA_BOOLEAN, 0)) {
+            return null;
+        }
+        gridPoint.set(JAVA_SHORT, 8, (short) column);
+        gridPoint.set(JAVA_INT, 12, row);
+        if ((int) api.terminalGridRef.invokeExact(terminal, gridPoint, gridRef) != 0
+                || (int) api.gridRefHyperlinkUri.invokeExact(gridRef, linkBytes, linkBytes.byteSize(), number) != 0) {
+            return null;
+        }
+        long length = number.get(JAVA_LONG, 0);
+        if (length <= 0 || length > linkBytes.byteSize()) {
+            return null;
+        }
+        try {
+            URI uri = URI.create(new String(linkBytes.asSlice(0, length).toArray(JAVA_BYTE), StandardCharsets.UTF_8));
+            String scheme = uri.getScheme();
+            // OSC 8 comes from the running program; only let it target web pages.
+            if (uri.getHost() != null && ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme))) {
+                return uri;
+            }
+        } catch (IllegalArgumentException ignored) {
+            // Leave malformed destinations as ordinary terminal text.
+        }
+        return null;
     }
 
     private String grapheme() throws Throwable {

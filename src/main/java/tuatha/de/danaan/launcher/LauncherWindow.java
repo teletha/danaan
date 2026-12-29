@@ -216,6 +216,8 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
 
     private final GlobalHotkey hotkey;
 
+    private final Path hotkeyMemory;
+
     private final Disposable settingsChanges;
 
     private final Disposable locationChanges;
@@ -268,6 +270,7 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         this.openFavorite = openFavorite;
         this.exit = exit;
         Path data = Preferences.directory().resolve("launcher");
+        hotkeyMemory = data.resolve("hotkey-effective.txt");
         Path legacy = LauncherSettings.dianaDirectory();
         history = new LaunchHistory(data.resolve("history.txt"), legacy.resolve("history.txt"));
         index = new ApplicationIndex(data.resolve("apps.txt"), legacy.resolve("apps.txt"), settings::locations, history);
@@ -409,13 +412,17 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
             SwingUtilities.invokeLater(() -> refresh(true));
         });
         index.start(() -> refresh(true));
+        GlobalHotkey.Binding requested = requestedHotkey();
+        GlobalHotkey.Binding restored = requested == null ? null : rememberedHotkey(hotkeyMemory);
         hotkey = new GlobalHotkey(() -> SwingUtilities.invokeLater(this::toggle),
-                available -> SwingUtilities.invokeLater(() -> hotkeyAvailable = available));
-        bindHotkey();
+                available -> SwingUtilities.invokeLater(() -> {
+                    hotkeyAvailable = available;
+                    LauncherSettings.GLOBAL_HOTKEY_AVAILABLE.set(available);
+                }), binding -> SwingUtilities.invokeLater(() -> rememberHotkey(hotkeyMemory, binding)), requested, restored);
         settingsChanges = settings.observe().to(value -> SwingUtilities.invokeLater(() -> {
             if (!closed) {
                 applySettings();
-                bindHotkey();
+                hotkey.bind(requestedHotkey());
             }
         }));
         locationChanges = settings.scanLocations.observe().to(value -> SwingUtilities.invokeLater(() -> {
@@ -436,7 +443,7 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         }
         showing = true;
         input.setText("");
-        status(settings.globalHotkey.get() && !hotkeyAvailable ? I.translate("The launcher shortcut is unavailable.").get() : "");
+        status(effectiveHotkeyEnabled() && !hotkeyAvailable ? I.translate("The launcher shortcut is unavailable.").get() : "");
         if (!isVisible()) {
             // The launcher always appears on the primary display, not the display under the pointer.
             GraphicsConfiguration display = GraphicsEnvironment.getLocalGraphicsEnvironment()
@@ -556,8 +563,49 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         }
     }
 
-    private void bindHotkey() {
-        hotkey.bind(settings.globalHotkey.get(), settings.modifier.get().mask, settings.virtualKey());
+    private boolean effectiveHotkeyEnabled() {
+        return settings.localHotkeyOverride.get() ? settings.localHotkeyEnabled.get() : settings.globalHotkey.get();
+    }
+
+    private GlobalHotkey.Binding requestedHotkey() {
+        if (!effectiveHotkeyEnabled()) {
+            return null;
+        }
+        if (settings.localHotkeyOverride.get()) {
+            return new GlobalHotkey.Binding(settings.localHotkeyModifier.get().mask, settings.localVirtualKey());
+        }
+        return new GlobalHotkey.Binding(settings.modifier.get().mask, settings.virtualKey());
+    }
+
+    private static GlobalHotkey.Binding rememberedHotkey(Path file) {
+        try {
+            if (Files.isRegularFile(file)) {
+                String[] fields = Files.readString(file, StandardCharsets.UTF_8).trim().split("\\s+");
+                if (fields.length == 2) {
+                    int modifiers = Integer.parseInt(fields[0]);
+                    int key = Integer.parseInt(fields[1]);
+                    int allowed = WinUser.MOD_ALT | WinUser.MOD_CONTROL | WinUser.MOD_SHIFT;
+                    if ((modifiers & ~allowed) == 0 && key >= 1 && key <= 254) {
+                        return new GlobalHotkey.Binding(modifiers, key);
+                    }
+                }
+            }
+        } catch (IOException | RuntimeException ignored) {
+        }
+        return null;
+    }
+
+    private static void rememberHotkey(Path file, GlobalHotkey.Binding binding) {
+        try {
+            if (binding == null) {
+                Files.deleteIfExists(file);
+            } else {
+                Files.createDirectories(file.getParent());
+                Files.writeString(file, binding.modifiers() + " " + binding.key(), StandardCharsets.UTF_8);
+            }
+        } catch (IOException e) {
+            System.err.println("Launcher shortcut memory: " + e.getMessage());
+        }
     }
 
     private void applySettings() {

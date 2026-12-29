@@ -527,6 +527,16 @@ public final class MainWindow extends JFrame {
         activityWorkspace.addIcon("tasks", "mdi:clock", I.translate("Tasks").get(), tasksPanel);
         activityWorkspace.addIcon("settings", "mdi:cog", "設定", settingsPanel);
         activityWorkspace.addIcon("showcase", "mdi:monitor", "UI ショーケース", new ShowcasePanel());
+        var bar = activityWorkspace.bar();
+        JComponent account = settingsPanel.googleLoginIndicator(() -> {
+            switchPane("settings");
+            settingsPanel.showSyncSettings();
+        });
+        // The bar's vertical spacer is already after the activities; it pushes the account to the bottom.
+        int size = bar.getPreferredSize().width;
+        account.setPreferredSize(new Dimension(size, size));
+        account.setMaximumSize(new Dimension(size, size));
+        bar.add(account, "align left, w pref!, h pref!");
     }
 
     /** Enables or disables both development inspectors for this window. */

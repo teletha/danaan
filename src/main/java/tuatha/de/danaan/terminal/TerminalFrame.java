@@ -9,6 +9,7 @@
  */
 package tuatha.de.danaan.terminal;
 
+import java.net.URI;
 import java.util.List;
 
 /** A copy of the visible terminal grid; safe to paint without holding any native resources. */
@@ -26,9 +27,24 @@ public record TerminalFrame(int columns, int rows, int foreground, int backgroun
         HIDDEN, BLOCK, BAR, UNDERLINE
     }
 
+    /** A wide grapheme's second grid column opens the same link as its first column. */
+    public URI hyperlinkAt(int column, int row) {
+        int index = row * columns + column;
+        Cell cell = cells.get(index);
+        if (cell.width() == 0 && column > 0 && cells.get(index - 1).width() == 2) {
+            cell = cells.get(index - 1);
+        }
+        return cell.hyperlink();
+    }
+
     /** Colors are packed RGB. Width is 0 for a spacer and 1 or 2 for a drawable grapheme. */
     public record Cell(String text, int foreground, int background, int width, boolean bold,
-            boolean italic, boolean underline, boolean strikethrough) {
+            boolean italic, boolean underline, boolean strikethrough, URI hyperlink) {
+
+        public Cell(String text, int foreground, int background, int width, boolean bold,
+                boolean italic, boolean underline, boolean strikethrough) {
+            this(text, foreground, background, width, bold, italic, underline, strikethrough, null);
+        }
     }
 
     /**

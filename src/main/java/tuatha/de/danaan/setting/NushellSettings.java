@@ -85,11 +85,6 @@ public final class NushellSettings extends Preferences {
             .description("Color of the working directory and prompt indicator.")
             .keywords("nushell", "console", "prompt", "color");
 
-    public final Preference<Boolean> promptBold = initialize(true)
-            .label("Bold Nushell prompt")
-            .description("Use bold text for the prompt.")
-            .keywords("nushell", "console", "prompt", "bold");
-
     public final Preference<String> inputColor = color(Color.DEFAULT)
             .label("Nushell input color")
             .description("Use one color for the command line. The terminal text color follows the light or dark theme.")

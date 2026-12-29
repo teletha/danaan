@@ -13,6 +13,8 @@ import java.awt.AlphaComposite;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.Desktop;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
@@ -41,6 +43,8 @@ import java.awt.font.TextHitInfo;
 import java.awt.geom.Area;
 import java.awt.image.BufferedImage;
 import java.awt.im.InputMethodRequests;
+import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Path;
 import java.text.AttributedCharacterIterator;
 import java.text.AttributedCharacterIterator.Attribute;
@@ -86,6 +90,9 @@ final class TerminalSurface extends JPanel {
     static final String KILL_PROCESSES_LABEL = "Force stop running processes";
 
     private static final KeyStroke KILL_SHORTCUT = KeyStroke.getKeyStroke("control Q");
+
+    private static final int LINK_MODIFIER = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("mac")
+            ? InputEvent.META_DOWN_MASK : InputEvent.CTRL_DOWN_MASK;
 
     /** Identical notices from several opencode TUIs are collapsed into one toast. */
     private static final long DUPLICATE_NOTIFICATION_WINDOW = 1000;
@@ -738,6 +745,8 @@ final class TerminalSurface extends JPanel {
         private boolean selecting;
         private boolean selectionDragged;
         private boolean menuShown;
+        private boolean linkGesture;
+        private URI pressedLink;
         /** The button held for drag reports; AWT reports NOBUTTON on drag itself. */
         private TerminalSession.MouseButton pressedButton = TerminalSession.MouseButton.NONE;
         /** The last visible caret, so composition still lands correctly when the cursor blinks off. */
@@ -817,6 +826,20 @@ final class TerminalSurface extends JPanel {
                     requestFocusInWindow();
                     menuShown = false;
                     selecting = false;
+                    linkGesture = false;
+                    pressedLink = null;
+                    int modifiers = event.getModifiersEx();
+                    int keys = InputEvent.CTRL_DOWN_MASK | InputEvent.META_DOWN_MASK | InputEvent.ALT_DOWN_MASK
+                            | InputEvent.SHIFT_DOWN_MASK | InputEvent.ALT_GRAPH_DOWN_MASK;
+                    if (SwingUtilities.isLeftMouseButton(event) && (modifiers & keys) == LINK_MODIFIER) {
+                        pressedLink = hyperlinkAt(event.getPoint());
+                        if (pressedLink != null) {
+                            linkGesture = true;
+                            pressedButton = TerminalSession.MouseButton.NONE;
+                            event.consume();
+                            return;
+                        }
+                    }
                     if (SwingUtilities.isRightMouseButton(event) && (!pointerReported() || event.isShiftDown())) {
                         pressedButton = TerminalSession.MouseButton.NONE;
                         menuShown = true;
@@ -836,6 +859,16 @@ final class TerminalSurface extends JPanel {
 
                 @Override
                 public void mouseReleased(MouseEvent event) {
+                    if (linkGesture && SwingUtilities.isLeftMouseButton(event)) {
+                        URI link = pressedLink;
+                        pressedLink = null;
+                        linkGesture = false;
+                        if (link != null && link.equals(hyperlinkAt(event.getPoint()))) {
+                            openHyperlink(link);
+                        }
+                        event.consume();
+                        return;
+                    }
                     if (menuShown) {
                         menuShown = false;
                         pressedButton = TerminalSession.MouseButton.NONE;
@@ -859,6 +892,11 @@ final class TerminalSurface extends JPanel {
 
                 @Override
                 public void mouseDragged(MouseEvent event) {
+                    if (linkGesture) {
+                        pressedLink = null;
+                        event.consume();
+                        return;
+                    }
                     if (selecting) {
                         TerminalFrame current = frame;
                         if (current != null) {
@@ -881,6 +919,8 @@ final class TerminalSurface extends JPanel {
 
                 @Override
                 public void mouseMoved(MouseEvent event) {
+                    setCursor(Cursor.getPredefinedCursor(hyperlinkAt(event.getPoint()) == null
+                            ? Cursor.DEFAULT_CURSOR : Cursor.HAND_CURSOR));
                     TerminalFrame current = frame;
                     if (current != null && current.mouse().anyMotion()) {
                         reportMouse(event, TerminalSession.MouseButton.NONE, TerminalSession.MouseAction.MOTION);
@@ -1357,6 +1397,26 @@ final class TerminalSurface extends JPanel {
             return new Point(column, row);
         }
 
+        private URI hyperlinkAt(Point point) {
+            Point cell = cellAt(point);
+            return cell == null ? null : frame.hyperlinkAt(cell.x, cell.y);
+        }
+
+        private void openHyperlink(URI link) {
+            Thread.ofVirtual().name("danaan-console-open-link").start(() -> {
+                try {
+                    Desktop.getDesktop().browse(link);
+                } catch (IOException | UnsupportedOperationException | SecurityException e) {
+                    SwingUtilities.invokeLater(() -> {
+                        if (hostWindow != null) {
+                            new ARXToast(SwingUtilities.getRootPane(hostWindow)).show(ARXToast.Severity.WARNING,
+                                    I.translate("Could not open the link in your browser.").get());
+                        }
+                    });
+                }
+            });
+        }
+
         /** Reports a click to the running program when it asked for mouse tracking. */
         private void reportMouse(MouseEvent event, TerminalSession.MouseButton button,
                 TerminalSession.MouseAction action) {
@@ -1564,7 +1624,9 @@ final class TerminalSurface extends JPanel {
                     if (!TerminalBlocks.paint(g, cell.text(), x, y0 + row * ch, cw * cell.width(), ch)) {
                         g.drawString(cell.text(), x, baseline);
                     }
-                    if (cell.underline()) g.drawLine(x, baseline + 1, x + cw * cell.width(), baseline + 1);
+                    if (cell.underline() || cell.hyperlink() != null) {
+                        g.drawLine(x, baseline + 1, x + cw * cell.width(), baseline + 1);
+                    }
                     if (cell.strikethrough()) g.drawLine(x, baseline - ch / 3, x + cw * cell.width(), baseline - ch / 3);
                 }
                 if (!composition.isEmpty()) {

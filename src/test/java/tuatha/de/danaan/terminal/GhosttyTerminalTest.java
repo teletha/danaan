@@ -13,11 +13,13 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -79,6 +81,38 @@ class GhosttyTerminalTest {
             assertEquals(17 * 4, resized.cells().size());
             assertEquals(Cursor.HIDDEN, resized.cursor());
             assertEquals("漢", frame.cells().getFirst().text());
+        }
+    }
+
+    @Test
+    void preservesOsc8LinksAcrossWritesAndScrollback() throws IOException {
+        try (GhosttyTerminal vt = new GhosttyTerminal(GhosttyNative.bindings(), new Size(16, 2, 9, 18), bytes -> {})) {
+            URI console = URI.create("https://console.cloud.google.com/");
+            vt.write("\033]8;id=cloud;https://console.cloud.".getBytes(UTF_8));
+            vt.write("google.com/\033\\漢Cloud\033]8;;\033\\ X".getBytes(UTF_8));
+
+            TerminalFrame frame = vt.frame();
+            assertEquals("漢", frame.cells().getFirst().text());
+            assertEquals(console, frame.cells().getFirst().hyperlink());
+            assertEquals(console, frame.hyperlinkAt(1, 0));
+            assertEquals(console, frame.cells().get(2).hyperlink());
+            assertNull(frame.cells().get(7).hyperlink());
+
+            vt.write("\r\nB\r\nC".getBytes(UTF_8));
+            assertNull(vt.frame().cells().getFirst().hyperlink());
+            vt.scroll(-1);
+            assertEquals(console, vt.frame().cells().getFirst().hyperlink());
+        }
+    }
+
+    @Test
+    void doesNotExposeNonHttpOsc8TargetsAsClickableLinks() throws IOException {
+        try (GhosttyTerminal vt = new GhosttyTerminal(GhosttyNative.bindings(), new Size(16, 2, 9, 18), bytes -> {})) {
+            vt.write("\033]8;;file:///test\007X\033]8;;\007\033]8;;http://example.com\007Y\033]8;;\007".getBytes(UTF_8));
+
+            TerminalFrame frame = vt.frame();
+            assertNull(frame.cells().getFirst().hyperlink());
+            assertEquals(URI.create("http://example.com"), frame.cells().get(1).hyperlink());
         }
     }
 

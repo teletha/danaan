@@ -26,9 +26,13 @@ import java.nio.file.Path;
 /** The libghostty-vt 1.0.2 C ABI on 64-bit Windows. size_t and intptr_t are 64-bit. */
 final class GhosttyBindings {
 
-    /** GhosttyTerminalScrollViewport: enum tag, followed by an 8-byte-aligned 16-byte union. */
-    static final MemoryLayout SCROLL_LAYOUT = MemoryLayout.structLayout(JAVA_INT,
+    /** Shared layout of GhosttyTerminalScrollViewport and GhosttyPoint: tag and aligned 16-byte union. */
+    static final MemoryLayout TAGGED_COORDINATE_LAYOUT = MemoryLayout.structLayout(JAVA_INT,
             MemoryLayout.paddingLayout(4), MemoryLayout.sequenceLayout(2, JAVA_LONG));
+
+    /** GhosttyGridRef: page pointer, column and row within the page. */
+    static final MemoryLayout GRID_REF_LAYOUT = MemoryLayout.structLayout(ADDRESS, JAVA_SHORT, JAVA_SHORT,
+            MemoryLayout.paddingLayout(4));
 
     static final FunctionDescriptor WRITE_PTY_CALLBACK = FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, ADDRESS, JAVA_LONG);
 
@@ -52,6 +56,8 @@ final class GhosttyBindings {
     final MethodHandle terminalResize;
     final MethodHandle terminalWrite;
     final MethodHandle terminalScroll;
+    final MethodHandle terminalGridRef;
+    final MethodHandle gridRefHyperlinkUri;
     final MethodHandle renderNew;
     final MethodHandle renderFree;
     final MethodHandle renderUpdate;
@@ -91,7 +97,12 @@ final class GhosttyBindings {
             terminalResize = link(lookup, "terminal_resize",
                     FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_SHORT, JAVA_SHORT, JAVA_INT, JAVA_INT));
             terminalWrite = link(lookup, "terminal_vt_write", FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, JAVA_LONG));
-            terminalScroll = link(lookup, "terminal_scroll_viewport", FunctionDescriptor.of(JAVA_INT, ADDRESS, SCROLL_LAYOUT));
+            terminalScroll = link(lookup, "terminal_scroll_viewport",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, TAGGED_COORDINATE_LAYOUT));
+            terminalGridRef = link(lookup, "terminal_grid_ref",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, TAGGED_COORDINATE_LAYOUT, ADDRESS));
+            gridRefHyperlinkUri = link(lookup, "grid_ref_hyperlink_uri",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS));
             renderNew = link(lookup, "render_state_new", CREATE);
             renderFree = link(lookup, "render_state_free", FREE);
             renderUpdate = link(lookup, "render_state_update", CREATE);

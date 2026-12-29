@@ -41,8 +41,34 @@ public class FileSettings extends Preferences {
             .description("Choose whether file sizes step up at 1024 (binary) or 1000 (decimal).")
             .keywords("size", "file size", "units", "1024", "1000", "kb", "mb", "gb");
 
+    /** How home screen buttons and folders or archives are opened. */
+    public enum ClickActivation implements Labeled {
+        DOUBLE("Double-click"), SINGLE("Single-click");
+
+        private final String label;
+
+        ClickActivation(String label) {
+            this.label = label;
+        }
+
+        @Override
+        public String label() {
+            return label;
+        }
+    }
+
+    public final Preference<ClickActivation> clickActivation = initialize(ClickActivation.DOUBLE)
+            .label("Home and folder opening")
+            .description("Choose whether home screen buttons and folders or archives open with a single click or a double-click.")
+            .keywords("click", "single", "double", "home", "folder", "archive", "open");
+
     public static FileSettings get() {
         return Preferences.of(FileSettings.class);
+    }
+
+    /** The number of mouse clicks required to open home buttons and folder or archive entries. */
+    public static int openClickCount() {
+        return get().clickActivation.get() == ClickActivation.SINGLE ? 1 : 2;
     }
 
     /** Whether hidden files and folders are left out of the file list. */

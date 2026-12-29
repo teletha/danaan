@@ -88,6 +88,16 @@ require("io.github.teletha", "danaan", "1.0");
 <p align="right"><a href="#top">back to top</a></p>
 
 
+## Google Drive settings sync
+
+In an official release, open **Settings → Settings sync → Sign in with Google** on each device and use the same Google account. ToyBox syncs appearance, language, file-list preferences, console text size and background layout, notifications, and application shortcuts. Shortcut assignments sync as one profile and keep their original modifier keys. Windows devices also share the launcher hotkey and can override it locally in the Launcher settings.
+
+Enable **Sync console background images** on each device that should share the actual pictures. ToyBox uploads a copy of the selected image (up to 3840 pixels per side and 8 MiB) into the app's private Drive folder. Original image files and local paths are not changed or uploaded as settings. If the new picture cannot be downloaded, the current background stays in use. Conflicting values appear under **Review conflicts**. Settings still work offline, and console tab paths, SQLite, and caches stay local. The local refresh token is stored in an owner-only file under `~/.toybox/google-settings/`, outside ToyBox settings exports.
+
+**Release setup (maintainers only):** Enable the Drive API and register an [OAuth desktop client](https://developers.google.com/identity/protocols/oauth2/native-app) and consent screen for `https://www.googleapis.com/auth/drive.appdata` in ToyBox's Google Cloud project. For public distribution, set the consent screen to **In production**. Put `clientId` and, if required by the desktop client, `clientSecret` in `src/main/resources/toybox-google-oauth.properties`. This also configures local and JitPack builds when the file is included in their source. The desktop OAuth values are bundled in the public JAR, so never supply a web client secret, service account key, or user token. Users need only their Google account; there is no ToyBox server to run.
+
+The release workflow accepts the bundled file without extra GitHub configuration. To override it for a release, set the GitHub Actions repository variable `TOYBOX_GOOGLE_CLIENT_ID` and, if needed, the repository secret `TOYBOX_GOOGLE_CLIENT_SECRET`. These names can also be used as environment variables when starting ToyBox for local testing.
+
 ## Contributing
 Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
 If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also simply open an issue with the tag "enhancement".

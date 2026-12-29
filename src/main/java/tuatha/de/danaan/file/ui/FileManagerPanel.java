@@ -147,6 +147,7 @@ import tuatha.de.danaan.file.FileTabs;
 import tuatha.de.danaan.file.WindowsDisplayMode;
 import tuatha.de.danaan.setting.FavoriteFolders;
 import tuatha.de.danaan.setting.FileListSettings;
+import tuatha.de.danaan.setting.FileSettings;
 import tuatha.de.danaan.setting.WindowSettings;
 import tuatha.de.danaan.util.FileIcons;
 import tuatha.de.danaan.util.PathUtil;
@@ -829,16 +830,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         table.setSelectionBackground(Theme.SELECTION);
         table.setSelectionForeground(Theme.TEXT);
         table.setRowSorter(sorter);
-        table.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent event) {
-                if (event.getClickCount() == 2) {
-                    int row = table.rowAtPoint(event.getPoint());
-                    if (row >= 0) {
-                        open(table.convertRowIndexToModel(row));
-                    }
-                }
-            }
+        installOpenActivation(table, event -> {
+            int row = table.rowAtPoint(event.getPoint());
+            return row < 0 ? null : entries.get(table.convertRowIndexToModel(row));
         });
         sorter.addRowSorterListener(event -> updateViews());
         contentList.setCellRenderer(new ContentRenderer());
@@ -1009,14 +1003,25 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private void installListOpenActions(JList<FileBrowser.Entry> list) {
-        list.addMouseListener(new MouseAdapter() {
+        installOpenActivation(list, event -> entryAt(list, event));
+    }
+
+    /** Opens entries by double-click, or folders and archives by single-click when configured. */
+    private void installOpenActivation(JComponent component, Function<MouseEvent, FileBrowser.Entry> entryAt) {
+        component.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
-                if (event.getClickCount() == 2) {
-                    int index = list.locationToIndex(event.getPoint());
-                    if (index >= 0) {
-                        open(entryListModel.get(index));
-                    }
+                if (!SwingUtilities.isLeftMouseButton(event)) {
+                    return;
+                }
+                FileBrowser.Entry entry = entryAt.apply(event);
+                if (entry == null) {
+                    return;
+                }
+                int clicks = event.getClickCount();
+                if (clicks == 2 || clicks == 1 && FileSettings.openClickCount() == 1
+                        && (entry.directory() || entry.archive())) {
+                    open(entry);
                 }
             }
         });
@@ -2270,14 +2275,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             key.setForeground(Theme.MUTED);
             tile.add(key);
         }
-        tile.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent event) {
-                if (event.getButton() == MouseEvent.BUTTON1 && !event.isPopupTrigger()) {
-                    action.run();
-                }
-            }
-        });
+        onActivate(tile, action);
         return tile;
     }
 
@@ -2298,15 +2296,20 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             key.setForeground(Theme.MUTED);
             tile.add(key);
         }
+        onActivate(tile, action);
+        return tile;
+    }
+
+    private static void onActivate(JPanel tile, Runnable action) {
         tile.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
-                if (event.getButton() == MouseEvent.BUTTON1 && !event.isPopupTrigger()) {
+                if (event.getButton() == MouseEvent.BUTTON1 && !event.isPopupTrigger()
+                        && event.getClickCount() == FileSettings.openClickCount()) {
                     action.run();
                 }
             }
         });
-        return tile;
     }
 
     private void launch(String[] command) {
@@ -2400,12 +2403,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             text.add(usage, "growx, wmin 0");
         }
         tile.add(text, "growx, pushx, wmin 0");
-        tile.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent event) {
-                if (event.getButton() == MouseEvent.BUTTON1 && !event.isPopupTrigger() && entry.path() != null) {
-                    tabs.navigate(entry.path());
-                }
+        onActivate(tile, () -> {
+            if (entry.path() != null) {
+                tabs.navigate(entry.path());
             }
         });
         return tile;

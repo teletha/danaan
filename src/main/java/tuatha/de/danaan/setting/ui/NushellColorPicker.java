@@ -52,8 +52,14 @@ import tuatha.de.danaan.terminal.TerminalPalette;
 final class NushellColorPicker {
 
     static ARXSettingsPane.Row row(Preference<String> preference) {
+        return ARXSettingsPane.row(ARXSettingsPane.Text.of(preference.label()), ARXSettingsPane.Text.of(preference.description()), colorButton(preference))
+                .keywords(preference.keywords().toArray(String[]::new));
+    }
+
+    private static JButton colorButton(Preference<String> preference) {
         JButton button = new JButton("", swatch(() -> resolve(preference.get()), 16));
         button.getAccessibleContext().setAccessibleName(I.translate(preference.label()).get());
+        button.setToolTipText(I.translate(preference.label()).get());
         button.setPreferredSize(new Dimension(Theme.scale(170), Theme.scale(30)));
         button.addActionListener(event -> new NushellColorPicker(button, preference).show());
         ARXTextBinding.onChange(preference, value -> {
@@ -61,8 +67,7 @@ final class NushellColorPicker {
             button.setText(preset == null ? value : I.translate(preset.label()).get());
             button.repaint();
         });
-        return ARXSettingsPane.row(ARXSettingsPane.Text.of(preference.label()), ARXSettingsPane.Text.of(preference.description()), button)
-                .keywords(preference.keywords().toArray(String[]::new));
+        return button;
     }
 
     private final Component owner;
