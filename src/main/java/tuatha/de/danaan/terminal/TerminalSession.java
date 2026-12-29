@@ -43,7 +43,9 @@ import com.pty4j.PtyProcess;
 import com.pty4j.PtyProcessBuilder;
 import com.pty4j.WinSize;
 
+import kiss.Disposable;
 import kiss.I;
+import tuatha.de.danaan.setting.NushellSettings;
 
 /** A local shell in a PTY. All native terminal state belongs to one worker, never the Swing EDT. */
 public final class TerminalSession implements AutoCloseable {
@@ -121,6 +123,7 @@ public final class TerminalSession implements AutoCloseable {
     private final Path directory;
     private final AtomicReference<Size> requestedSize;
     private final AtomicBoolean resizeQueued = new AtomicBoolean();
+    private final AtomicBoolean themeQueued = new AtomicBoolean();
     private final AtomicBoolean closed = new AtomicBoolean();
     private final BlockingQueue<Event> events = new LinkedBlockingQueue<>();
     /** Bound outstanding shell output without blocking or starving user input on the EDT. */
@@ -267,7 +270,7 @@ public final class TerminalSession implements AutoCloseable {
 
     /** Re-applies the active ToyBox palette to the running terminal, e.g. after a theme switch. */
     public void reloadTheme() {
-        if (!closed.get() && (state() == State.STARTING || state() == State.RUNNING)) {
+        if (!closed.get() && (state() == State.STARTING || state() == State.RUNNING) && themeQueued.compareAndSet(false, true)) {
             events.add(Signal.THEME);
         }
     }
@@ -326,6 +329,7 @@ public final class TerminalSession implements AutoCloseable {
     }
 
     private void run() {
+        Disposable colorSubscription = null;
         try {
             if (closed.get()) {
                 return;
@@ -342,9 +346,15 @@ public final class TerminalSession implements AutoCloseable {
                 return;
             }
             Size size = requestedSize.get();
-            try (GhosttyTerminal terminal = new GhosttyTerminal(bindings, size, this::send, this::notification)) {
+            Path nushell = locate("nu.exe");
+            NushellSettings settings = nushell == null ? null : NushellSettings.get();
+            NushellColors styling = settings != null && settings.customize.get() ? new NushellColors(settings) : null;
+            if (styling != null) {
+                colorSubscription = settings.observeColors().to(ignored -> reloadTheme());
+            }
+            try (GhosttyTerminal terminal = new GhosttyTerminal(bindings, size, this::send, this::notification, styling)) {
                 if (!closed.get()) {
-                    PtyProcess shell = startShell(cwd, size);
+                    PtyProcess shell = startShell(cwd, size, nushell, styling);
                     try {
                         exitCode = runShell(terminal, shell, size);
                     } finally {
@@ -359,6 +369,9 @@ public final class TerminalSession implements AutoCloseable {
             Thread.currentThread().interrupt();
             failed(e);
         } finally {
+            if (colorSubscription != null) {
+                colorSubscription.dispose();
+            }
             events.clear();
             input.clear();
             termination.complete(null);
@@ -452,6 +465,7 @@ public final class TerminalSession implements AutoCloseable {
                     dirty = true;
                 }
             } else if (event == Signal.THEME) {
+                themeQueued.set(false);
                 terminal.applyTheme();
                 frame = terminal.frame();
                 dirty = true;
@@ -491,19 +505,18 @@ public final class TerminalSession implements AutoCloseable {
         return 0;
     }
 
-    private static PtyProcess startShell(Path directory, Size size) throws IOException {
+    private static PtyProcess startShell(Path directory, Size size, Path nushell, NushellColors styling) throws IOException {
         // Prefer Nushell when it is on PATH, otherwise fall back to the system command prompt.
-        Path shell = locate("nu.exe");
         String[] command;
-        if (shell != null) {
-            command = new String[] {shell.toString()};
+        if (nushell != null) {
+            command = styling == null ? new String[] {nushell.toString()} : styling.command(nushell);
         } else {
             // Launch cmd.exe by an absolute path, never look for an executable in the open folder.
             String systemRoot = System.getenv("SystemRoot");
             if (systemRoot == null || !Path.of(systemRoot).isAbsolute()) {
                 throw new IOException("Windows のシステムフォルダを特定できません。");
             }
-            shell = Path.of(systemRoot, "System32", "cmd.exe");
+            Path shell = Path.of(systemRoot, "System32", "cmd.exe");
             // /d keeps cmd from running an AutoRun command registered for the user.
             command = new String[] {shell.toString(), "/d"};
         }

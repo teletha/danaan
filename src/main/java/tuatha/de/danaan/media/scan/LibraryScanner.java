@@ -13,6 +13,7 @@ import java.io.IOError;
 import java.io.IOException;
 import java.nio.file.ClosedWatchServiceException;
 import java.nio.file.DirectoryStream;
+import java.nio.file.FileSystems;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -52,7 +53,9 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 
+import tuatha.de.danaan.file.FileRename;
 import tuatha.de.danaan.file.WindowsDirectory;
 import tuatha.de.danaan.media.Folder;
 import tuatha.de.danaan.media.Photo;
@@ -184,6 +187,9 @@ public final class LibraryScanner implements AutoCloseable {
 
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(2, runnable -> daemon(runnable, "danaan-schedule"));
 
+    /** A rename must not race the scan or watcher while either is indexing the old paths. */
+    private final ReentrantReadWriteLock catalogPaths = new ReentrantReadWriteLock(true);
+
     private final List<Listener> listeners = new CopyOnWriteArrayList<>();
 
     private final ConcurrentHashMap<Long, Folder> folders = new ConcurrentHashMap<>();
@@ -215,6 +221,8 @@ public final class LibraryScanner implements AutoCloseable {
     private final ConcurrentHashMap<Long, String> activeTokens = new ConcurrentHashMap<>();
 
     private final ConcurrentHashMap<String, ScheduledFuture<?>> pendingEvents = new ConcurrentHashMap<>();
+
+    private final ConcurrentHashMap<String, BasicFileAttributes> renamedArchives = new ConcurrentHashMap<>();
 
     private final Set<Long> requestedFolders = ConcurrentHashMap.newKeySet();
 
@@ -327,10 +335,16 @@ public final class LibraryScanner implements AutoCloseable {
                 watchThread = daemon(() -> watchLoop(), "danaan-watch");
                 watchThread.start();
                 scheduler.execute(() -> {
-                    for (Folder folder : folders.values()) {
-                        if (folder.explicit() && folder.scanEnabled()) {
-                            registerTree(folder.path());
+                    var lock = catalogPaths.readLock();
+                    lock.lock();
+                    try {
+                        for (Folder folder : folders.values()) {
+                            if (folder.explicit() && folder.scanEnabled()) {
+                                registerTree(folder.path());
+                            }
                         }
+                    } finally {
+                        lock.unlock();
                     }
                 });
             } catch (IOException | RuntimeException e) {
@@ -453,6 +467,65 @@ public final class LibraryScanner implements AutoCloseable {
         requestFolderScan(folderId);
     }
 
+    /** Renames paths requested by ToyBox, retaining catalog IDs and rebinding directory watches. */
+    public void renameFiles(List<FileRename.Change> changes) throws IOException {
+        if (changes.isEmpty() || changes.getFirst().source().getFileSystem() != FileSystems.getDefault()) {
+            FileRename.apply(changes);
+            return;
+        }
+        var lock = catalogPaths.writeLock();
+        lock.lock();
+        try {
+            boolean rebind = watching && !closed.get();
+            if (rebind) {
+                // On Windows an open directory watch can prevent renaming the directory or its parent.
+                for (FileRename.Change change : changes) {
+                    unregisterTree(change.source());
+                }
+            }
+            boolean changed;
+            try {
+                changed = library.renamePaths(changes);
+            } catch (IOException | RuntimeException e) {
+                if (rebind) {
+                    rebindRenamedDirectories(changes.stream().map(FileRename.Change::source).toList());
+                }
+                throw e;
+            }
+            if (changed) {
+                refreshFolders();
+            }
+            if (rebind) {
+                rebindRenamedDirectories(changes.stream().map(FileRename.Change::target).toList());
+                for (FileRename.Change change : changes) {
+                    Path target = PathUtil.normalize(change.target());
+                    if (Archives.isArchive(target) && foldersByKey.containsKey(PathUtil.key(target))) {
+                        rememberRenamedArchive(target);
+                    }
+                }
+            }
+            if (changed) {
+                notifyChanged(true);
+            }
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private void rebindRenamedDirectories(List<Path> targets) {
+        List<Path> roots = folders.values().stream().filter(Folder::explicit).filter(Folder::scanEnabled)
+                .map(Folder::path).toList();
+        for (Path target : targets) {
+            if (Files.isDirectory(target)) {
+                if (roots.stream().anyMatch(root -> PathUtil.contains(root, target))) {
+                    registerTree(target);
+                } else {
+                    roots.stream().filter(root -> PathUtil.contains(target, root)).forEach(this::registerTree);
+                }
+            }
+        }
+    }
+
     /**
      * Forces one photo to be decoded again and updates its catalog row.
      *
@@ -560,12 +633,18 @@ public final class LibraryScanner implements AutoCloseable {
                 if (!all && specific.isEmpty()) {
                     break;
                 }
-                refreshFolders();
                 List<Folder> targets;
-                if (all) {
-                    targets = folders.values().stream().filter(Folder::explicit).filter(Folder::scanEnabled).toList();
-                } else {
-                    targets = specific.stream().map(folders::get).filter(folder -> folder != null).toList();
+                var lock = catalogPaths.readLock();
+                lock.lock();
+                try {
+                    refreshFolders();
+                    if (all) {
+                        targets = folders.values().stream().filter(Folder::explicit).filter(Folder::scanEnabled).toList();
+                    } else {
+                        targets = specific.stream().map(folders::get).filter(folder -> folder != null).toList();
+                    }
+                } finally {
+                    lock.unlock();
                 }
                 if (targets.isEmpty()) {
                     continue;
@@ -587,7 +666,15 @@ public final class LibraryScanner implements AutoCloseable {
                     }
                     FolderProgress progress = new FolderProgress(index, targets.size());
                     folderProgress = progress;
-                    scanFolderInternal(targets.get(index), progress);
+                    lock.lock();
+                    try {
+                        Folder current = folders.get(targets.get(index).id());
+                        if (current != null) {
+                            scanFolderInternal(current, progress);
+                        }
+                    } finally {
+                        lock.unlock();
+                    }
                     progress.finished = true;
                     publishState(true);
                     // Let the UI pick up this folder's photos before the next one starts.
@@ -1179,12 +1266,18 @@ public final class LibraryScanner implements AutoCloseable {
         }
         String key = PathUtil.key(file);
         ScheduledFuture<?> future = scheduler.schedule(() -> {
-            pendingEvents.remove(key);
-            if (Files.isRegularFile(file)) {
-                importFile(folderId, file, null);
-            } else {
-                library.deletePhoto(key);
-                notifyChanged(true);
+            var lock = catalogPaths.readLock();
+            lock.lock();
+            try {
+                pendingEvents.remove(key);
+                if (Files.isRegularFile(file)) {
+                    importFile(folderId, file, null);
+                } else {
+                    library.deletePhoto(key);
+                    notifyChanged(true);
+                }
+            } finally {
+                lock.unlock();
             }
         }, WATCH_DELAY_MS, TimeUnit.MILLISECONDS);
         ScheduledFuture<?> previous = pendingEvents.put(key, future);
@@ -1367,9 +1460,6 @@ public final class LibraryScanner implements AutoCloseable {
                     continue;
                 }
                 Path child = directory.resolve((Path) event.context());
-                if (event.kind() == StandardWatchEventKinds.ENTRY_CREATE && Files.isDirectory(child)) {
-                    registerTree(child);
-                }
                 scheduleWatchEvent(child);
             }
             if (!key.reset()) {
@@ -1385,8 +1475,14 @@ public final class LibraryScanner implements AutoCloseable {
         }
         String key = PathUtil.key(path);
         ScheduledFuture<?> future = scheduler.schedule(() -> {
-            pendingEvents.remove(key);
-            handleWatchEvent(path);
+            var lock = catalogPaths.readLock();
+            lock.lock();
+            try {
+                pendingEvents.remove(key);
+                handleWatchEvent(path);
+            } finally {
+                lock.unlock();
+            }
         }, WATCH_DELAY_MS, TimeUnit.MILLISECONDS);
         ScheduledFuture<?> previous = pendingEvents.put(key, future);
         if (previous != null) {
@@ -1415,7 +1511,7 @@ public final class LibraryScanner implements AutoCloseable {
         } else if (Files.isRegularFile(path)) {
             if (Archives.isArchive(path)) {
                 // The archive is a container: reindex it so added and removed entries follow the file.
-                if (ArchiveSettings.scanArchives()) {
+                if (ArchiveSettings.scanArchives() && !matchesRenamedArchive(path, key)) {
                     Path parent = path.getParent();
                     Folder parentFolder = parent == null ? folder : folderFor(parent).orElse(folder);
                     requestFolderScan(parentFolder.id());
@@ -1443,6 +1539,31 @@ public final class LibraryScanner implements AutoCloseable {
             if (deleted || removedPhotos > 0 || removedFolders > 0) {
                 notifyChanged(true);
             }
+        }
+    }
+
+    private void rememberRenamedArchive(Path target) {
+        try {
+            BasicFileAttributes attrs = Files.readAttributes(target, BasicFileAttributes.class);
+            String key = PathUtil.key(target);
+            renamedArchives.put(key, attrs);
+            scheduler.schedule(() -> renamedArchives.remove(key, attrs), 3 * WATCH_DELAY_MS, TimeUnit.MILLISECONDS);
+        } catch (IOException | java.util.concurrent.RejectedExecutionException ignored) {
+            // A missing file or a stopped watcher has no rename event to reconcile.
+        }
+    }
+
+    private boolean matchesRenamedArchive(Path path, String key) {
+        BasicFileAttributes renamed = renamedArchives.get(key);
+        if (renamed == null) {
+            return false;
+        }
+        try {
+            BasicFileAttributes current = Files.readAttributes(path, BasicFileAttributes.class);
+            return current.size() == renamed.size() && current.lastModifiedTime().equals(renamed.lastModifiedTime())
+                    && java.util.Objects.equals(current.fileKey(), renamed.fileKey());
+        } catch (IOException ignored) {
+            return false;
         }
     }
 

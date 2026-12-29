@@ -93,6 +93,14 @@ public final class SettingsBackup {
         if (Files.notExists(fileList.locate())) {
             fileList.reset();
         }
+        AppIconSettings appIcon = AppIconSettings.get();
+        if (Files.notExists(appIcon.locate())) {
+            appIcon.reset();
+        }
+        NushellSettings nushell = NushellSettings.get();
+        if (Files.notExists(nushell.locate())) {
+            nushell.reset();
+        }
         Preferences.reload();
     }
 

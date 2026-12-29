@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Set;
 
 import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -42,6 +43,7 @@ import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JLayeredPane;
+import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
@@ -73,10 +75,12 @@ import laevatain.preference.ThemeSettings;
 import laevatain.util.InspectorSupport;
 import laevatain.util.Language;
 import net.miginfocom.swing.MigLayout;
+import tuatha.de.danaan.AppIcon;
 import tuatha.de.danaan.action.ActionId;
 import tuatha.de.danaan.action.DanaanActions;
 import tuatha.de.danaan.launcher.LauncherWindow;
 import tuatha.de.danaan.setting.AiEditSettings;
+import tuatha.de.danaan.setting.AppIconSettings;
 import tuatha.de.danaan.setting.ConsoleSettings;
 import tuatha.de.danaan.setting.DanbooruSettings;
 import tuatha.de.danaan.setting.FileListSettings;
@@ -85,6 +89,7 @@ import tuatha.de.danaan.setting.GitSyncSettings;
 import tuatha.de.danaan.setting.LauncherSettings;
 import tuatha.de.danaan.setting.LibrarySettings;
 import tuatha.de.danaan.setting.NotificationSettings;
+import tuatha.de.danaan.setting.NushellSettings;
 import tuatha.de.danaan.setting.SettingsBackup;
 import tuatha.de.danaan.setting.WindowSettings;
 import tuatha.de.danaan.sync.GitSyncService;
@@ -115,6 +120,9 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
         void onThemeChanged();
 
+        default void onAppIconChanged() {
+        }
+
         void onManageFolders();
 
         /** Called when the user asks to inspect the Git synchronization history. */
@@ -135,6 +143,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     }
 
     private static final String APPEARANCE = "appearance";
+
+    private static final String NUSHELL = "nushell";
 
     private static final String FILES = "files";
 
@@ -201,6 +211,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         appearanceSection();
         fontSection();
         filesSection();
+        nushellSection();
         shortcutsSection();
         if (LauncherWindow.supported()) {
             launcherSection();
@@ -477,6 +488,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .keywords("theme", "selection", "filter", "brightness", "light", "dark");
         ConsoleSettings console = ConsoleSettings.get();
         List<ARXSettingsPane.Row> controls = new ArrayList<>(PreferenceControls.rows(Language.get()));
+        controls.add(appIconRow());
         controls.add(filterRow);
         controls.add(consoleBackgroundRow("Console background (light)", "Picture behind the terminal text in light themes.", "light", console.backgroundImageLight, console.backgroundOpacityLight, console.backgroundFitLight, console.backgroundPositionLight));
         controls.add(consoleBackgroundRow("Console background (dark)", "Picture behind the terminal text in dark themes.", "dark", console.backgroundImageDark, console.backgroundOpacityDark, console.backgroundFitDark, console.backgroundPositionDark));
@@ -516,6 +528,48 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         gridPanel.add(themeGrid, "growx, pushx");
         section.addContent(gridPanel, "theme", "themes", "colour", "color", "palette");
         showThemes();
+    }
+
+    private ARXSettingsPane.Row appIconRow() {
+        var preference = AppIconSettings.get().icon;
+        ARXComboBox<AppIcon> designs = new ARXComboBox<>(AppIcon.values());
+        designs.setFont(Theme.font(Font.PLAIN, 13));
+        designs.setPreferredSize(new Dimension(160, 30));
+        designs.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focused) {
+                super.getListCellRendererComponent(list, value, index, selected, focused);
+                if (value instanceof AppIcon design) {
+                    setText(I.translate(design.label()).get());
+                    setIcon(design.thumbnail(20));
+                }
+                return this;
+            }
+        });
+        ARXTextBinding.onChange(preference, ignored -> {
+            designs.setSelectedItem(AppIcon.current());
+            listener.onAppIconChanged();
+        });
+        designs.addActionListener(event -> {
+            if (designs.getSelectedItem() instanceof AppIcon chosen && chosen != AppIcon.current()) {
+                preference.set(chosen.id());
+            }
+        });
+        return ARXSettingsPane.row(ARXSettingsPane.Text.of("App icon"),
+                ARXSettingsPane.Text.of("Choose the icon shown in the window and taskbar."), designs)
+                .keywords("app", "icon", "logo", "taskbar", "window");
+    }
+
+    private void nushellSection() {
+        NushellSettings settings = NushellSettings.get();
+        List<ARXSettingsPane.Row> rows = new ArrayList<>(PreferenceControls.rows(settings, Set.of("customize")));
+        rows.add(NushellColorPicker.row(settings.promptColor));
+        rows.addAll(PreferenceControls.rows(settings, Set.of("promptBold")));
+        rows.add(NushellColorPicker.row(settings.inputColor));
+        rows.add(NushellColorPicker.row(settings.tableHeaderColor));
+        pane.addSection(NUSHELL, ARXSettingsPane.Text.of("Console"), ARXSettingsPane.Text
+                .of("Choose theme colors or custom colors for the prompt, input and table headings."), Icons.of("mdi:console"))
+                .addCard(rows);
     }
 
     /** Rebuilds the tile grid from the current scope (picks or all) and the brightness filter. */
@@ -802,7 +856,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     private void fontSection() {
         ThemeSettings settings = ThemeSettings.get();
         FileListSettings fileList = FileListSettings.get();
-        ARXComboBox<String> family = new ARXComboBox<>(Theme.availableFontFamilies());
+        ARXComboBox<String> family = new ARXComboBox<>(Theme.availableFontFamilies()).searchable("Search fonts");
         family.setSelectedItem(Theme.fontFamily());
         family.setFont(Theme.font(Font.PLAIN, 13));
         family.setMinimumSize(new Dimension(240, 30));
@@ -844,7 +898,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
         ConsoleSettings console = ConsoleSettings.get();
         List<String> consoleChoices = TerminalFonts.choices();
-        ARXComboBox<String> consoleFamily = new ARXComboBox<>(consoleChoices.toArray(String[]::new));
+        ARXComboBox<String> consoleFamily = new ARXComboBox<>(consoleChoices.toArray(String[]::new)).searchable("Search fonts");
         String consoleSaved = console.fontFamily.get();
         if (consoleSaved != null && !consoleSaved.isBlank() && !consoleChoices.contains(consoleSaved)) {
             // The saved face was uninstalled; fall back to the automatic choice.

@@ -10,10 +10,16 @@
 package tuatha.de.danaan.file.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Font;
 import java.awt.Point;
+import java.awt.event.MouseEvent;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -24,6 +30,8 @@ import java.util.function.Predicate;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import javax.swing.JComponent;
+import javax.swing.JLabel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
@@ -40,6 +48,7 @@ import com.formdev.flatlaf.FlatLightLaf;
 import laevatain.preference.Theme;
 import tuatha.de.danaan.file.FileBrowser.Entry;
 import tuatha.de.danaan.file.FileTabs;
+import tuatha.de.danaan.file.ui.FileManagerPanel.FileList;
 import tuatha.de.danaan.setting.FileTabsSettings;
 
 @EnabledOnOs(OS.WINDOWS)
@@ -238,6 +247,91 @@ class FileManagerScrollTest {
         JTable table = field(panel, "table");
         assertEquals(0, edt(table::getSelectedRow));
         assertEquals("one.txt", edt(() -> table.getValueAt(0, 1).toString()));
+    }
+
+    @Test
+    void hoverFollowsFileItemsAndKeepsTheSelectionColor() throws Exception {
+        var panel = open(folder("hover", 2));
+        edt(() -> {
+            JTable table = field(panel, "table");
+            table.setSize(500, 350);
+            table.setRowSelectionInterval(0, 0);
+            movePointer(table, MouseEvent.MOUSE_MOVED, 8, 2);
+            assertEquals(Theme.SELECTION, table.prepareRenderer(table.getCellRenderer(0, 1), 0, 1).getBackground());
+            movePointer(table, MouseEvent.MOUSE_MOVED, 8, table.getRowHeight() + 2);
+            for (int column = 0; column < table.getColumnCount(); column++) {
+                assertEquals(Theme.HOVER, table.prepareRenderer(table.getCellRenderer(1, column), 1, column).getBackground());
+            }
+            movePointer(table, MouseEvent.MOUSE_EXITED, -1, -1);
+            assertNotEquals(Theme.HOVER, table.prepareRenderer(table.getCellRenderer(1, 1), 1, 1).getBackground());
+
+            for (String name : List.of("contentList", "tileList")) {
+                FileList list = field(panel, name);
+                list.setSize(500, 350);
+                list.setSelectedIndex(0);
+                var selected = list.getCellBounds(0, 0);
+                movePointer(list, MouseEvent.MOUSE_MOVED, selected.x + 1, selected.y + 1);
+                assertEquals(Theme.SELECTION, list.getCellRenderer().getListCellRendererComponent(
+                        list, list.getModel().getElementAt(0), 0, true, false).getBackground());
+                var bounds = list.getCellBounds(1, 1);
+                movePointer(list, MouseEvent.MOUSE_MOVED, bounds.x + 1, bounds.y + 1);
+                assertEquals(Theme.HOVER, list.getCellRenderer().getListCellRendererComponent(
+                        list, list.getModel().getElementAt(1), 1, false, false).getBackground());
+                movePointer(list, MouseEvent.MOUSE_MOVED, 8, list.getHeight() - 1);
+                assertEquals(list.getBackground(), list.getCellRenderer().getListCellRendererComponent(
+                        list, list.getModel().getElementAt(1), 1, false, false).getBackground());
+            }
+            return null;
+        });
+    }
+
+    private static void movePointer(JComponent view, int event, int x, int y) {
+        view.dispatchEvent(new MouseEvent(view, event, System.currentTimeMillis(), 0, x, y, 0, false));
+    }
+
+    @Test
+    void fileNamesUseAFontThatCanDisplayJapaneseAndEmoji() throws Exception {
+        String name = "スーシェン☺😀.txt";
+        Font preferred = new Font("Noto Sans JP", Font.PLAIN, 12);
+        assumeTrue(preferred.canDisplay('ス') && preferred.canDisplayUpTo(name) >= 0);
+        assumeTrue(new Font(Font.DIALOG, Font.PLAIN, 12).canDisplayUpTo(name) < 0);
+        Path folder = Files.createDirectory(directory.resolve("emoji"));
+        Files.writeString(folder.resolve(name), "x");
+        var panel = open(folder);
+
+        edt(() -> {
+            JTable table = field(panel, "table");
+            table.setFont(preferred);
+            JLabel cell = (JLabel) table.prepareRenderer(table.getCellRenderer(0, 1), 0, 1);
+            assertEquals(name, cell.getText());
+            assertEquals(-1, cell.getFont().canDisplayUpTo(name));
+
+            for (String view : List.of("contentList", "tileList")) {
+                FileList list = field(panel, view);
+                list.setFont(preferred);
+                Component renderer = list.getCellRenderer().getListCellRendererComponent(
+                        list, list.getModel().getElementAt(0), 0, false, false);
+                JLabel label = labelWithText(renderer, name);
+                assertTrue(label != null, view);
+                assertEquals(-1, label.getFont().canDisplayUpTo(name), view);
+            }
+            return null;
+        });
+    }
+
+    private static JLabel labelWithText(Component component, String text) {
+        if (component instanceof JLabel label && text.equals(label.getText())) {
+            return label;
+        }
+        if (component instanceof Container container) {
+            for (Component child : container.getComponents()) {
+                JLabel label = labelWithText(child, text);
+                if (label != null) {
+                    return label;
+                }
+            }
+        }
+        return null;
     }
 
     private FileManagerPanel open(Path folder) throws Exception {

@@ -22,12 +22,15 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import javax.swing.SwingUtilities;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
+import laevatain.preference.Theme;
 import tuatha.de.danaan.terminal.GhosttyNative;
 import tuatha.de.danaan.terminal.GhosttyTerminal;
 import tuatha.de.danaan.terminal.TerminalFrame;
@@ -126,6 +129,44 @@ class GhosttyTerminalTest {
             vt.write("\033[?1004l".getBytes(UTF_8));
             vt.focus(false);
             assertEquals("\033[O\033[I", replies.toString(UTF_8));
+        }
+    }
+
+    @Test
+    void answersColorSchemeQueriesAndReportsChangesOnlyWhileSubscribed() throws Exception {
+        String previous = Theme.themeId();
+        ByteArrayOutputStream replies = new ByteArrayOutputStream();
+        SwingUtilities.invokeAndWait(() -> Theme.setDark(false));
+        try (GhosttyTerminal vt = new GhosttyTerminal(GhosttyNative.bindings(), new Size(40, 5, 9, 18), replies::writeBytes)) {
+            vt.write("\033[?996n".getBytes(UTF_8));
+            assertEquals("\033[?997;2n", replies.toString(UTF_8));
+            replies.reset();
+
+            SwingUtilities.invokeAndWait(() -> Theme.setDark(true));
+            vt.applyTheme();
+            assertEquals("", replies.toString(UTF_8));
+
+            vt.write("\033[?2031h\033[?996n".getBytes(UTF_8));
+            assertEquals("\033[?997;1n", replies.toString(UTF_8));
+            replies.reset();
+            vt.applyTheme();
+            assertEquals("", replies.toString(UTF_8));
+
+            SwingUtilities.invokeAndWait(() -> Theme.setDark(false));
+            vt.applyTheme();
+            assertEquals("\033[?997;2n", replies.toString(UTF_8));
+            replies.reset();
+            SwingUtilities.invokeAndWait(() -> Theme.setDark(true));
+            vt.applyTheme();
+            assertEquals("\033[?997;1n", replies.toString(UTF_8));
+            replies.reset();
+
+            vt.write("\033[?2031l".getBytes(UTF_8));
+            SwingUtilities.invokeAndWait(() -> Theme.setDark(false));
+            vt.applyTheme();
+            assertEquals("", replies.toString(UTF_8));
+        } finally {
+            SwingUtilities.invokeAndWait(() -> Theme.setTheme(previous));
         }
     }
 

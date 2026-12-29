@@ -34,13 +34,15 @@ final class GhosttyBindings {
 
     static final FunctionDescriptor DESKTOP_NOTIFICATION_CALLBACK = FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, ADDRESS);
 
+    static final FunctionDescriptor COLOR_SCHEME_CALLBACK = FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS, ADDRESS, ADDRESS);
+
     static final Linker LINKER = Linker.nativeLinker();
 
     private static final FunctionDescriptor CREATE = FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS);
     private static final FunctionDescriptor FREE = FunctionDescriptor.ofVoid(ADDRESS);
     private static final FunctionDescriptor GET = FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS);
     private static final FunctionDescriptor NEXT = FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS);
-    private static final FunctionDescriptor FOCUS_ENCODE = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG,
+    private static final FunctionDescriptor REPORT_ENCODE = FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG,
             ADDRESS);
 
     final MethodHandle terminalNew;
@@ -75,6 +77,7 @@ final class GhosttyBindings {
     final MethodHandle keyEventMods;
     final MethodHandle pasteEncode;
     final MethodHandle focusEncode;
+    final MethodHandle colorSchemeReportEncode;
 
     GhosttyBindings(Path library) {
         // The downcall handles hold the shared library's arena for the life of the bindings.
@@ -115,7 +118,8 @@ final class GhosttyBindings {
             keyEventMods = link(lookup, "key_event_set_mods", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_SHORT));
             pasteEncode = link(lookup, "paste_encode",
                     FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, JAVA_BOOLEAN, ADDRESS, JAVA_LONG, ADDRESS));
-            focusEncode = link(lookup, "focus_encode", FOCUS_ENCODE);
+            focusEncode = link(lookup, "focus_encode", REPORT_ENCODE);
+            colorSchemeReportEncode = link(lookup, "color_scheme_report_encode", REPORT_ENCODE);
         } catch (RuntimeException | Error e) {
             arena.close();
             throw e;

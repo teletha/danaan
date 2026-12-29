@@ -42,6 +42,7 @@ final class GhosttyTerminal implements AutoCloseable {
 
     // The option and data identifiers below are from the headers in the pinned 1.0.2 ZIP.
     private static final int WRITE_PTY = 2;
+    private static final int COLOR_SCHEME = 8;
     private static final int DEFAULT_FOREGROUND = 12;
     private static final int DEFAULT_BACKGROUND = 13;
     private static final int DEFAULT_CURSOR = 14;
@@ -51,6 +52,9 @@ final class GhosttyTerminal implements AutoCloseable {
     private static final int TERMINAL_MODE = 37;
     private static final short BRACKETED_PASTE = 2004;
     private static final int FOCUS_MODE = 1004;
+    private static final int COLOR_SCHEME_MODE = 2031;
+    private static final int COLOR_SCHEME_LIGHT = 0;
+    private static final int COLOR_SCHEME_DARK = 1;
 
     private static final int RENDER_COLUMNS = 1;
     private static final int RENDER_ROWS = 2;
@@ -76,11 +80,13 @@ final class GhosttyTerminal implements AutoCloseable {
     private static final int NOTIFICATION_TEXT_LIMIT = 64 * 1024;
     private static final MethodHandle PTY_REPLY = replyHandle();
     private static final MethodHandle DESKTOP_NOTIFICATION_CALLBACK = notificationHandle();
+    private static final MethodHandle COLOR_SCHEME_CALLBACK = colorSchemeHandle();
     private static final byte[] NO_MOUSE = new byte[0];
 
     private final GhosttyBindings api;
     private final Consumer<byte[]> replies;
     private final BiConsumer<String, String> notifications;
+    private final NushellColors nushell;
     private final Arena arena = Arena.ofConfined();
     private final MemorySegment pointer = arena.allocate(ADDRESS);
     private final MemorySegment number = arena.allocate(JAVA_LONG);
@@ -97,8 +103,8 @@ final class GhosttyTerminal implements AutoCloseable {
     private final MemorySegment codepoints = arena.allocate(JAVA_INT, GRAPHEME_CAPACITY);
     private final MemorySegment graphemes = arena.allocate(24, 8);
     private final MemorySegment mode = arena.allocate(4, 2);
-    private final MemorySegment focusBytes = arena.allocate(8);
-    private final MemorySegment focusWritten = arena.allocate(JAVA_LONG);
+    private final MemorySegment reportBytes = arena.allocate(16);
+    private final MemorySegment reportWritten = arena.allocate(JAVA_LONG);
 
     private MemorySegment terminal = NULL;
     private MemorySegment render = NULL;
@@ -112,6 +118,8 @@ final class GhosttyTerminal implements AutoCloseable {
     private boolean focusKnown;
     private boolean focusGained;
     private boolean focusReporting;
+    private int colorScheme = COLOR_SCHEME_LIGHT;
+    private NushellColors.Styles nushellStyles;
 
     GhosttyTerminal(GhosttyBindings api, Size size, Consumer<byte[]> replies) {
         this(api, size, replies, (title, body) -> {
@@ -120,9 +128,15 @@ final class GhosttyTerminal implements AutoCloseable {
 
     GhosttyTerminal(GhosttyBindings api, Size size, Consumer<byte[]> replies,
             BiConsumer<String, String> notifications) {
+        this(api, size, replies, notifications, null);
+    }
+
+    GhosttyTerminal(GhosttyBindings api, Size size, Consumer<byte[]> replies,
+            BiConsumer<String, String> notifications, NushellColors nushell) {
         this.api = api;
         this.replies = replies;
         this.notifications = notifications;
+        this.nushell = nushell;
         try {
             check("terminal_new", (int) api.terminalNew.invokeExact(NULL, pointer, (short) size.columns(), (short) size.rows()));
             terminal = pointer.get(ADDRESS, 0);
@@ -133,6 +147,8 @@ final class GhosttyTerminal implements AutoCloseable {
             keyEvent = create("key_event_new", api.keyEventNew);
             check("key_event_set_action", (int) api.keyEventAction.invokeExact(keyEvent, 1)); // press
             set(WRITE_PTY, GhosttyBindings.LINKER.upcallStub(PTY_REPLY.bindTo(this), GhosttyBindings.WRITE_PTY_CALLBACK, arena));
+            set(COLOR_SCHEME, GhosttyBindings.LINKER.upcallStub(COLOR_SCHEME_CALLBACK.bindTo(this),
+                    GhosttyBindings.COLOR_SCHEME_CALLBACK, arena));
             notificationStub = GhosttyBindings.LINKER.upcallStub(DESKTOP_NOTIFICATION_CALLBACK.bindTo(this),
                     GhosttyBindings.DESKTOP_NOTIFICATION_CALLBACK, arena);
             int desktopNotification = query(api.terminalSet, terminal, DESKTOP_NOTIFICATION, notificationStub);
@@ -210,12 +226,15 @@ final class GhosttyTerminal implements AutoCloseable {
     }
 
     private void sendFocus() throws Throwable {
-        focusWritten.set(JAVA_LONG, 0, 0);
-        check("focus_encode", (int) api.focusEncode.invokeExact(focusGained ? 0 : 1, focusBytes,
-                focusBytes.byteSize(), focusWritten));
-        long written = focusWritten.get(JAVA_LONG, 0);
+        sendReport("focus_encode", api.focusEncode, focusGained ? 0 : 1);
+    }
+
+    private void sendReport(String operation, MethodHandle encoder, int value) throws Throwable {
+        reportWritten.set(JAVA_LONG, 0, 0);
+        check(operation, (int) encoder.invokeExact(value, reportBytes, reportBytes.byteSize(), reportWritten));
+        long written = reportWritten.get(JAVA_LONG, 0);
         if (written > 0) {
-            replies.accept(focusBytes.asSlice(0, written).toArray(JAVA_BYTE));
+            replies.accept(reportBytes.asSlice(0, written).toArray(JAVA_BYTE));
         }
     }
 
@@ -229,16 +248,26 @@ final class GhosttyTerminal implements AutoCloseable {
         }
     }
 
-    /** Replaces the default colours and the 256-colour palette with the active ToyBox theme. */
+    /** Applies the palette before reporting a light/dark change to subscribed programs. */
     void applyTheme() {
         try {
             TerminalPalette theme = TerminalPalette.current();
+            if (nushell != null) {
+                nushellStyles = nushell.styles(theme);
+            }
             setColor(DEFAULT_FOREGROUND, theme.foreground());
             setColor(DEFAULT_BACKGROUND, theme.background());
             setColor(DEFAULT_CURSOR, theme.cursor());
             byte[] colors = theme.colors();
             MemorySegment.copy(MemorySegment.ofArray(colors), 0, palette, 0, colors.length);
             check("color_palette", (int) api.terminalSet.invokeExact(terminal, COLOR_PALETTE, palette));
+            int nextScheme = theme.dark() ? COLOR_SCHEME_DARK : COLOR_SCHEME_LIGHT;
+            if (nextScheme != colorScheme) {
+                colorScheme = nextScheme;
+                if (modeEnabled(COLOR_SCHEME_MODE)) {
+                    sendReport("color_scheme_report_encode", api.colorSchemeReportEncode, colorScheme);
+                }
+            }
         } catch (Throwable e) {
             throw unchecked(e);
         }
@@ -422,6 +451,13 @@ final class GhosttyTerminal implements AutoCloseable {
         int bg = cellColor(CELL_BACKGROUND, blank.background());
         check("row_cells_style", query(api.cellsGet, cells, CELL_STYLE, style));
         int flags = Short.toUnsignedInt(style.get(JAVA_SHORT, 12));
+        if (nushellStyles != null) {
+            if (nushellStyles.isPrompt(fg) && nushellStyles.promptBold()) {
+                flags |= BOLD;
+            }
+            fg = nushellStyles.color(fg);
+            bg = nushellStyles.color(bg);
+        }
         if ((flags & INVERSE) != 0) {
             int oldForeground = fg;
             fg = bg;
@@ -582,6 +618,16 @@ final class GhosttyTerminal implements AutoCloseable {
         }
     }
 
+    private boolean colorScheme(MemorySegment ignoredTerminal, MemorySegment ignoredUserdata, MemorySegment out) {
+        try {
+            out.reinterpret(JAVA_INT.byteSize()).set(JAVA_INT, 0, colorScheme);
+            return true;
+        } catch (Throwable e) {
+            replyFailure = e;
+            return false;
+        }
+    }
+
     /** Copies one GhosttyString field out of a borrowed native struct. */
     private static String text(MemorySegment struct, long offset) {
         MemorySegment pointer = struct.get(ADDRESS, offset);
@@ -615,6 +661,15 @@ final class GhosttyTerminal implements AutoCloseable {
         try {
             return MethodHandles.lookup().findVirtual(GhosttyTerminal.class, "notification",
                     MethodType.methodType(void.class, MemorySegment.class, MemorySegment.class, MemorySegment.class));
+        } catch (ReflectiveOperationException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    private static MethodHandle colorSchemeHandle() {
+        try {
+            return MethodHandles.lookup().findVirtual(GhosttyTerminal.class, "colorScheme",
+                    MethodType.methodType(boolean.class, MemorySegment.class, MemorySegment.class, MemorySegment.class));
         } catch (ReflectiveOperationException e) {
             throw new ExceptionInInitializerError(e);
         }

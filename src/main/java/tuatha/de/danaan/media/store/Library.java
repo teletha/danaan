@@ -35,6 +35,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 
+import tuatha.de.danaan.file.FileRename;
 import tuatha.de.danaan.media.Folder;
 import tuatha.de.danaan.media.LibraryStats;
 import tuatha.de.danaan.media.Photo;
@@ -489,6 +490,105 @@ public final class Library implements AutoCloseable {
         String key = PathUtil.key(normalized);
         Folder existing = findFolderByKey(key);
         return existing != null ? existing : register(normalized, key, false);
+    }
+
+    /**
+     * Applies a file manager rename and carries the same catalog IDs to their new paths. Stage
+     * keys inside the transaction so a batch can swap names without hitting the unique indexes.
+     */
+    public synchronized boolean renamePaths(List<FileRename.Change> changes) throws IOException {
+        assertOffUiThread();
+        List<FileRename.Change> normalized = changes.stream().map(change -> new FileRename.Change(
+                PathUtil.normalize(change.source()), PathUtil.normalize(change.target()))).toList();
+        if (normalized.isEmpty()) {
+            return false;
+        }
+        String temporary = "rename:" + UUID.randomUUID() + ":";
+        boolean moved = false;
+        try {
+            connection.setAutoCommit(false);
+            int updated = stageRenameKeys(normalized, temporary, "folders") + stageRenameKeys(normalized, temporary, "photos");
+            if (updated > 0) {
+                finishRenamePaths(normalized, temporary);
+            }
+            FileRename.apply(normalized);
+            moved = true;
+            connection.commit();
+            return updated > 0;
+        } catch (IOException | RuntimeException e) {
+            rollback();
+            throw e;
+        } catch (SQLException e) {
+            rollback();
+            IOException failure = new IOException("ライブラリのパスを更新できませんでした", e);
+            if (moved) {
+                try {
+                    FileRename.apply(normalized.stream()
+                            .map(change -> new FileRename.Change(change.target(), change.source())).toList());
+                } catch (IOException | RuntimeException restore) {
+                    failure.addSuppressed(restore);
+                }
+            }
+            throw failure;
+        } finally {
+            autoCommit(true);
+        }
+    }
+
+    private int stageRenameKeys(List<FileRename.Change> changes, String temporary, String table) throws SQLException {
+        int updated = 0;
+        try (PreparedStatement stage = connection.prepareStatement(
+                "UPDATE " + table + " SET path_key = ? || path_key WHERE path_key = ? OR (path_key >= ? AND path_key < ?)")) {
+            stage.setString(1, temporary);
+            for (FileRename.Change change : changes) {
+                bindPathRange(stage, 2, PathUtil.key(change.source()));
+                updated += stage.executeUpdate();
+            }
+        }
+        return updated;
+    }
+
+    private void finishRenamePaths(List<FileRename.Change> changes, String temporary) throws SQLException {
+        try (PreparedStatement folder = connection.prepareStatement("""
+                UPDATE folders SET path = ?1 || substr(path, length(?2) + 1),
+                    path_key = ?3 || substr(path_key, length(?4) + 1),
+                    name = CASE WHEN path_key = ?4 AND name = ?7 THEN ?8 ELSE name END
+                WHERE path_key = ?4 OR (path_key >= ?5 AND path_key < ?6)
+                """);
+                PreparedStatement photo = connection.prepareStatement("""
+                UPDATE photos SET path = ?1 || substr(path, length(?2) + 1),
+                    path_key = ?3 || substr(path_key, length(?4) + 1),
+                    file_name = CASE WHEN path_key = ?4 THEN ?7 ELSE file_name END,
+                    extension = CASE WHEN path_key = ?4 THEN ?8 ELSE extension END,
+                    archive_path = ?3 || substr(archive_path, length(?9) + 1)
+                WHERE path_key = ?4 OR (path_key >= ?5 AND path_key < ?6)
+                """)) {
+            for (FileRename.Change change : changes) {
+                Path source = change.source();
+                Path target = change.target();
+                String sourceKey = PathUtil.key(source);
+                for (PreparedStatement update : List.of(folder, photo)) {
+                    update.setString(1, target.toString());
+                    update.setString(2, source.toString());
+                    update.setString(3, PathUtil.key(target));
+                    bindPathRange(update, 4, temporary + sourceKey);
+                }
+                folder.setString(7, Archives.displayName(source));
+                folder.setString(8, Archives.displayName(target));
+                folder.executeUpdate();
+                photo.setString(7, target.getFileName().toString());
+                photo.setString(8, PathUtil.extension(target));
+                photo.setString(9, sourceKey);
+                photo.executeUpdate();
+            }
+        }
+    }
+
+    private static void bindPathRange(PreparedStatement statement, int index, String key) throws SQLException {
+        String prefix = PathUtil.prefix(key);
+        statement.setString(index, key);
+        statement.setString(index + 1, prefix);
+        statement.setString(index + 2, upperBound(prefix));
     }
 
     private String folderPath(long folderId) {

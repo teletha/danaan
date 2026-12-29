@@ -18,7 +18,7 @@ import laevatain.preference.Theme;
  * entries are what a shell such as Nushell selects by name; the rest are the conventional colour
  * cube and greyscale ramp so 256-colour output still has the expected shape.
  */
-final class TerminalPalette {
+public final class TerminalPalette {
 
     static final int SIZE = 256;
 
@@ -30,6 +30,8 @@ final class TerminalPalette {
 
     private final int cursor;
 
+    private final boolean dark = Theme.isDark();
+
     private TerminalPalette() {
         Color background = Theme.BACKGROUND;
         Color foreground = Theme.TEXT;
@@ -38,11 +40,11 @@ final class TerminalPalette {
         Color gold = Theme.GOLD;
         Color muted = Theme.MUTED;
         Color faint = Theme.FAINT;
-        Color green = new Color(Theme.isDark() ? 0x8FD6A0 : 0x2F7D4F);
-        Color magenta = new Color(Theme.isDark() ? 0xD3A6F5 : 0x8B3FA6);
-        Color cyan = new Color(Theme.isDark() ? 0x7FD4CD : 0x0F7C86);
+        Color green = new Color(dark ? 0x8FD6A0 : 0x2F7D4F);
+        Color magenta = new Color(dark ? 0xD3A6F5 : 0x8B3FA6);
+        Color cyan = new Color(dark ? 0x7FD4CD : 0x0F7C86);
 
-        if (Theme.isDark()) {
+        if (dark) {
             set(0, Theme.mix(background, foreground, 0.14));
             set(1, danger);
             set(2, green);
@@ -90,6 +92,20 @@ final class TerminalPalette {
         return new TerminalPalette();
     }
 
+    /** Resolves a palette sample for settings previews; -1 selects the default text color. */
+    public static Color previewColor(int index) {
+        return new Color(current().rgb(index));
+    }
+
+    int rgb(int index) {
+        if (index < 0) {
+            return foreground;
+        }
+        int offset = index * 3;
+        return Byte.toUnsignedInt(colors[offset]) << 16 | Byte.toUnsignedInt(colors[offset + 1]) << 8
+                | Byte.toUnsignedInt(colors[offset + 2]);
+    }
+
     /** The three bytes of one RGB entry, packed as 0xRRGGBB. */
     int foreground() {
         return foreground;
@@ -101,6 +117,10 @@ final class TerminalPalette {
 
     int cursor() {
         return cursor;
+    }
+
+    boolean dark() {
+        return dark;
     }
 
     /** The 256 RGB triples expected by the terminal's palette option. */

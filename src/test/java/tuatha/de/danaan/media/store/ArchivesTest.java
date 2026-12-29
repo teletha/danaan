@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import psychopath.Locator;
+import tuatha.de.danaan.file.FileRename.Change;
 import tuatha.de.danaan.media.Folder;
 import tuatha.de.danaan.media.PhotoFilter;
 import tuatha.de.danaan.media.scan.LibraryScanner;
@@ -113,6 +114,18 @@ class ArchivesTest {
                 scanner.scanAll();
                 assertTrue(scanner.awaitIdle(Duration.ofSeconds(30)));
                 assertEquals(3, library.folders().size());
+
+                String entry = "a.jpg";
+                var before = library.photo(Archives.entryPath(first, entry));
+                library.setFavorite(before.id(), true);
+                Path renamed = first.resolveSibling("renamed.zip");
+                scanner.renameFiles(List.of(new Change(first, renamed)));
+                var after = library.photo(Archives.entryPath(renamed, entry));
+                assertEquals(before.id(), after.id());
+                assertEquals(before.folderId(), after.folderId());
+                assertEquals(renamed, after.origin());
+                assertTrue(after.favorite());
+                assertTrue(Archives.read(after.origin(), after.archiveType(), entry).length > 0);
             }
         } finally {
             ArchiveSettings.scanArchives(original);

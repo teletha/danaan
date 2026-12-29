@@ -111,6 +111,7 @@ import tuatha.de.danaan.action.ActionId;
 import tuatha.de.danaan.action.ActionSurface;
 import tuatha.de.danaan.file.FileBrowser;
 import tuatha.de.danaan.file.FileOperations;
+import tuatha.de.danaan.file.FileRename;
 import tuatha.de.danaan.file.ui.FileManagerPanel;
 import tuatha.de.danaan.launcher.LauncherWindow;
 import tuatha.de.danaan.media.DanbooruImporter;
@@ -451,6 +452,11 @@ public final class MainWindow extends JFrame {
             }
 
             @Override
+            public void onAppIconChanged() {
+                activityWorkspace.updateWindowIcons();
+            }
+
+            @Override
             public void onManageFolders() {
                 openScanFolders(activityWindow(settingsPanel));
             }
@@ -477,6 +483,11 @@ public final class MainWindow extends JFrame {
                 consolePanel.ensureOpen();
                 consolePanel.open(directory);
                 switchPane("console");
+            }
+
+            @Override
+            public void renameFiles(List<FileRename.Change> changes) throws IOException {
+                scanner.renameFiles(changes);
             }
         });
         fileManager.setDividerLocation(sidebarDivider);
@@ -507,6 +518,7 @@ public final class MainWindow extends JFrame {
                 .applicationMenu(this::toyboxMenu)
                 .defaultTitle("ToyBox")
                 .defaultActivity("viewer")
+                .mainWindowIcons(AppIcon::applicationImages)
                 .defaultWindowIcons(AppIcon::applicationImages);
         activityWorkspace.addIcon("files", "mdi:folder", "ファイル", fileManager);
         activityWorkspace.addIcon("console", "mdi:console", "コンソール", consolePanel);
@@ -545,6 +557,9 @@ public final class MainWindow extends JFrame {
 
     /** Called by the workspace after an activity becomes visible. */
     private void showActivity(String id) {
+        if ("files".equals(id)) {
+            fileManager.focusFileView();
+        }
         if ("console".equals(id)) {
             consolePanel.ensureOpen();
         }

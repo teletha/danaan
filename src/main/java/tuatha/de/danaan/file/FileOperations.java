@@ -368,10 +368,19 @@ public final class FileOperations {
 
     /** Creates a cancellable rename task. */
     public Task<Void> renameTask(List<FileRename.Change> changes) {
+        return renameTask(changes, FileRename::apply);
+    }
+
+    @FunctionalInterface
+    public interface RenameOperation {
+        void rename(List<FileRename.Change> changes) throws IOException;
+    }
+
+    public Task<Void> renameTask(List<FileRename.Change> changes, RenameOperation operation) {
         List<FileRename.Change> requested = List.copyOf(changes);
         return Task.of("名前を変更", context -> {
             context.checkCancelled();
-            FileRename.apply(requested);
+            operation.rename(requested);
             context.progress(requested.size(), Math.max(1, requested.size()), "名前を変更しました");
             return null;
         });

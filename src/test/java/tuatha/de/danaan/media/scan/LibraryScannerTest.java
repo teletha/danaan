@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
@@ -23,11 +24,13 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 
 import javax.imageio.ImageIO;
 
 import imagify.Imagify;
+import tuatha.de.danaan.file.FileRename.Change;
 import tuatha.de.danaan.media.Folder;
 import tuatha.de.danaan.media.Photo;
 import tuatha.de.danaan.media.PhotoFilter;
@@ -211,6 +214,95 @@ class LibraryScannerTest {
 
             image(root.resolve("added-later.png"), 50, 40, Color.MAGENTA);
             assertTrue(waitFor(() -> library.photos(PhotoFilter.all()).size() == 2, Duration.ofSeconds(15)), "watch event did not import the new file");
+        }
+    }
+
+    @Test
+    void fileManagerFolderRenameKeepsCatalogMetadataAndWatchesTheNewPath() throws Exception {
+        Path root = Files.createDirectories(temp.resolve("watched"));
+        Path original = Files.createDirectories(root.resolve("写真☺").resolve("nested"));
+        Path photo = image(original.resolve("favorite.png"), 40, 30, Color.ORANGE);
+        Path renamed = root.resolve("名前変更😀");
+
+        try (Library library = new Library(temp.resolve("library.db")); LibraryScanner scanner = new LibraryScanner(library)) {
+            scanner.start(true, false);
+            long rootId = scanner.addFolder(root).id();
+            assertTrue(scanner.awaitIdle(Duration.ofSeconds(30)));
+            Photo before = library.photo(photo);
+            library.setFavorite(before.id(), true);
+            library.setCaption(before.id(), "keep");
+            library.setRating(before.id(), 4);
+            library.setFolderTags(before.folderId(), List.of("saved tag"));
+            byte[] thumbnail = library.thumbnail(before.id()).orElseThrow().data();
+
+            AtomicBoolean scanned = new AtomicBoolean();
+            scanner.addListener(new LibraryScanner.Listener() {
+                @Override
+                public void onStateChanged(LibraryScanner.State state) {
+                    if (state.scanning()) {
+                        scanned.set(true);
+                    }
+                }
+            });
+            scanner.renameFiles(List.of(new Change(original.getParent(), renamed)));
+            Path newFolder = renamed.resolve("nested");
+            Path newPhoto = newFolder.resolve(photo.getFileName());
+            assertNull(library.photo(photo));
+            Photo after = library.photo(newPhoto);
+            assertEquals(before.id(), after.id());
+            assertEquals(before.folderId(), after.folderId());
+            assertTrue(after.favorite());
+            assertEquals("keep", after.caption());
+            assertEquals(4, after.rating());
+            assertArrayEquals(thumbnail, library.thumbnail(after.id()).orElseThrow().data());
+            assertEquals(List.of("saved tag"), library.folder(after.folderId()).orElseThrow().tags());
+
+            Path added = image(newFolder.resolve("added.png"), 40, 30, Color.BLUE);
+            assertTrue(waitFor(() -> library.photo(added) != null, Duration.ofSeconds(15)));
+            assertTrue(scanner.awaitIdle(Duration.ofSeconds(15)));
+            assertFalse(scanned.get(), "the watcher launched a scan for the rename");
+
+            Path newRoot = root.resolveSibling("registered-again");
+            scanner.renameFiles(List.of(new Change(root, newRoot)));
+            assertEquals(newRoot, library.folder(rootId).orElseThrow().path());
+            assertEquals(before.id(), library.photo(newRoot.resolve(root.relativize(newPhoto))).id());
+            Path addedAfterRootRename = image(newRoot.resolve("another.png"), 40, 30, Color.GREEN);
+            assertTrue(waitFor(() -> library.photo(addedAfterRootRename) != null, Duration.ofSeconds(15)));
+            assertFalse(scanned.get());
+        }
+    }
+
+    @Test
+    void fileManagerRenameCanSwapPathsAndRollsBackTheCatalogIfTheFileMoveFails() throws Exception {
+        Path root = Files.createDirectories(temp.resolve("watched"));
+        Path first = image(root.resolve("first.png"), 40, 30, Color.RED);
+        Path second = image(root.resolve("second.png"), 40, 30, Color.BLUE);
+        Path occupied = Files.writeString(root.resolve("occupied.txt"), "occupied");
+
+        try (Library library = new Library(temp.resolve("library.db")); LibraryScanner scanner = new LibraryScanner(library)) {
+            scanner.start(false, false);
+            scanner.addFolder(root);
+            assertTrue(scanner.awaitIdle(Duration.ofSeconds(30)));
+            long firstId = library.photo(first).id();
+            long secondId = library.photo(second).id();
+            library.setFavorite(firstId, true);
+
+            assertThrows(IOException.class, () -> scanner.renameFiles(List.of(new Change(first, occupied))));
+            assertEquals(firstId, library.photo(first).id());
+            assertTrue(library.photo(first).favorite());
+            assertTrue(Files.exists(first));
+            assertNull(library.photo(occupied));
+
+            scanner.renameFiles(List.of(new Change(first, second), new Change(second, first)));
+            assertEquals(firstId, library.photo(second).id());
+            assertTrue(library.photo(second).favorite());
+            assertEquals(secondId, library.photo(first).id());
+            assertFalse(library.photo(first).favorite());
+
+            Path uppercase = second.resolveSibling("Second.png");
+            scanner.renameFiles(List.of(new Change(second, uppercase)));
+            assertEquals("Second.png", library.photo(firstId).orElseThrow().fileName());
+            assertTrue(library.photo(uppercase).favorite());
         }
     }
 

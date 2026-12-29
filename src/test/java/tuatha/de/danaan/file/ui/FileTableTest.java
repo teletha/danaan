@@ -11,6 +11,7 @@ package tuatha.de.danaan.file.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import javax.swing.JScrollPane;
@@ -30,6 +31,7 @@ class FileTableTest {
     void onlyNameExpandsAndFixedColumnsFitTheirText() throws Exception {
         onFlatLaf(() -> {
             FileTable table = table("1024.0 MB");
+            assertNull(table.getTableHeader());
             table.fitColumns(0);
             table.setSize(480, 160);
             table.doLayout();
@@ -65,7 +67,6 @@ class FileTableTest {
             assertEquals(size, width(table, 2));
 
             table.setFont(table.getFont().deriveFont(30f));
-            table.getTableHeader().setFont(table.getFont());
             table.fitColumns(Long.MAX_VALUE);
             assertTrue(width(table, 3) > date);
             assertFits(table, 2);

@@ -15,27 +15,60 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import javax.swing.Icon;
+
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 
-/**
- * The application icon: a small four-blade pinwheel held inside a rounded square. It is the
- * fallback window icon while no activity is docked, and the icon a window starts with before its
- * activity glyph is applied. The vector source stays crisp at every native size.
- */
-public final class AppIcon {
+import tuatha.de.danaan.setting.AppIconSettings;
 
-    private static final String ICON_PATH = "icons/app/square.svg";
+/** The bundled ToyBox application icons, rendered from SVG at each native window icon size. */
+public enum AppIcon {
+    PINWHEEL("pinwheel", "Pinwheel"),
+    APERTURE("aperture", "Aperture"),
+    TILES("tiles", "Tiles"),
+    FILM("film", "Film"),
+    SQUARE("square", "Flower");
 
     /** Native variants supplied to the window manager, smallest first. */
     private static final int[] SIZES = {16, 20, 32, 48, 128};
 
-    private static final Map<Integer, FlatSVGIcon> icons = new ConcurrentHashMap<>();
+    private final String id;
+    private final String label;
+    private final Map<Integer, FlatSVGIcon> icons = new ConcurrentHashMap<>();
 
-    private AppIcon() {
+    AppIcon(String id, String label) {
+        this.id = id;
+        this.label = label;
     }
 
     /** Native-sized application images, smallest first. */
     public static List<Image> applicationImages() {
+        return current().images();
+    }
+
+    public static AppIcon current() {
+        String stored = AppIconSettings.get().icon.get();
+        for (AppIcon design : values()) {
+            if (design.id.equals(stored)) {
+                return design;
+            }
+        }
+        return SQUARE;
+    }
+
+    public String id() {
+        return id;
+    }
+
+    public String label() {
+        return label;
+    }
+
+    public Icon thumbnail(int size) {
+        return svg(size);
+    }
+
+    private List<Image> images() {
         List<Image> images = new ArrayList<>(SIZES.length);
         for (int size : SIZES) {
             images.add(svg(size).getImage());
@@ -43,7 +76,7 @@ public final class AppIcon {
         return images;
     }
 
-    private static FlatSVGIcon svg(int size) {
-        return icons.computeIfAbsent(size, value -> new FlatSVGIcon(ICON_PATH, value, value));
+    private FlatSVGIcon svg(int size) {
+        return icons.computeIfAbsent(size, value -> new FlatSVGIcon("icons/app/" + id + ".svg", value, value));
     }
 }

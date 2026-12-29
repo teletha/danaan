@@ -355,7 +355,7 @@ public final class FileRename {
     }
 
     /** Revalidates and stages the batch so names can be swapped and case-only changes work. */
-    static void apply(List<Change> changes) throws IOException {
+    public static void apply(List<Change> changes) throws IOException {
         if (changes.isEmpty()) {
             return;
         }

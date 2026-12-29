@@ -13,6 +13,7 @@ import static java.nio.file.StandardWatchEventKinds.*;
 import static tuatha.de.danaan.action.DanaanActions.*;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Cursor;
@@ -57,7 +58,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
+import java.util.function.ToIntFunction;
 
 import javax.swing.Box;
 import javax.swing.DefaultListModel;
@@ -89,7 +92,6 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.TransferHandler;
-import javax.swing.UIManager;
 import javax.swing.filechooser.FileSystemView;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -162,6 +164,11 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
         /** Opens a terminal in a real filesystem directory. */
         default void openTerminal(Path directory) {
+        }
+
+        /** Applies a rename from the file operation thread. */
+        default void renameFiles(List<FileRename.Change> changes) throws IOException {
+            FileRename.apply(changes);
         }
     }
 
@@ -330,6 +337,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         layout(new MigLayout("insets 0, hideMode 3")).background(Theme.BACKGROUND);
         listScroll.background(Theme.BACKGROUND);
         listScroll.setBorder(javax.swing.BorderFactory.createEmptyBorder());
+        listScroll.getViewport().addChangeListener(event -> clearFileHover());
         split = new ARXSplitPane(JSplitPane.HORIZONTAL_SPLIT, tabPane(), filePane())
                 .lineDivider().background(Theme.BACKGROUND).dividerSize(5)
                 .resizeWeight(0.0).continuousLayout(true).border(null);
@@ -342,6 +350,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         folderRefresh.setRepeats(false);
         addHierarchyListener(event -> {
             if ((event.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0) {
+                if (!isShowing()) {
+                    clearFileHover();
+                }
                 updateFolderWatch();
             }
         });
@@ -530,10 +541,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         tabList.setDropTarget(row);
     }
 
-    /**
-     * Bound to the window so the keys work whichever child has focus, but guarded by visibility so
-     * the shortcuts stay confined to the file manager card of the main window.
-     */
+    /** Keeps the file manager's shortcuts out of text entry, menus, and confirmation dialogs. */
     private boolean shortcutsActive() {
         Component focus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
         return isShowing() && !(focus instanceof JTextComponent) && !table.isEditing()
@@ -817,15 +825,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         noMatches.add(noMatchLabel, BorderLayout.CENTER);
         applyListSettings();
         table.setShowGrid(false);
-        table.getTableHeader().setBackground(Theme.SURFACE);
-        table.getTableHeader().putClientProperty(FlatClientProperties.STYLE,
-                "separatorColor: #00000000; bottomSeparatorColor: #00000000");
         table.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         table.setSelectionBackground(Theme.SELECTION);
         table.setSelectionForeground(Theme.TEXT);
         table.setRowSorter(sorter);
-        table.getColumnModel().getColumn(0).setCellRenderer(new IconRenderer());
-        table.getTableHeader().setResizingAllowed(false);
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
@@ -879,7 +882,6 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         contentList.setBackground(Theme.BACKGROUND);
         tileList.setBackground(Theme.BACKGROUND);
         table.setFont(font);
-        table.getTableHeader().setFont(font);
         table.setRowHeight(rowHeight);
         table.fitColumns(largestListedFile);
         updateHorizontalScrollPolicy();
@@ -890,7 +892,6 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         tileList.setFixedCellHeight(TileRenderer.cellHeight(tileList, font));
         table.revalidate();
         table.repaint();
-        table.getTableHeader().repaint();
         contentList.repaint();
         tileList.repaint();
     }
@@ -921,11 +922,16 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         case CONTENT -> contentList;
         case TILES -> tileList;
         };
-        if (listScroll.getViewport().getView() != target) {
+        Component previous = listScroll.getViewport().getView();
+        if (previous != target) {
+            boolean restoreFocus = previous != null && previous.isFocusOwner();
             listScroll.setViewportView(target);
             if (home) {
                 // The home page has no text entry, so a leftover IME must not compose its keys.
                 Ime.disable(homePanel);
+            }
+            if (restoreFocus) {
+                focusFileView();
             }
         }
         updateHorizontalScrollPolicy();
@@ -981,11 +987,15 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private void clearSearch() {
         search.setText("");
-        focusActiveList();
+        focusFileView();
     }
 
-    private void focusActiveList() {
-        (view == View.DETAILS ? table : activeList()).requestFocusInWindow();
+    /** Gives the displayed file view keyboard focus when the activity is shown. */
+    public void focusFileView() {
+        Component visibleView = listScroll.getViewport().getView();
+        if (visibleView != null) {
+            visibleView.requestFocusInWindow();
+        }
     }
 
     private static int compare(FileBrowser.Entry left, FileBrowser.Entry right, int column) {
@@ -1349,7 +1359,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         lastTabLocation = location;
         updateFolderWatch();
         if (focusFiles) {
-            listScroll.getViewport().getView().requestFocusInWindow();
+            focusFileView();
         }
     }
 
@@ -1623,7 +1633,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
         List<FileRename.Change> changes = RenameDialog.show(this, items);
         if (!changes.isEmpty()) {
-            startFileTask(operations.renameTask(changes), I.translate("Rename").get());
+            startFileTask(operations.renameTask(changes, listener::renameFiles), I.translate("Rename").get());
         }
     }
 
@@ -2692,8 +2702,78 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         return DATE.format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()));
     }
 
+    private void clearFileHover() {
+        table.hover.clear();
+        contentList.hover.clear();
+        tileList.hover.clear();
+    }
+
+    /** Tracks the pointed-at item and repaints only the old and new item bounds. */
+    private static final class FileItemHover extends MouseAdapter {
+        private final JComponent view;
+        private final ToIntFunction<Point> indexAt;
+        private final IntFunction<Rectangle> itemBounds;
+        private int index = -1;
+
+        FileItemHover(JComponent view, ToIntFunction<Point> indexAt, IntFunction<Rectangle> itemBounds) {
+            this.view = view;
+            this.indexAt = indexAt;
+            this.itemBounds = itemBounds;
+            view.addMouseListener(this);
+            view.addMouseMotionListener(this);
+        }
+
+        @Override
+        public void mouseEntered(MouseEvent event) {
+            mouseMoved(event);
+        }
+
+        @Override
+        public void mouseMoved(MouseEvent event) {
+            setIndex(indexAt.applyAsInt(event.getPoint()));
+        }
+
+        @Override
+        public void mouseExited(MouseEvent event) {
+            clear();
+        }
+
+        @Override
+        public void mouseDragged(MouseEvent event) {
+            clear();
+        }
+
+        void clear() {
+            setIndex(-1);
+        }
+
+        boolean isOver(int item) {
+            return item >= 0 && item == index;
+        }
+
+        private void setIndex(int next) {
+            if (index != next) {
+                int previous = index;
+                index = next;
+                repaint(previous);
+                repaint(next);
+            }
+        }
+
+        private void repaint(int item) {
+            if (item >= 0) {
+                Rectangle bounds = itemBounds.apply(item);
+                if (bounds != null) {
+                    view.repaint(bounds);
+                }
+            }
+        }
+    }
+
     /** Starts a file drag before the selection gesture can extend the selected rows. */
     static final class FileList extends ARXList<FileBrowser.Entry> {
+
+        private final FileItemHover hover = new FileItemHover(this, this::itemAt, index -> getCellBounds(index, index));
 
         private FileDragStart dragStart;
 
@@ -2714,13 +2794,18 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
 
         boolean containsItem(Point point) {
+            return itemAt(point) >= 0;
+        }
+
+        private int itemAt(Point point) {
             int index = locationToIndex(point);
-            return index >= 0 && getCellBounds(index, index).contains(point);
+            return index >= 0 && getCellBounds(index, index).contains(point) ? index : -1;
         }
 
         @Override
         protected void processMouseMotionEvent(MouseEvent event) {
             if (dragStart != null && dragStart.dragged(event)) {
+                hover.clear();
                 return;
             }
             super.processMouseMotionEvent(event);
@@ -2740,10 +2825,19 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     /** Only the file name grows with the viewport; the other columns fit their contents. */
     static final class FileTable extends ARXTable {
 
+        /** Gap between the right-aligned size text and the modified date column. */
+        private static final int SIZE_TRAILING_GAP = 58;
+
+        /** Space kept after the modified date before the table's right edge. */
+        private static final int DATE_TRAILING_MARGIN = 39;
+
+        private final FileItemHover hover = new FileItemHover(this, this::rowAtPoint, this::rowBounds);
+
         private FileDragStart dragStart;
 
         FileTable(TableModel model) {
             super(model);
+            setTableHeader(null);
             // The table only takes keyboard navigation, so a Japanese IME must never intercept keys.
             Ime.disable(this);
             addFocusListener(new java.awt.event.FocusAdapter() {
@@ -2753,14 +2847,11 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 }
             });
             setAutoResizeMode(AUTO_RESIZE_ALL_COLUMNS);
-            // Size values read as numbers and align right; the heading stays centred like the rest.
-            DefaultTableCellRenderer sizeHeading = new DefaultTableCellRenderer();
-            sizeHeading.setHorizontalAlignment(SwingConstants.CENTER);
-            getColumnModel().getColumn(2).setHeaderRenderer(sizeHeading);
-            RecentCellRenderer recent = new RecentCellRenderer();
+            FileNameRenderer name = new FileNameRenderer();
             SizeCellRenderer size = new SizeCellRenderer();
             DateCellRenderer date = new DateCellRenderer();
-            getColumnModel().getColumn(1).setCellRenderer(recent);
+            getColumnModel().getColumn(0).setCellRenderer(new IconRenderer());
+            getColumnModel().getColumn(1).setCellRenderer(name);
             getColumnModel().getColumn(2).setCellRenderer(size);
             getColumnModel().getColumn(3).setCellRenderer(date);
         }
@@ -2772,6 +2863,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         @Override
         protected void processMouseMotionEvent(MouseEvent event) {
             if (dragStart != null && dragStart.dragged(event)) {
+                hover.clear();
                 return;
             }
             super.processMouseMotionEvent(event);
@@ -2782,11 +2874,15 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             super.paintComponent(graphics);
             JTable.DropLocation location = getDropLocation();
             if (location != null && location.getRow() >= 0) {
-                Rectangle bounds = getCellRect(location.getRow(), 0, false);
-                bounds.x = 0;
-                bounds.width = getWidth();
-                FileDropPaint.highlight((Graphics2D) graphics, bounds);
+                FileDropPaint.highlight((Graphics2D) graphics, rowBounds(location.getRow()));
             }
+        }
+
+        private Rectangle rowBounds(int row) {
+            Rectangle bounds = getCellRect(row, 0, false);
+            bounds.x = 0;
+            bounds.width = getWidth();
+            return bounds;
         }
 
         void fitColumns(long largestFile) {
@@ -2799,9 +2895,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             }
             fixWidth(column(0), UIScale.scale(26));
             // Cover every size unit, with stable widths in typical folders and room for sizes over 1 TB.
-            fitTextColumn(2, widestDigit, humanSize(1023), humanSize((1L << 20) - 1), humanSize((1L << 30) - 1),
+            fitTextColumn(2, widestDigit, UIScale.scale(SIZE_TRAILING_GAP), humanSize(1023),
+                    humanSize((1L << 20) - 1), humanSize((1L << 30) - 1),
                     humanSize(Math.max((1L << 40) - 1, largestFile)));
-            fitTextColumn(3, widestDigit, DATE_WIDTH_SAMPLE);
+            fitTextColumn(3, widestDigit, UIScale.scale(DATE_TRAILING_MARGIN), DATE_WIDTH_SAMPLE);
         }
 
         @Override
@@ -2815,25 +2912,17 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             return getColumnModel().getColumn(convertColumnIndexToView(modelIndex));
         }
 
-        private void fitTextColumn(int modelIndex, char widestDigit, String... samples) {
+        private void fitTextColumn(int modelIndex, char widestDigit, int trailingPadding, String... samples) {
             TableColumn column = column(modelIndex);
             int index = convertColumnIndexToView(modelIndex);
-            var header = getTableHeader().getDefaultRenderer().getTableCellRendererComponent(this,
-                    column.getHeaderValue(), false, false, -1, index);
-            int width = header.getPreferredSize().width;
-            if (header instanceof JLabel label && label.getIcon() == null) {
-                Icon sortIcon = UIManager.getIcon("Table.ascendingSortIcon");
-                if (sortIcon != null) {
-                    width += sortIcon.getIconWidth() + label.getIconTextGap();
-                }
-            }
+            int width = 0;
             var renderer = getDefaultRenderer(String.class);
             for (String sample : samples) {
                 String probe = sample.replaceAll("[0-9]", String.valueOf(widestDigit));
                 Component cell = renderer.getTableCellRendererComponent(this, probe, false, false, -1, index);
                 width = Math.max(width, cell.getPreferredSize().width);
             }
-            fixWidth(column, width + getIntercellSpacing().width + UIScale.scale(8));
+            fixWidth(column, width + getIntercellSpacing().width + UIScale.scale(8) + trailingPadding);
         }
 
         private static void fixWidth(TableColumn column, int width) {
@@ -2901,6 +2990,15 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         return font.deriveFont(Font.PLAIN, font.getSize2D() + 1);
     }
 
+    /** The configured physical face may lack symbols which Java's logical fonts can draw. */
+    private static Font fileNameFont(Font preferred, String name) {
+        if (name == null || preferred.canDisplayUpTo(name) < 0) {
+            return preferred;
+        }
+        Font fallback = new Font(Font.DIALOG, preferred.getStyle(), preferred.getSize()).deriveFont(preferred.getSize2D());
+        return fallback.canDisplayUpTo(name) < 0 ? fallback : preferred;
+    }
+
     private static Font metadataFont(Font font) {
         return font.deriveFont(Math.max(8f, font.getSize2D() - 2f));
     }
@@ -2966,11 +3064,11 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             icon.setIcon(iconFor(value, 32));
             name.setText(value.name());
             Font font = list.getFont();
-            name.setFont(fileNameFont(font));
             metadata.show(value, font, selected);
-            setBackground(selected ? Theme.SELECTION : list.getBackground());
+            setBackground(fileListBackground(list, index, selected));
             name.setForeground(!selected && isRecent(value) ? Theme.ACCENT : Theme.TEXT);
-            name.setFont(isRecent(value) ? fileNameFont(font).deriveFont(Font.BOLD) : fileNameFont(font));
+            Font nameFont = fileNameFont(font).deriveFont(isRecent(value) ? Font.BOLD : font.getStyle());
+            name.setFont(fileNameFont(nameFont, value.name()));
             return this;
         }
     }
@@ -3015,12 +3113,29 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         public Component getListCellRendererComponent(JList<? extends FileBrowser.Entry> list, FileBrowser.Entry value, int index, boolean selected, boolean focused) {
             icon.setIcon(iconFor(value, ICON_SIZE));
             name.setText(value.name());
-            name.setFont(fileNameFont(list.getFont()));
-            metadata.show(value, list.getFont(), selected);
-            setBackground(selected ? Theme.SELECTION : list.getBackground());
+            Font font = list.getFont();
+            metadata.show(value, font, selected);
+            setBackground(fileListBackground(list, index, selected));
             name.setForeground(!selected && isRecent(value) ? Theme.ACCENT : Theme.TEXT);
-            name.setFont(isRecent(value) ? fileNameFont(list.getFont()).deriveFont(Font.BOLD) : fileNameFont(list.getFont()));
+            Font nameFont = fileNameFont(font).deriveFont(isRecent(value) ? Font.BOLD : font.getStyle());
+            name.setFont(fileNameFont(nameFont, value.name()));
             return this;
+        }
+    }
+
+    private static Color fileListBackground(JList<?> list, int index, boolean selected) {
+        if (selected) {
+            return Theme.SELECTION;
+        }
+        return list instanceof FileList files && files.hover.isOver(index) ? Theme.HOVER : list.getBackground();
+    }
+
+    private static class FileCellRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean selected,
+                boolean focused, int row, int column) {
+            setBackground(table instanceof FileTable files && files.hover.isOver(row) ? Theme.HOVER : null);
+            return super.getTableCellRendererComponent(table, value, selected, focused, row, column);
         }
     }
 
@@ -3028,6 +3143,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private static final class SizeCellRenderer extends RecentCellRenderer {
         SizeCellRenderer() {
             setHorizontalAlignment(SwingConstants.RIGHT);
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(javax.swing.JTable table, Object value, boolean selected,
+                boolean focused, int row, int column) {
+            Component component = super.getTableCellRendererComponent(table, value, selected, focused, row, column);
+            setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, UIScale.scale(FileTable.SIZE_TRAILING_GAP)));
+            return component;
         }
 
         @Override
@@ -3039,13 +3162,21 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     /** Formats the row sorter's raw timestamp, leaving entries without one blank. */
     private static final class DateCellRenderer extends RecentCellRenderer {
         @Override
+        public Component getTableCellRendererComponent(javax.swing.JTable table, Object value, boolean selected,
+                boolean focused, int row, int column) {
+            Component component = super.getTableCellRendererComponent(table, value, selected, focused, row, column);
+            setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, UIScale.scale(FileTable.DATE_TRAILING_MARGIN)));
+            return component;
+        }
+
+        @Override
         protected void setValue(Object value) {
             setText(value instanceof Number number && number.longValue() > 0 ? date(number.longValue()) : "");
         }
     }
 
     /** Emphasises files modified within the last 24 hours. */
-    private static class RecentCellRenderer extends DefaultTableCellRenderer {
+    private static class RecentCellRenderer extends FileCellRenderer {
         @Override
         public Component getTableCellRendererComponent(javax.swing.JTable table, Object value, boolean selected,
                 boolean focused, int row, int column) {
@@ -3064,11 +3195,21 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
     }
 
+    private static final class FileNameRenderer extends RecentCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean selected,
+                boolean focused, int row, int column) {
+            Component component = super.getTableCellRendererComponent(table, value, selected, focused, row, column);
+            setFont(fileNameFont(getFont(), getText()));
+            return component;
+        }
+    }
+
     private static boolean isRecent(FileBrowser.Entry entry) {
         return !entry.directory() && System.currentTimeMillis() - entry.modified() < 24 * 60 * 60 * 1000L;
     }
 
-    private static final class IconRenderer extends DefaultTableCellRenderer {
+    private static final class IconRenderer extends FileCellRenderer {
         @Override
         protected void setValue(Object value) {
             setIcon(value instanceof javax.swing.Icon icon ? icon : null);
