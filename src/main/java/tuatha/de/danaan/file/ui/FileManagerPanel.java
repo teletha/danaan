@@ -924,7 +924,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         };
         Component previous = listScroll.getViewport().getView();
         if (previous != target) {
-            boolean restoreFocus = previous != null && previous.isFocusOwner();
+            Component focus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
+            boolean restoreFocus = focus == null || focus == previous || previous != null
+                    && SwingUtilities.isDescendingFrom(focus, previous);
             listScroll.setViewportView(target);
             if (home) {
                 // The home page has no text entry, so a leftover IME must not compose its keys.
@@ -2623,6 +2625,18 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             constraints.gridy = 2;
             add(new ARXLabel("ファイルをドロップするか、右クリックで新規作成できます").font(Theme.font(Font.PLAIN, 12))
                     .color(Theme.MUTED), constraints);
+            // A panel does not take keyboard focus on a click by itself, unlike the file lists.
+            setFocusable(true);
+            MouseAdapter focusOnPress = new MouseAdapter() {
+                @Override
+                public void mousePressed(MouseEvent event) {
+                    requestFocusInWindow();
+                }
+            };
+            addMouseListener(focusOnPress);
+            for (Component child : getComponents()) {
+                child.addMouseListener(focusOnPress);
+            }
         }
 
         @Override

@@ -11,6 +11,7 @@ package tuatha.de.danaan.file.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -18,7 +19,10 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Font;
+import java.awt.GraphicsEnvironment;
+import java.awt.KeyboardFocusManager;
 import java.awt.Point;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,7 +34,9 @@ import java.util.function.Predicate;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -135,6 +141,81 @@ class FileManagerScrollTest {
         });
         awaitEntries(panel, 80);
         assertEquals(offset, edt(() -> scroll.getViewport().getViewPosition()));
+    }
+
+    @Test
+    void navigationShortcutWorksInAnEmptyFolder() throws Exception {
+        assumeTrue(!GraphicsEnvironment.isHeadless());
+        Path parent = Files.createDirectories(directory.resolve("parent"));
+        Files.writeString(parent.resolve("file.txt"), "x");
+        Path empty = Files.createDirectories(parent.resolve("empty"));
+
+        var panel = open(parent);
+        JFrame frame = new JFrame();
+        JButton outside = new JButton("outside");
+        try {
+            edt(() -> {
+                frame.setContentPane(panel);
+                frame.add(outside, java.awt.BorderLayout.SOUTH);
+                frame.setSize(900, 600);
+                frame.setVisible(true);
+                return null;
+            });
+            for (int attempt = 0; attempt < 50; attempt++) {
+                boolean focused = edt(() -> {
+                    JTable table = field(panel, "table");
+                    table.requestFocusInWindow();
+                    return table.isFocusOwner();
+                });
+                if (focused) {
+                    break;
+                }
+                Thread.sleep(100);
+            }
+            edt(() -> {
+                FileTabs tabs = field(panel, "tabs");
+                tabs.navigate(empty);
+                return null;
+            });
+            awaitEntries(panel, 0);
+            Component emptyView = edt(() -> {
+                JScrollPane scroll = field(panel, "listScroll");
+                return scroll.getViewport().getView();
+            });
+            assertSame(emptyView,
+                    edt(() -> KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner()));
+            edt(() -> {
+                outside.requestFocusInWindow();
+                emptyView.dispatchEvent(new MouseEvent(emptyView, MouseEvent.MOUSE_PRESSED, System.currentTimeMillis(), 0,
+                        20, 250, 1, false, MouseEvent.BUTTON1));
+                return null;
+            });
+            for (int attempt = 0; attempt < 50; attempt++) {
+                Component owner = edt(() -> KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner());
+                if (owner == emptyView) {
+                    break;
+                }
+                if (attempt == 49) {
+                    assertSame(emptyView, owner);
+                }
+                Thread.sleep(100);
+            }
+            edt(() -> {
+                emptyView.dispatchEvent(new KeyEvent(emptyView, KeyEvent.KEY_PRESSED, System.currentTimeMillis(), 0,
+                        KeyEvent.VK_A, 'a'));
+                return null;
+            });
+            awaitEntries(panel, 2);
+            assertEquals(parent, edt(() -> {
+                FileTabs tabs = field(panel, "tabs");
+                return tabs.active().current().path();
+            }));
+        } finally {
+            edt(() -> {
+                frame.dispose();
+                return null;
+            });
+        }
     }
 
     @Test
