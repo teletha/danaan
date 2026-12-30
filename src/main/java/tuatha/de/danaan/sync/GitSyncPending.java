@@ -70,6 +70,11 @@ final class GitSyncPending {
         return properties.getProperty("id");
     }
 
+    static boolean belongsToBranch(Path directory, String id, String branch) {
+        Properties properties = read(directory);
+        return id.equals(properties.getProperty("id")) && branch.equals(properties.getProperty("branch"));
+    }
+
     static Pending load(Path directory, String expected) {
         Properties properties = read(directory);
         if (!expected.equals(properties.getProperty("id"))) {

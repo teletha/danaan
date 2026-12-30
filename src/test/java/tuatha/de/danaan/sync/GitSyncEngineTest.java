@@ -11,6 +11,7 @@ package tuatha.de.danaan.sync;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -124,6 +125,40 @@ class GitSyncEngineTest {
         assertEquals(Side.LOCAL, GitSyncPending.choices(local, id).get("shared.txt"));
         assertEquals(Outcome.SYNCED, GitSyncEngine.synchronize(local).outcome());
         assertTrue(Files.readString(local.resolve("shared.txt")).contains("local"));
+    }
+
+    @Test
+    void ignoresSavedConflictAfterBothBranchesReachTheSameCommit(@TempDir Path directory) throws Exception {
+        Path bare = directory.resolve("bare.git");
+        Path local = directory.resolve("local");
+        setup(bare, local, "one\ntwo\nthree\n");
+
+        Path second = directory.resolve("second");
+        try (Git ignored = Git.cloneRepository().setURI(bare.toUri().toString()).setDirectory(second.toFile()).call()) {
+        }
+        commitAndPush(second, "shared.txt", "one\nremote\ntwo\nthree\n", "docs: remote edit");
+        commit(local, "shared.txt", "one\nlocal\ntwo\nthree\n", "docs: local edit");
+
+        assertEquals(Outcome.CONFLICT, GitSyncEngine.synchronize(local).outcome());
+        var pending = GitSyncPending.load(local, GitSyncPending.get(local));
+        assertTrue(GitSyncService.scan(local, null).getFirst().needsDecision());
+        assertTrue(GitSyncService.hasPendingDecisions(local.toString()));
+        Result waiting = GitSyncEngine.pull(local);
+        assertTrue(waiting.detail().contains("decision is waiting"), waiting.detail());
+
+        GitSyncPending.choose(local, "shared.txt", Side.REMOTE);
+        assertEquals(Outcome.SYNCED, GitSyncEngine.synchronize(local).outcome());
+        GitSyncPending.save(local, pending);
+
+        assertFalse(GitSyncService.scan(local, null).getFirst().needsDecision());
+        assertFalse(GitSyncService.hasPendingDecisions(local.toString()));
+        Result updated = GitSyncEngine.pull(local);
+        assertEquals(Outcome.UP_TO_DATE, updated.outcome(), updated.detail());
+        assertNull(GitSyncPending.get(local));
+
+        GitSyncPending.save(local, pending);
+        assertEquals(Outcome.UP_TO_DATE, GitSyncEngine.synchronize(local).outcome());
+        assertNull(GitSyncPending.get(local));
     }
 
     @Test

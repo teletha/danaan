@@ -178,7 +178,7 @@ public final class GitSyncEngine {
             if (upstream == null) {
                 return failed(directory, "No upstream branch is configured");
             }
-            if (GitSyncPending.get(directory) != null) {
+            if (pendingToResume(directory, repository, branch) != null) {
                 // The decision records specific commits. Leave it for a manual pass instead of
                 // invalidating it with a background fetch.
                 return new Result(directory, branch, Outcome.UP_TO_DATE,
@@ -253,7 +253,6 @@ public final class GitSyncEngine {
     }
 
     private static Result synchronize(Path directory, String snapshotMessage) throws IOException, GitAPIException {
-        String pending = GitSyncPending.get(directory);
         try (Git git = Git.open(directory.toFile())) {
             Repository repository = git.getRepository();
             String problem = problem(repository);
@@ -266,6 +265,7 @@ public final class GitSyncEngine {
                 return failed(directory, "No upstream branch is configured");
             }
 
+            String pending = pendingToResume(directory, repository, branch);
             if (pending != null) {
                 return resolve(directory, pending, git, branch, upstream);
             }
@@ -338,6 +338,23 @@ public final class GitSyncEngine {
                         .size() + " conflicting files", localCommit, integration.conflicts());
             }
         }
+    }
+
+    private static String pendingToResume(Path directory, Repository repository, String branch) throws IOException {
+        String id = GitSyncPending.get(directory);
+        if (id != null && isPendingObsolete(directory, repository, id, branch)) {
+            GitSyncPending.clear(directory);
+            return null;
+        }
+        return id;
+    }
+
+    static boolean isPendingObsolete(Path directory, Repository repository, String id, String branch) throws IOException {
+        if (!GitSyncPending.belongsToBranch(directory, id, branch)) {
+            return false;
+        }
+        var tracking = org.eclipse.jgit.lib.BranchTrackingStatus.of(repository, branch);
+        return tracking != null && tracking.getAheadCount() == 0 && tracking.getBehindCount() == 0;
     }
 
     private static Result resolve(Path directory, String id, Git git, String branch, RemoteBranch upstream)

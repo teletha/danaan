@@ -125,7 +125,9 @@ public final class GitSyncService {
         }
 
         public String pendingId() {
-            return GitSyncPending.get(path);
+            String id = GitSyncPending.get(path);
+            return id != null && trackingKnown && ahead == 0 && behind == 0
+                    && GitSyncPending.belongsToBranch(path, id, branch) ? null : id;
         }
 
         private Pending pending() {
@@ -340,7 +342,12 @@ public final class GitSyncService {
             for (Path repository : discover(Path.of(root.trim()))) {
                 String id = GitSyncPending.get(repository);
                 if (id != null && GitSyncPending.load(repository, id) != null) {
-                    return true;
+                    try (Git git = Git.open(repository.toFile())) {
+                        if (!GitSyncEngine.isPendingObsolete(repository, git.getRepository(), id,
+                                GitRepositoryActions.head(git.getRepository()).branch())) {
+                            return true;
+                        }
+                    }
                 }
             }
         } catch (IOException | RuntimeException ignored) {
