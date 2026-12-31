@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -25,6 +26,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import laevatain.component.ARXToast;
 import laevatain.task.Task;
 import laevatain.task.TaskState;
 import laevatain.task.VirtualThreadPool;
@@ -36,11 +38,40 @@ import tuatha.de.danaan.file.FileTransfer.Plan;
 import tuatha.de.danaan.file.FileTransfer.Problem;
 import tuatha.de.danaan.file.FileTransfer.Row;
 import tuatha.de.danaan.file.FileTransfer.Status;
+import tuatha.de.danaan.file.ui.FileManagerPanel;
 
 class FileTransferTest {
 
     @TempDir
     Path temporary;
+
+    @Test
+    void resumedCopyExcludesSkippedFilesFromDetailsAndRemainingCount() throws Exception {
+        Path source = Files.createDirectories(temporary.resolve("in"));
+        for (int index = 0; index < 10; index++) {
+            Files.writeString(source.resolve("file" + index + ".txt"), "new");
+        }
+        Path destination = Files.createDirectories(temporary.resolve("out"));
+        Path existing = Files.createDirectories(destination.resolve("in"));
+        for (int index = 0; index < 3; index++) {
+            Files.writeString(existing.resolve("file" + index + ".txt"), "old");
+        }
+
+        psychopath.Transfer transfer = FileOperations.transfer(List.of(source), destination,
+                psychopath.Transfer.Mode.COPY, false);
+        psychopath.TransferReport report = transfer.run();
+        assertTrue(report.skipped().size() == 3, () -> String.valueOf(report));
+        assertTrue(report.transferred().size() == 7, () -> String.valueOf(report));
+        assertEquals(report.progress().totalSize, report.progress().completedSize(),
+                "skipped files count as completed bytes");
+
+        Method method = FileManagerPanel.class.getDeclaredMethod("details", psychopath.Transfer.class);
+        method.setAccessible(true);
+        ARXToast.DetailSnapshot snapshot = (ARXToast.DetailSnapshot) method.invoke(null, transfer);
+
+        assertEquals(0, snapshot.total(), "skipped and completed files must no longer count as remaining");
+        assertTrue(snapshot.details().isEmpty());
+    }
 
     @Test
     void plansOkWithoutCollision() throws Exception {
@@ -66,6 +97,98 @@ class FileTransferTest {
 
         assertEquals(Status.SKIP, rows.get(0).status());
         assertEquals(Conflict.SKIP, rows.get(0).conflict());
+        assertFalse(rows.get(0).executable());
+    }
+
+    @Test
+    void anExistingFolderIsMergedInsteadOfSkippedAsAWhole() throws Exception {
+        Path source = Files.createDirectories(temporary.resolve("merge-src/AI"));
+        Files.createDirectories(source.resolve("empty"));
+        Files.writeString(source.resolve("keep.txt"), "incoming");
+        Files.writeString(source.resolve("new.txt"), "new");
+        Path destination = Files.createDirectories(temporary.resolve("merge-dest"));
+        Files.createDirectories(destination.resolve("AI"));
+        Files.writeString(destination.resolve("AI/keep.txt"), "existing");
+        Files.writeString(destination.resolve("AI/only-here.txt"), "local");
+        Item folder = new Item(source, "AI", true, -1, 0);
+
+        List<Row> rows = FileTransfer.plan(Mode.COPY, List.of(folder), destination, Conflict.SKIP, Map.of(),
+                Map.of());
+
+        assertEquals(Status.MERGE, rows.get(0).status());
+        assertTrue(rows.get(0).executable());
+        Plan plan = FileTransfer.toPlan(Mode.COPY, destination, rows, Set.of(), false);
+        assertFalse(plan.replace());
+        assertFalse(plan.sources().isEmpty());
+        assertEquals(TaskState.SUCCEEDED, run(copy(plan)), "the merge should run");
+        assertEquals("existing", Files.readString(destination.resolve("AI/keep.txt")));
+        assertEquals("new", Files.readString(destination.resolve("AI/new.txt")));
+        assertEquals("local", Files.readString(destination.resolve("AI/only-here.txt")));
+        assertTrue(Files.isDirectory(destination.resolve("AI/empty")));
+        assertTrue(Files.exists(source.resolve("keep.txt")), "the source stays on copy");
+    }
+
+    @Test
+    void aMergedFolderStillSkipsExistingFilesWhenThePlanIsNotOnTheFastPath() throws Exception {
+        Path sourceFolder = Files.createDirectories(temporary.resolve("mixed-src/AI"));
+        Files.writeString(sourceFolder.resolve("keep.txt"), "incoming");
+        Files.writeString(sourceFolder.resolve("new.txt"), "new");
+        Path conflictingFile = Files.writeString(temporary.resolve("mixed-src/clash.txt"), "incoming file");
+        Path destination = Files.createDirectories(temporary.resolve("mixed-dest"));
+        Files.createDirectories(destination.resolve("AI"));
+        Files.writeString(destination.resolve("AI/keep.txt"), "existing");
+        Files.writeString(destination.resolve("clash.txt"), "existing file");
+
+        List<Row> rows = FileTransfer.plan(Mode.COPY,
+                List.of(new Item(sourceFolder, "AI", true, -1, 0), item(conflictingFile)), destination,
+                Conflict.SKIP, Map.of(), Map.of());
+
+        assertEquals(Status.MERGE, rows.get(0).status());
+        assertEquals(Status.SKIP, rows.get(1).status());
+        Plan plan = FileTransfer.toPlan(Mode.COPY, destination, rows, Set.of(), false);
+        assertFalse(plan.fastPath());
+        assertFalse(plan.replace());
+        assertEquals(TaskState.SUCCEEDED, run(copy(plan)), "the merge should run");
+        assertEquals("existing", Files.readString(destination.resolve("AI/keep.txt")));
+        assertEquals("new", Files.readString(destination.resolve("AI/new.txt")));
+        assertEquals("existing file", Files.readString(destination.resolve("clash.txt")));
+    }
+
+    @Test
+    void existingFolderReplacesMatchingFilesWhenReplacing() throws Exception {
+        Path source = Files.createDirectories(temporary.resolve("replace-src/AI"));
+        Files.writeString(source.resolve("keep.txt"), "incoming");
+        Files.writeString(source.resolve("new.txt"), "new");
+        Path destination = Files.createDirectories(temporary.resolve("replace-dest"));
+        Files.createDirectories(destination.resolve("AI"));
+        Files.writeString(destination.resolve("AI/keep.txt"), "existing");
+        Files.writeString(destination.resolve("AI/only-here.txt"), "local");
+        Item folder = new Item(source, "AI", true, -1, 0);
+
+        List<Row> rows = FileTransfer.plan(Mode.COPY, List.of(folder), destination, Conflict.REPLACE, Map.of(),
+                Map.of());
+
+        assertEquals(Status.REPLACE, rows.get(0).status());
+        Plan plan = FileTransfer.toPlan(Mode.COPY, destination, rows, Set.of(), false);
+        assertTrue(plan.replace());
+        assertEquals(TaskState.SUCCEEDED, run(copy(plan)), "the merge should run");
+        assertEquals("incoming", Files.readString(destination.resolve("AI/keep.txt")));
+        assertEquals("new", Files.readString(destination.resolve("AI/new.txt")));
+        assertEquals("local", Files.readString(destination.resolve("AI/only-here.txt")));
+    }
+
+    @Test
+    void aFileInTheWayOfAFolderIsStillSkipped() throws Exception {
+        Path source = Files.createDirectories(temporary.resolve("blocked-src/AI"));
+        Files.writeString(source.resolve("new.txt"), "new");
+        Path destination = Files.createDirectories(temporary.resolve("blocked-dest"));
+        Files.writeString(destination.resolve("AI"), "a file, not a folder");
+        Item folder = new Item(source, "AI", true, -1, 0);
+
+        List<Row> rows = FileTransfer.plan(Mode.COPY, List.of(folder), destination, Conflict.SKIP, Map.of(),
+                Map.of());
+
+        assertEquals(Status.SKIP, rows.get(0).status());
         assertFalse(rows.get(0).executable());
     }
 
@@ -474,6 +597,12 @@ class FileTransferTest {
         Task<Void> retry = operations.retryTask(plan, failure);
         assertEquals(TaskState.SUCCEEDED, run(retry), () -> String.valueOf(retry.error()));
         assertEquals("second", Files.readString(destination.resolve("second.txt")));
+    }
+
+    private static Task<Void> copy(Plan plan) {
+        FileOperations operations = new FileOperations();
+        return plan.fastPath() ? operations.copyTask(plan.sources(), plan.destination(), plan.replace())
+                : operations.copyAsTask(plan.sources(), plan.destinations(), plan.replace());
     }
 
     /** Runs a task to its end and returns the state it finished in. */

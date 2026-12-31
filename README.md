@@ -137,7 +137,7 @@ ToyBox depends on the following products on runtime.
 * [miglayout-core-11.5.2](https://mvnrepository.com/artifact/com.miglayout/miglayout-core/11.5.2)
 * [miglayout-swing-11.5.2](https://mvnrepository.com/artifact/com.miglayout/miglayout-swing/11.5.2)
 * [org.eclipse.jgit-8.0.0.202612020050-r](https://mvnrepository.com/artifact/org.eclipse.jgit/org.eclipse.jgit/8.0.0.202612020050-r)
-* [psychopath-2.4.1](https://mvnrepository.com/artifact/io.github.teletha/psychopath/2.4.1)
+* [psychopath-2.4.2](https://mvnrepository.com/artifact/io.github.teletha/psychopath/2.4.2)
 * [pty4j-0.14.0](https://mvnrepository.com/artifact/org.jetbrains.pty4j/pty4j/0.14.0)
 * [sevenzipjbinding-26.06-2.3](https://mvnrepository.com/artifact/net.sf.sevenzipjbinding/sevenzipjbinding/26.06-2.3)
 * [sinobu-4.16.0](https://mvnrepository.com/artifact/io.github.teletha/sinobu/4.16.0)

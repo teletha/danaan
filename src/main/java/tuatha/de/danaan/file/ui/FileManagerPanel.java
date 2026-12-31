@@ -56,6 +56,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.IntFunction;
@@ -100,7 +101,6 @@ import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
 import javax.swing.text.JTextComponent;
 
-import com.formdev.flatlaf.FlatClientProperties;
 import com.formdev.flatlaf.util.SystemFileChooser.FileNameExtensionFilter;
 import com.formdev.flatlaf.util.UIScale;
 
@@ -110,7 +110,7 @@ import laevatain.action.ActionBindings;
 import laevatain.api.ComponentHelper;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXComboBox;
-import laevatain.component.ARXTextField;
+import laevatain.component.ARXSearchField;
 import laevatain.component.ARXContextMenu;
 import laevatain.component.ARXDialog;
 import laevatain.component.ARXFileChooser;
@@ -203,7 +203,16 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private final List<FileBrowser.Entry> entries = new ArrayList<>();
 
     /** The search narrows the current listing; it never loads another folder. */
-    private final ARXTextField search = new ARXTextField();
+    private final ARXSearchField search = new ARXSearchField("ファイル名を検索", null);
+
+    /** Notices and progress toasts shown only while the file manager is the visible activity. */
+    private final List<ARXToast> fileToasts = new ArrayList<>();
+
+    /** Running file operations whose progress notice is restored when the file manager returns. */
+    private final List<FileTaskProgress> fileTasks = new ArrayList<>();
+
+    /** Notices raised by background work while another activity was shown. */
+    private final List<Runnable> pendingFileNotices = new ArrayList<>();
 
     private List<String> searchWords = List.of();
 
@@ -306,8 +315,11 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     /** Keep watching the active folder even when no native window makes this panel showing. */
     private boolean monitoringChanges;
 
+    /** Coalesces the watch service's wakeups onto the event dispatch thread. */
+    private final AtomicBoolean folderRefreshPending = new AtomicBoolean();
+
     /** Batches bursts of filesystem changes and waits for any pending listing to finish. */
-    private final Timer folderRefresh = new Timer(250, event -> {
+    private final Timer folderRefresh = new Timer(300, event -> {
         if (!listingInProgress) {
             refresh();
         } else {
@@ -351,8 +363,12 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         folderRefresh.setRepeats(false);
         addHierarchyListener(event -> {
             if ((event.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0) {
-                if (!isShowing()) {
+                if (isShowing()) {
+                    showRunningFileTasks();
+                    showPendingFileNotices();
+                } else {
                     clearFileHover();
+                    hideFileToasts();
                 }
                 updateFolderWatch();
             }
@@ -774,7 +790,6 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         bar.add(views);
 
         bar.add(Box.createHorizontalStrut(12));
-        search.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "ファイル名を検索");
         search.setToolTipText(I.translate("Search in this folder").get() + " (Ctrl+F)");
         search.setPreferredSize(new Dimension(170, search.getPreferredSize().height));
         search.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
@@ -944,9 +959,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     /** Mirrors the sorted table rows into the models used by the two icon views. */
     private void updateViews() {
+        List<FileBrowser.Entry> sorted = sortedEntries();
         entryListModel.clear();
-        for (FileBrowser.Entry entry : sortedEntries()) {
-            entryListModel.addElement(entry);
+        if (!sorted.isEmpty()) {
+            entryListModel.addAll(sorted);
         }
     }
 
@@ -1416,7 +1432,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         Transfer.Mode mode = move ? Transfer.Mode.MOVE : Transfer.Mode.COPY;
         Transfer transfer = plan.fastPath()
                 ? FileOperations.transfer(plan.sources(), plan.destination(), mode, plan.replace())
-                : FileOperations.transfer(plan.sources(), plan.destinations(), mode, true);
+                : FileOperations.transfer(plan.sources(), plan.destinations(), mode, plan.replace());
         startFileTask(operations.transferTask(move ? "ファイルを移動" : "ファイルをコピー", transfer),
                 move ? "ファイルを移動中" : "ファイルをコピー中", state -> switch (state) {
                 case SUCCEEDED -> move ? "ファイルを移動しました" : "ファイルをコピーしました";
@@ -1430,29 +1446,47 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 }, error -> retryFailed(plan, error), () -> details(transfer));
     }
 
+    /** How many candidates per state are enough to fill the expanded notice's capped list. */
+    private static final int DETAIL_CANDIDATES = 32;
+
     /**
-     * The per-file rows behind an expanded transfer notice. Finished rows drop out as they complete,
-     * so the list shows only the work still in flight and anything that failed or was skipped.
+     * The per-file rows behind an expanded transfer notice. Finished and skipped rows drop out as
+     * they complete, so the list and its remaining count show only work still outstanding. Only a
+     * small selection per state is formatted; a queue of tens of thousands stays a count, not rows.
      */
-    private static List<ARXToast.Detail> details(Transfer transfer) {
-        List<ARXToast.Detail> details = new ArrayList<>();
-        for (Transfer.Unit unit : transfer.units()) {
-            if (unit.state() == Transfer.Unit.State.DONE) {
+    private static ARXToast.DetailSnapshot details(Transfer transfer) {
+        List<ARXToast.Detail> moving = new ArrayList<>();
+        List<ARXToast.Detail> waiting = new ArrayList<>();
+        List<ARXToast.Detail> failed = new ArrayList<>();
+        Transfer.Units snapshot = transfer.units(DETAIL_CANDIDATES);
+        for (Transfer.Unit unit : snapshot.units()) {
+            if (unit.state() == Transfer.Unit.State.DONE || unit.state() == Transfer.Unit.State.SKIPPED) {
                 continue;
             }
-            String value = unit.size() > 0
-                    ? SizeFormat.format(unit.transferred()) + " / " + SizeFormat.format(unit.size())
-                    : unit.state() == Transfer.Unit.State.FAILED ? "失敗" : "";
-            details.add(new ARXToast.Detail(unit.source().name(), value, unit.percent(), switch (unit.state()) {
-            case QUEUED -> ARXToast.Detail.State.WAITING;
-            case RUNNING -> ARXToast.Detail.State.MOVING;
-            case DONE -> ARXToast.Detail.State.DONE;
-            case SKIPPED -> ARXToast.Detail.State.SKIPPED;
-            case FAILED -> ARXToast.Detail.State.FAILED;
-            }));
+            List<ARXToast.Detail> bucket = switch (unit.state()) {
+            case RUNNING -> moving;
+            case QUEUED -> waiting;
+            case FAILED -> failed;
+            case SKIPPED, DONE -> null;
+            };
+            if (bucket != null && bucket.size() < DETAIL_CANDIDATES) {
+                String value = unit.size() > 0
+                        ? SizeFormat.format(unit.transferred()) + " / " + SizeFormat.format(unit.size())
+                        : unit.state() == Transfer.Unit.State.FAILED ? "失敗" : "";
+                bucket.add(new ARXToast.Detail(unit.source().name(), value, unit.percent(), switch (unit.state()) {
+                case QUEUED -> ARXToast.Detail.State.WAITING;
+                case RUNNING -> ARXToast.Detail.State.MOVING;
+                case DONE -> ARXToast.Detail.State.DONE;
+                case SKIPPED -> ARXToast.Detail.State.SKIPPED;
+                case FAILED -> ARXToast.Detail.State.FAILED;
+                }));
+            }
         }
+        List<ARXToast.Detail> details = new ArrayList<>(moving);
+        details.addAll(waiting);
+        details.addAll(failed);
 
-        return details;
+        return new ARXToast.DetailSnapshot(details, snapshot.total() - snapshot.done() - snapshot.skipped());
     }
 
     /**
@@ -1462,9 +1496,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private void retryFailed(FileTransfer.Plan plan, Throwable error) {
         for (Throwable cause = error; cause != null; cause = cause.getCause()) {
             if (cause instanceof FileOperations.TransferException failure) {
-                new ARXToast(this).onClick(() -> startFileTask(operations.retryTask(plan, failure),
+                I.warn("danaan", failure);
+                Throwable reason = failure.getCause();
+                String causeText = reason != null && reason.getMessage() != null && !reason.getMessage().isBlank()
+                        ? "\n原因: " + reason.getMessage() : "";
+                fileNotice(() -> fileToast().onClick(() -> startFileTask(operations.retryTask(plan, failure),
                         "失敗した分を再試行")).show(ARXToast.Severity.WARNING,
-                                failure.getMessage() + "\nクリックで " + failure.count() + " 件だけ再試行します。");
+                                failure.getMessage() + causeText + "\nクリックで " + failure.count() + " 件だけ再試行します。"));
                 return;
             }
         }
@@ -1480,22 +1518,22 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         List<Path> paths = selectedPaths();
         if (paths.isEmpty()) return;
         if (paths.stream().anyMatch(path -> FileBrowser.archiveLocation(path) != null)) {
-            new ARXToast(this).show(ARXToast.Severity.WARNING, "アーカイブ内の項目はコピーできません。");
+            fileToast().show(ARXToast.Severity.WARNING, "アーカイブ内の項目はコピーできません。");
             return;
         }
         try { FileClipboard.copy(java.awt.Toolkit.getDefaultToolkit().getSystemClipboard(), paths); }
-        catch (Exception e) { new ARXToast(this).show(ARXToast.Severity.ERROR, "クリップボードへコピーできませんでした。"); }
+        catch (Exception e) { fileToast().show(ARXToast.Severity.ERROR, "クリップボードへコピーできませんでした。"); }
     }
 
     private void cutToClipboard() {
         List<Path> paths = selectedPaths();
         if (paths.isEmpty()) return;
         if (paths.stream().anyMatch(path -> FileBrowser.archiveLocation(path) != null)) {
-            new ARXToast(this).show(ARXToast.Severity.WARNING, "アーカイブ内の項目は切り取りできません。");
+            fileToast().show(ARXToast.Severity.WARNING, "アーカイブ内の項目は切り取りできません。");
             return;
         }
         try { FileClipboard.cut(Toolkit.getDefaultToolkit().getSystemClipboard(), paths); }
-        catch (Exception e) { new ARXToast(this).show(ARXToast.Severity.ERROR, "クリップボードへ切り取りできませんでした。"); }
+        catch (Exception e) { fileToast().show(ARXToast.Severity.ERROR, "クリップボードへ切り取りできませんでした。"); }
     }
 
     private void pasteFromClipboard() {
@@ -1503,30 +1541,30 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (active == null || !(active.current() instanceof FileLocation.Folder folder)) return;
         Path target = folder.path();
         if (FileBrowser.archiveLocation(target) != null) {
-            new ARXToast(this).show(ARXToast.Severity.WARNING, "アーカイブ内には貼り付けできません。");
+            fileToast().show(ARXToast.Severity.WARNING, "アーカイブ内には貼り付けできません。");
             return;
         }
         try {
             var clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
             var transferable = clipboard.getContents(null);
             if (transferable == null) {
-                new ARXToast(this).show(ARXToast.Severity.WARNING, "クリップボードにファイルがありません。");
+                fileToast().show(ARXToast.Severity.WARNING, "クリップボードにファイルがありません。");
                 return;
             }
             if (!transferable.isDataFlavorSupported(DataFlavor.javaFileListFlavor)) {
                 // A copied picture has no file list; save it as a PNG in the current folder.
                 BufferedImage image = ClipboardImage.read(transferable);
                 if (image == null) {
-                    new ARXToast(this).show(ARXToast.Severity.WARNING, "クリップボードにファイルがありません。");
+                    fileToast().show(ARXToast.Severity.WARNING, "クリップボードにファイルがありません。");
                     return;
                 }
                 if (!Files.isDirectory(target)) {
-                    new ARXToast(this).show(ARXToast.Severity.ERROR, "貼り付け先フォルダがありません。");
+                    fileToast().show(ARXToast.Severity.ERROR, "貼り付け先フォルダがありません。");
                     return;
                 }
                 operations.saveClipboardImage(image, target, saved -> {
                     if (saved == null) {
-                        new ARXToast(this).show(ARXToast.Severity.ERROR, "画像を貼り付けられませんでした。");
+                        fileNotice(() -> fileToast().show(ARXToast.Severity.ERROR, "画像を貼り付けられませんでした。"));
                     } else {
                         selectCreated(target, List.of(saved));
                     }
@@ -1544,30 +1582,30 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             List<Path> outputs = new ArrayList<>();
             Set<Path> reserved = new HashSet<>();
             if (!Files.isDirectory(target)) {
-                new ARXToast(this).show(ARXToast.Severity.ERROR, "貼り付け先フォルダがありません。");
+                fileToast().show(ARXToast.Severity.ERROR, "貼り付け先フォルダがありません。");
                 return;
             }
             for (Path source : sources) {
                 if (!source.getFileSystem().equals(target.getFileSystem()) || !Files.exists(source)
                         || source.getFileName() == null) {
-                    new ARXToast(this).show(ARXToast.Severity.ERROR, "コピー元のパスが無効です。");
+                    fileToast().show(ARXToast.Severity.ERROR, "コピー元のパスが無効です。");
                     return;
                 }
                 Path normalized = source.toAbsolutePath().normalize();
                 Path output = destination.resolve(source.getFileName()).normalize();
                 if (normalized.equals(output)) {
                     if (cut) {
-                        new ARXToast(this).show(ARXToast.Severity.WARNING, "切り取った項目は同じフォルダに貼り付けできません。");
+                        fileToast().show(ARXToast.Severity.WARNING, "切り取った項目は同じフォルダに貼り付けできません。");
                         return;
                     }
                     output = uniqueCopyPath(source, destination, reserved);
                     renamed = true;
                 } else if (normalized.equals(destination) || destination.startsWith(normalized)) {
-                    new ARXToast(this).show(ARXToast.Severity.WARNING, "コピー元またはその配下には貼り付けできません。");
+                    fileToast().show(ARXToast.Severity.WARNING, "コピー元またはその配下には貼り付けできません。");
                     return;
                 }
                 if (FileBrowser.archiveLocation(source) != null) {
-                    new ARXToast(this).show(ARXToast.Severity.WARNING, "アーカイブ内の項目は貼り付けできません。");
+                    fileToast().show(ARXToast.Severity.WARNING, "アーカイブ内の項目は貼り付けできません。");
                     return;
                 }
                 if (Files.exists(output)) {
@@ -1587,7 +1625,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 paste.run();
             }
         } catch (Exception e) {
-            new ARXToast(this).show(ARXToast.Severity.WARNING, "クリップボードにファイルがありません。");
+            fileToast().show(ARXToast.Severity.WARNING, "クリップボードにファイルがありません。");
         }
     }
 
@@ -1661,7 +1699,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
         Path parent = folder.path();
         if (FileBrowser.archiveLocation(parent) != null) {
-            new ARXToast(this).show(ARXToast.Severity.WARNING, kind == NewItemDialog.Kind.FILE
+            fileToast().show(ARXToast.Severity.WARNING, kind == NewItemDialog.Kind.FILE
                     ? "アーカイブ内にはファイルを作成できません。"
                     : "アーカイブ内にはフォルダを作成できません。");
             return;
@@ -1808,7 +1846,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     /** Shows the task as a toast and hands a failure to {@code onFailure} once it has ended. */
     private void startFileTask(Task<?> task, String title, Runnable onSuccess, Consumer<Throwable> onFailure,
-            Supplier<List<ARXToast.Detail>> details) {
+            Supplier<ARXToast.DetailSnapshot> details) {
         startFileTask(task, title, null, onSuccess, onFailure, details);
     }
 
@@ -1818,14 +1856,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
      * reaches a terminal state.
      */
     private void startFileTask(Task<?> task, String title, Function<TaskState, String> finishTitle, Runnable onSuccess,
-            Consumer<Throwable> onFailure, Supplier<List<ARXToast.Detail>> details) {
-        ARXToast toast = new ARXToast(this);
-        toast.show(task, title, details);
+            Consumer<Throwable> onFailure, Supplier<ARXToast.DetailSnapshot> details) {
+        FileTaskProgress progress = new FileTaskProgress(task, title, details);
+        fileTasks.add(progress);
+        progress.show();
         task.onDone(done -> {
             String finished = finishTitle == null ? null : finishTitle.apply(done.state());
-            if (finished != null) {
-                toast.updateProgressTitle(finished);
-            }
+            progress.finish(finished);
             if (done.state() == TaskState.SUCCEEDED) {
                 onSuccess.run();
             } else if (done.error() != null) {
@@ -1834,6 +1871,93 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             refresh();
         });
         VirtualThreadPool.shared().submit(task);
+    }
+
+    /** Creates a notice which is dismissed when the file manager stops being visible. */
+    private ARXToast fileToast() {
+        fileToasts.removeIf(toast -> !toast.isShowing());
+        ARXToast toast = new ARXToast(this);
+        fileToasts.add(toast);
+        return toast;
+    }
+
+    /** Removes every notice owned by the file manager, leaving running tasks untouched. */
+    private void hideFileToasts() {
+        List<ARXToast> open = new ArrayList<>(fileToasts);
+        fileToasts.clear();
+        for (FileTaskProgress progress : fileTasks) {
+            progress.detachToast();
+        }
+        for (ARXToast toast : open) {
+            toast.closeImmediately();
+        }
+    }
+
+    /** Reattaches progress notices for tasks still running when the file manager returns. */
+    private void showRunningFileTasks() {
+        if (isShowing()) {
+            for (FileTaskProgress progress : List.copyOf(fileTasks)) {
+                progress.show();
+            }
+        }
+    }
+
+    /** Shows a notice now, or keeps it until the file manager is visible again. */
+    private void fileNotice(Runnable notice) {
+        if (isShowing()) {
+            notice.run();
+        } else {
+            pendingFileNotices.add(notice);
+        }
+    }
+
+    /** Shows notices raised by background work while the file manager was hidden. */
+    private void showPendingFileNotices() {
+        if (!isShowing() || pendingFileNotices.isEmpty()) {
+            return;
+        }
+        List<Runnable> notices = new ArrayList<>(pendingFileNotices);
+        pendingFileNotices.clear();
+        notices.forEach(Runnable::run);
+    }
+
+    /** The progress notice for one running file task, detachable while another activity is shown. */
+    private final class FileTaskProgress {
+
+        private final Task<?> task;
+
+        private final String title;
+
+        private final Supplier<ARXToast.DetailSnapshot> details;
+
+        private ARXToast toast;
+
+        FileTaskProgress(Task<?> task, String title, Supplier<ARXToast.DetailSnapshot> details) {
+            this.task = task;
+            this.title = title;
+            this.details = details;
+        }
+
+        void show() {
+            if (toast == null && !task.isDone() && isShowing()) {
+                toast = fileToast();
+                toast.showDetails(task, title, details == null ? null : details::get);
+            }
+        }
+
+        void detachToast() {
+            toast = null;
+        }
+
+        void finish(String finishedTitle) {
+            fileTasks.remove(this);
+            if (toast != null) {
+                if (finishedTitle != null) {
+                    toast.updateProgressTitle(finishedTitle);
+                }
+                toast = null;
+            }
+        }
     }
 
     public void refresh() {
@@ -1887,9 +2011,15 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private void scheduleFolderRefresh(Thread watcher) {
+        if (!folderRefreshPending.compareAndSet(false, true)) {
+            return;
+        }
         SwingUtilities.invokeLater(() -> {
+            folderRefreshPending.set(false);
             if (folderWatcher == watcher) {
-                folderRefresh.start();
+                // Waiting for a quiet moment merges a burst of files into one listing instead of
+                // rebuilding a huge folder after every individual file arrives.
+                folderRefresh.restart();
             }
         });
     }

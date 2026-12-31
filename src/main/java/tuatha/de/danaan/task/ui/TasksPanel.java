@@ -334,8 +334,10 @@ public final class TasksPanel extends JPanel {
 
         private void updateProgress() {
             String name = task instanceof TaskGroup ? task.initialTitle() : task.title();
-            title.setText(name);
-            title.setToolTipText(name);
+            if (!name.equals(title.getText())) {
+                title.setText(name);
+                title.setToolTipText(name);
+            }
             String message = task.detail().isBlank() ? task.progress().status() : task.detail();
             String secondary = task.progress().currentSecondary();
             if (!secondary.isEmpty()) {
@@ -346,16 +348,35 @@ public final class TasksPanel extends JPanel {
                 message = message.isBlank() ? item : message + "  ·  " + item;
             }
             boolean hasDetail = children == null && !message.isBlank() && !message.equals(name);
-            detail.setText(message);
-            detail.setToolTipText(hasDetail ? message : null);
-            detail.setVisible(hasDetail);
+            if (!message.equals(detail.getText())) {
+                detail.setText(message);
+            }
+            String tooltip = hasDetail ? message : null;
+            if (!java.util.Objects.equals(tooltip, detail.getToolTipText())) {
+                detail.setToolTipText(tooltip);
+            }
+            if (detail.isVisible() != hasDetail) {
+                detail.setVisible(hasDetail);
+            }
             TaskState state = task.state();
             int value = state == TaskState.SUCCEEDED ? 100 : task.progress().percent();
-            percent.setText(value < 0 ? "" : value + "%");
-            elapsed.setText(state == TaskState.PENDING ? "" : format(task.elapsed()));
+            String percentText = value < 0 ? "" : value + "%";
+            if (!percentText.equals(percent.getText())) {
+                percent.setText(percentText);
+            }
+            String elapsedText = state == TaskState.PENDING ? "" : format(task.elapsed());
+            if (!elapsedText.equals(elapsed.getText())) {
+                elapsed.setText(elapsedText);
+            }
             if (bar != null) {
-                bar.setIndeterminate(state.isActive() && value < 0);
-                bar.setValue(Math.max(0, value));
+                boolean indeterminate = state.isActive() && value < 0;
+                if (bar.isIndeterminate() != indeterminate) {
+                    bar.setIndeterminate(indeterminate);
+                }
+                int progressValue = Math.max(0, value);
+                if (bar.getValue() != progressValue) {
+                    bar.setValue(progressValue);
+                }
             }
         }
 

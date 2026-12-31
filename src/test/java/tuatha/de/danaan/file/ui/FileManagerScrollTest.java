@@ -10,12 +10,15 @@
 package tuatha.de.danaan.file.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.awt.CardLayout;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Font;
@@ -29,8 +32,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -39,6 +44,7 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
@@ -52,7 +58,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.formdev.flatlaf.FlatLightLaf;
 
+import laevatain.component.ARXToast;
 import laevatain.preference.Theme;
+import laevatain.task.Task;
 import tuatha.de.danaan.file.FileBrowser.Entry;
 import tuatha.de.danaan.file.FileTabs;
 import tuatha.de.danaan.file.ui.FileManagerPanel.FileList;
@@ -401,6 +409,68 @@ class FileManagerScrollTest {
             }
             return null;
         });
+    }
+
+    @Test
+    void fileTaskProgressIsHiddenWhileAnotherActivityIsShown() throws Exception {
+        Path folder = folder("progress", 1);
+        var panel = open(folder);
+        CardLayout cards = new CardLayout();
+        JPanel host = new JPanel(cards);
+        host.add(panel, "files");
+        host.add(new JLabel("other"), "other");
+        JFrame frame = new JFrame();
+        CountDownLatch started = new CountDownLatch(1);
+        Task<Void> task = Task.run("テスト", context -> {
+            started.countDown();
+            Thread.sleep(60_000);
+        });
+        try {
+            edt(() -> {
+                frame.setContentPane(host);
+                frame.setSize(900, 600);
+                frame.setVisible(true);
+                return null;
+            });
+            edt(() -> {
+                var start = FileManagerPanel.class.getDeclaredMethod("startFileTask", Task.class, String.class,
+                        java.util.function.Function.class, Runnable.class, Consumer.class, java.util.function.Supplier.class);
+                start.setAccessible(true);
+                start.invoke(panel, task, "テスト中", null, (Runnable) () -> {}, (Consumer<Throwable>) error -> {}, null);
+                return null;
+            });
+            assertTrue(started.await(5, TimeUnit.SECONDS), "Expected the file task to start");
+            List<ARXToast> shown = field(panel, "fileToasts");
+            assertEquals(1, edt(() -> shown.size()));
+            ARXToast first = shown.get(0);
+            assertTrue(edt(first::isShowing));
+            assertFalse(task.isDone());
+
+            edt(() -> {
+                cards.show(host, "other");
+                return null;
+            });
+            assertTrue(edt(() -> ((List<?>) field(panel, "fileToasts")).isEmpty()));
+            assertTrue(edt(() -> ((List<?>) field(panel, "fileTasks")).size() == 1));
+            assertFalse(edt(first::isShowing));
+            assertFalse(task.isDone());
+
+            edt(() -> {
+                cards.show(host, "files");
+                return null;
+            });
+            List<ARXToast> restored = field(panel, "fileToasts");
+            assertEquals(1, edt(() -> restored.size()));
+            ARXToast second = restored.get(0);
+            assertNotSame(first, second);
+            assertTrue(edt(second::isShowing));
+        } finally {
+            task.cancel();
+            edt(() -> {
+                frame.dispose();
+                return null;
+            });
+        }
     }
 
     private static void clickTableEntry(JTable table, String name, int clicks) throws Exception {

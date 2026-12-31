@@ -52,7 +52,7 @@ public final class FileTransfer {
 
     /** The outcome planned for one source item. */
     public enum Status {
-        OK("OK"), REPLACE("上書き"), SKIP("無視"), RENAME("名前変更"), ERROR("要確認");
+        OK("OK"), REPLACE("上書き"), MERGE("統合"), SKIP("無視"), RENAME("名前変更"), ERROR("要確認");
 
         private final String label;
 
@@ -95,7 +95,7 @@ public final class FileTransfer {
 
         /** Whether executing this row would write anything. */
         public boolean executable() {
-            return status == Status.OK || status == Status.REPLACE || status == Status.RENAME;
+            return status == Status.OK || status == Status.REPLACE || status == Status.MERGE || status == Status.RENAME;
         }
     }
 
@@ -165,7 +165,16 @@ public final class FileTransfer {
                 rows.add(new Row(item, wanted, target, resolution, Status.REPLACE, null));
                 reserved.add(target);
             }
-            case SKIP -> rows.add(new Row(item, wanted, target, resolution, Status.SKIP, null));
+            case SKIP -> {
+                if (item.directory() && Files.isDirectory(target)) {
+                    // Agreeing on a folder's name does not mean its contents already agree with it:
+                    // merge the trees and leave only files which actually collide at the destination.
+                    rows.add(new Row(item, wanted, target, resolution, Status.MERGE, null));
+                    reserved.add(target);
+                } else {
+                    rows.add(new Row(item, wanted, target, resolution, Status.SKIP, null));
+                }
+            }
             case RENAME -> {
                 String unique = uniqueName(mode, wanted, item.directory(), destination, reserved);
                 Path renamed = destination.resolve(unique);
