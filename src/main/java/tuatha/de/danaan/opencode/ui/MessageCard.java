@@ -176,11 +176,15 @@ final class MessageCard extends JPanel {
     private void buildNotice(ChatMessage message) {
         setLayout(new MigLayout("insets 2 2 2 2, gap 3, wrap 1, fillx, hideMode 3"));
         setOpaque(false);
+        boolean shell = "shell".equals(message.type) || "shell".equals(message.backgroundKind);
+        if (shell && message.shellCommand != null) {
+            add(new ShellNoticeView(message), "growx, wmin 0");
+            return;
+        }
         String notice = message.noticeText();
         if (notice == null || notice.isBlank()) {
             notice = "(無題)";
         }
-        boolean shell = "shell".equals(message.type) || "shell".equals(message.backgroundKind);
         ARXWrapLabel label = new ARXWrapLabel().text(notice)
                 .font(shell ? new Font(TerminalFonts.font().getFamily(), Font.PLAIN, Theme.scale(12))
                         : console(Font.PLAIN, 12))
@@ -662,28 +666,6 @@ final class MessageCard extends JPanel {
             add(detail, "growx, wmin 0");
         }
 
-        private void configureSection(JPanel section, String title, JTextArea area, Color color) {
-            section.setOpaque(false);
-            ARXLabel label = new ARXLabel(title);
-            label.font(console(Font.BOLD, 10)).color(Theme.MUTED);
-            section.add(label);
-            area.setEditable(false);
-            area.setFont(new Font(TerminalFonts.font().getFamily(), Font.PLAIN, Theme.scale(11)));
-            area.setForeground(color);
-            area.setBackground(Theme.SURFACE);
-            area.setCaretColor(Theme.TEXT);
-            area.setBorder(BorderFactory.createEmptyBorder(5, 6, 5, 6));
-            area.setLineWrap(false);
-            area.setRows(1);
-            area.setColumns(32);
-            JScrollPane scroll = new JScrollPane(area);
-            scroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER, 1, true));
-            scroll.getViewport().setBackground(Theme.SURFACE);
-            scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-            scroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
-            section.add(scroll, "growx, wmin 0");
-        }
-
         private void toggle() {
             touched = true;
             expanded = !expanded;
@@ -770,25 +752,172 @@ final class MessageCard extends JPanel {
             }
         }
 
-        private boolean updateSection(JPanel section, JTextArea area, String text) {
-            boolean present = text != null && !text.isBlank();
-            String value = present ? text : "";
-            boolean changed = false;
-            if (!value.equals(area.getText())) {
-                area.setText(value);
-                changed = true;
+    }
+
+    /** A shell or background shell result with a compact header and expandable command/output. */
+    private static final class ShellNoticeView extends JPanel {
+
+        private final JPanel detail = new JPanel(new MigLayout("insets 4 0 0 0, gap 3, wrap 1, fillx, hideMode 3"));
+
+        private final ARXLabel toggle = new ARXLabel();
+
+        private final JTextArea commandArea = new JTextArea();
+
+        private final JTextArea outputArea = new JTextArea();
+
+        private boolean expanded;
+
+        ShellNoticeView(ChatMessage message) {
+            super(new MigLayout("insets 2 0 2 0, gap 4, wrap 1, fillx, hideMode 3"));
+            setOpaque(false);
+            String command = message.shellCommand == null ? "" : message.shellCommand;
+            String output = message.shellOutput == null ? "" : message.shellOutput;
+            String state = message.shellState == null ? "" : message.shellState;
+            boolean running = "running".equalsIgnoreCase(state) || "streaming".equalsIgnoreCase(state);
+            boolean error = "error".equalsIgnoreCase(state) || "failed".equalsIgnoreCase(state);
+            boolean cancelled = "cancelled".equalsIgnoreCase(state) || "canceled".equalsIgnoreCase(state);
+
+            Color color;
+            String label;
+            javax.swing.Icon graphic;
+            if (running) {
+                color = Theme.ACCENT;
+                label = "実行中…";
+                graphic = Icons.clock(13, color);
+            } else if (error) {
+                color = Theme.DANGER;
+                label = "失敗";
+                graphic = Icons.of("mdi:alert-circle", 13, color);
+            } else if (cancelled) {
+                color = Theme.MUTED;
+                label = "キャンセル";
+                graphic = Icons.close(13, color);
+            } else {
+                color = Theme.MUTED;
+                label = "完了";
+                graphic = Icons.check(13, color);
             }
-            int rows = Math.min(Math.max(value.isEmpty() ? 1 : value.split("\n", -1).length, 1), 12);
-            if (area.getRows() != rows) {
-                area.setRows(rows);
-                changed = true;
+
+            ARXLabel icon = new ARXLabel();
+            icon.setIcon(graphic);
+            ARXLabel title = new ARXLabel(shellSummary(command));
+            title.font(console(Font.PLAIN, 12)).color(Theme.TEXT);
+            ARXLabel status = new ARXLabel(label);
+            status.font(console(Font.PLAIN, 11)).color(color);
+            toggle.font(console(Font.PLAIN, 10)).color(Theme.MUTED);
+            toggle.setText("▶ 詳細");
+
+            JPanel header = new JPanel(new MigLayout("insets 0, gap 6, fillx", "[]2[]4[grow,fill]4[]"));
+            header.setOpaque(false);
+            header.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            header.add(icon);
+            header.add(title);
+            header.add(status, "growx");
+            header.add(toggle);
+            MouseAdapter click = new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent event) {
+                    toggle();
+                }
+            };
+            header.addMouseListener(click);
+            icon.addMouseListener(click);
+            title.addMouseListener(click);
+            status.addMouseListener(click);
+            toggle.addMouseListener(click);
+
+            detail.setOpaque(false);
+            if (!command.isBlank()) {
+                JPanel section = new JPanel(new MigLayout("insets 0, gap 3, wrap 1, fillx, hideMode 3"));
+                configureSection(section, "コマンド", commandArea, Theme.TEXT);
+                updateSection(section, commandArea, command);
+                detail.add(section, "growx, wmin 0");
             }
-            if (section.isVisible() != present) {
-                section.setVisible(present);
-                changed = true;
+            if (!output.isBlank()) {
+                JPanel section = new JPanel(new MigLayout("insets 0, gap 3, wrap 1, fillx, hideMode 3"));
+                configureSection(section, error ? "エラー" : "出力", outputArea, error ? Theme.DANGER : Theme.TEXT);
+                updateSection(section, outputArea, output);
+                detail.add(section, "growx, wmin 0");
             }
-            return changed;
+            detail.setVisible(false);
+            add(header, "growx");
+            add(detail, "growx, wmin 0");
         }
+
+        private void toggle() {
+            expanded = !expanded;
+            detail.setVisible(expanded);
+            toggle.setText(expanded ? "▼ 詳細" : "▶ 詳細");
+            detail.revalidate();
+            detail.repaint();
+            revalidate();
+            repaint();
+        }
+
+        private static String shellSummary(String command) {
+            String first = "";
+            boolean multiline = false;
+            for (String line : command.split("\\R", -1)) {
+                if (first.isEmpty()) {
+                    if (!line.isBlank()) {
+                        first = line.strip();
+                    }
+                } else if (!line.isBlank()) {
+                    multiline = true;
+                    break;
+                }
+            }
+            if (first.isEmpty()) {
+                return "$ shell";
+            }
+            String summary = "$ " + first;
+            if (summary.length() > 80) {
+                return summary.substring(0, 79) + "…";
+            }
+            return multiline ? summary + " …" : summary;
+        }
+    }
+
+    private static void configureSection(JPanel section, String title, JTextArea area, Color color) {
+        section.setOpaque(false);
+        ARXLabel label = new ARXLabel(title);
+        label.font(console(Font.BOLD, 10)).color(Theme.MUTED);
+        section.add(label);
+        area.setEditable(false);
+        area.setFont(new Font(TerminalFonts.font().getFamily(), Font.PLAIN, Theme.scale(11)));
+        area.setForeground(color);
+        area.setBackground(Theme.SURFACE);
+        area.setCaretColor(Theme.TEXT);
+        area.setBorder(BorderFactory.createEmptyBorder(5, 6, 5, 6));
+        area.setLineWrap(false);
+        area.setRows(1);
+        area.setColumns(32);
+        JScrollPane scroll = new JScrollPane(area);
+        scroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER, 1, true));
+        scroll.getViewport().setBackground(Theme.SURFACE);
+        scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        scroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
+        section.add(scroll, "growx, wmin 0");
+    }
+
+    private static boolean updateSection(JPanel section, JTextArea area, String text) {
+        boolean present = text != null && !text.isBlank();
+        String value = present ? text : "";
+        boolean changed = false;
+        if (!value.equals(area.getText())) {
+            area.setText(value);
+            changed = true;
+        }
+        int rows = Math.min(Math.max(value.isEmpty() ? 1 : value.split("\n", -1).length, 1), 12);
+        if (area.getRows() != rows) {
+            area.setRows(rows);
+            changed = true;
+        }
+        if (section.isVisible() != present) {
+            section.setVisible(present);
+            changed = true;
+        }
+        return changed;
     }
 
     private static Font console(int style, int size) {

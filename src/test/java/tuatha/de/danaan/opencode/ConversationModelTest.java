@@ -172,7 +172,26 @@ class ConversationModelTest {
         assertTrue(message.visible());
         assertEquals("shell", message.backgroundKind);
         assertEquals("completed", message.backgroundState);
+        assertEquals("echo \"hi\"", message.shellCommand);
+        assertEquals("completed", message.shellState);
+        assertEquals("(no output, exit code 0)", message.shellOutput);
         assertEquals("$ echo \"hi\" [completed]\n(no output, exit code 0)", message.noticeText());
+    }
+
+    @Test
+    void parsesMultilineBackgroundShellCommandAndOutput() {
+        String command = "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8\n@'\n(async()=>{\n  console.log(\"hi\")\n})()\n'@ | node";
+        String output = "hi\nmore lines";
+        String xml = "<background-result kind=\"shell\" id=\"sh_2\" state=\"error\" command=\"" + command + "\">\n"
+                + output + "\n</background-result>";
+        ChatMessage message = ChatMessage.parse(Map.of("id", "s2", "type", "synthetic", "time", Map.of("created", 2),
+                "text", xml));
+        assertTrue(message.visible());
+        assertEquals("shell", message.backgroundKind);
+        assertEquals("error", message.backgroundState);
+        assertEquals(command, message.shellCommand);
+        assertEquals("error", message.shellState);
+        assertEquals(output, message.shellOutput);
     }
 
     @Test

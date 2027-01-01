@@ -79,6 +79,15 @@ public final class ChatMessage {
     /** The background job state when a synthetic message is a background result. */
     public String backgroundState;
 
+    /** The command for a shell message or a background shell result, or null for other notices. */
+    public String shellCommand;
+
+    /** The final state for a shell message or a background shell result, or null when unknown. */
+    public String shellState;
+
+    /** The output body for a shell message or a background shell result. */
+    public String shellOutput;
+
     /** Assistant generation timestamps in epoch milliseconds, zero when not reported. */
     public long firstToken;
 
@@ -141,6 +150,9 @@ public final class ChatMessage {
             String command = Json.string(map, "command");
             String status = Json.string(map, "status");
             String output = Json.string(map, "output");
+            message.shellCommand = command == null ? "" : command;
+            message.shellState = status;
+            message.shellOutput = output == null ? "" : output;
             StringBuilder notice = new StringBuilder();
             if (command != null) {
                 notice.append("$ ").append(command);
@@ -277,24 +289,26 @@ public final class ChatMessage {
 
     /**
      * Converts the synthetic {@code <background-result>} wrapper into a notice like the regular
-     * shell messages. The command attribute can contain quotes, so it is read as the final attribute
-     * of the opening tag rather than by XML parsing.
+     * shell messages. The command attribute can contain quotes and newlines, so the opening tag is
+     * located by its closing quote-delimiter and the command is read as the final attribute rather
+     * than by XML parsing.
      */
     private static boolean parseBackgroundResult(ChatMessage message, String value) {
         if (value == null) {
             return false;
         }
         String trimmed = value.strip();
-        if (!trimmed.startsWith("<background-result") || !trimmed.endsWith("</background-result>")) {
+        String closing = "</background-result>";
+        if (!trimmed.startsWith("<background-result") || !trimmed.endsWith(closing)) {
             return false;
         }
-        int newline = trimmed.indexOf('\n');
-        if (newline < 0) {
+        int openEnd = openingTagEnd(trimmed);
+        int close = trimmed.length() - closing.length();
+        if (openEnd < 0 || openEnd >= close) {
             return false;
         }
-        String head = trimmed.substring(0, newline).stripTrailing();
-        int close = trimmed.lastIndexOf("</background-result>");
-        String body = trimmed.substring(newline + 1, close).strip();
+        String head = trimmed.substring("<background-result".length(), openEnd);
+        String body = trimmed.substring(openEnd + 1, close).strip();
         String kind = attribute(head, "kind");
         String state = attribute(head, "state");
         message.backgroundKind = kind;
@@ -302,7 +316,10 @@ public final class ChatMessage {
         StringBuilder notice = new StringBuilder();
         if ("shell".equals(kind)) {
             String command = attribute(head, "command");
-            notice.append("$ ").append(command == null ? "" : command);
+            message.shellCommand = command == null ? "" : command;
+            message.shellState = state;
+            message.shellOutput = body;
+            notice.append("$ ").append(message.shellCommand);
             if (state != null) {
                 notice.append(" [").append(state).append("]");
             }
@@ -319,6 +336,20 @@ public final class ChatMessage {
         return true;
     }
 
+    /** Finds the '>' ending the opening tag, allowing quoted attribute values to span lines. */
+    private static int openingTagEnd(String text) {
+        int from = "<background-result".length();
+        for (int i = from; i + 1 < text.length(); i++) {
+            if (text.charAt(i) == '"' && text.charAt(i + 1) == '>') {
+                int next = i + 2;
+                if (next >= text.length() || text.charAt(next) == '\n' || text.charAt(next) == '\r') {
+                    return i + 1;
+                }
+            }
+        }
+        return text.indexOf('>', from);
+    }
+
     private static String attribute(String head, String name) {
         String marker = name + "=\"";
         int start = head.indexOf(marker);
@@ -327,8 +358,10 @@ public final class ChatMessage {
         }
         start += marker.length();
         if ("command".equals(name)) {
-            int end = head.endsWith("\">") ? head.length() - 2
-                    : head.endsWith("\"") ? head.length() - 1 : head.length();
+            int end = head.length();
+            if (end > start && head.charAt(end - 1) == '"') {
+                end--;
+            }
             return start <= end ? head.substring(start, end) : null;
         }
         int end = head.indexOf('"', start);

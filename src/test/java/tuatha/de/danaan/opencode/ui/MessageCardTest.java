@@ -9,13 +9,18 @@
  */
 package tuatha.de.danaan.opencode.ui;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.List;
+import java.util.Map;
 
 import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
@@ -62,6 +67,55 @@ class MessageCardTest {
                     card.update(List.of(model.message("m1")));
                     assertFalse(spinner.isVisible(), "spinner must disappear once the turn finished");
                     assertTrue(summary.getText().startsWith("+ "), "finished summary shows the expand marker");
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+            });
+        } finally {
+            SwingUtilities.invokeAndWait(() -> {
+                try {
+                    UIManager.setLookAndFeel(previous);
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+            });
+        }
+    }
+
+    @Test
+    void backgroundShellNoticeStartsCollapsedAndExpandsItsDetails() throws Exception {
+        javax.swing.LookAndFeel previous = UIManager.getLookAndFeel();
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                try {
+                    UIManager.setLookAndFeel(new FlatLightLaf());
+                    Theme.install();
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+                try {
+                    String command = "first line\nsecond line";
+                    String output = "command output";
+                    ChatMessage message = ChatMessage.parse(Map.of("id", "s1", "type", "synthetic",
+                            "time", Map.of("created", 1), "text",
+                            "<background-result kind=\"shell\" id=\"sh_1\" state=\"completed\" command=\"" + command
+                                    + "\">\n" + output + "\n</background-result>"));
+                    MessageCard card = new MessageCard(List.of(message));
+                    Object view = card.getComponent(0);
+                    JPanel detail = (JPanel) field(view, "detail");
+                    JLabel toggle = (JLabel) field(view, "toggle");
+                    JTextArea commandArea = (JTextArea) field(view, "commandArea");
+                    JTextArea outputArea = (JTextArea) field(view, "outputArea");
+                    assertFalse(detail.isVisible());
+                    assertEquals("▶ 詳細", toggle.getText());
+                    assertEquals(command, commandArea.getText());
+                    assertEquals(output, outputArea.getText());
+
+                    Method toggleMethod = view.getClass().getDeclaredMethod("toggle");
+                    toggleMethod.setAccessible(true);
+                    toggleMethod.invoke(view);
+                    assertTrue(detail.isVisible());
+                    assertEquals("▼ 詳細", toggle.getText());
                 } catch (Exception e) {
                     throw new AssertionError(e);
                 }
