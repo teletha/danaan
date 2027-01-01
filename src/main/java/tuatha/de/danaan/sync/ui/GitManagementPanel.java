@@ -48,6 +48,7 @@ import tuatha.de.danaan.sync.GitSyncService.Outcome;
 import tuatha.de.danaan.sync.GitSyncService.Report;
 import tuatha.de.danaan.sync.GitSyncService.Result;
 import tuatha.de.danaan.sync.ui.GitRepositoriesPanel.Activity;
+import tuatha.de.danaan.util.Translations;
 
 /** The Git management activity: repository workspace and sync history. */
 public final class GitManagementPanel extends JPanel {
@@ -105,7 +106,7 @@ public final class GitManagementPanel extends JPanel {
         add(views, BorderLayout.CENTER);
 
         showInitialState(configuredDirectory());
-        runSummary.setText(I.translate("Waiting for the initial load…").get());
+        runSummary.setText(Translations.text("Waiting for the initial load…"));
         refreshUnread();
 
         GitSyncService.addListener(new GitSyncService.Listener() {
@@ -130,8 +131,8 @@ public final class GitManagementPanel extends JPanel {
                 if (report.conflicts() > 0) {
                     new laevatain.component.ARXToast(GitManagementPanel.this)
                             .show(laevatain.component.ARXToast.Severity.WARNING,
-                                    I.translate("Git conflicts need your decision").get(),
-                                    I.translate("{0} files need your decision", report.conflicts()).get());
+                                    Translations.text("Git conflicts need your decision"),
+                                    Translations.text("{0} files need your decision", report.conflicts()));
                 }
             }
         });
@@ -228,13 +229,13 @@ public final class GitManagementPanel extends JPanel {
         String configured = GitSyncSettings.get().root.get();
         sync.setEnabled(!syncing && !working && configured != null && !configured.isBlank());
 
-        lastUpdated.setText(latest == null ? I.translate("Not run yet").get()
-                : I.translate("Last run: {0}", TIME.format(latest.startedAt())).get());
+        lastUpdated.setText(latest == null ? Translations.text("Not run yet")
+                : Translations.text("Last run: {0}", TIME.format(latest.startedAt())));
         lastUpdated.setToolTipText(latest == null ? null : summary(latest));
 
         activity.setForeground(Theme.MUTED);
         if (syncing) {
-            activity.setText(I.translate("Syncing…").get());
+            activity.setText(Translations.text("Syncing…"));
             activity.setToolTipText(activity.getText());
         } else if (repositoryActivity != null) {
             activity.setText(repositoryActivity.text());
@@ -298,7 +299,7 @@ public final class GitManagementPanel extends JPanel {
             if (done.state() != TaskState.SUCCEEDED) {
                 history.clear();
                 results.setResults(List.of());
-                runSummary.setText(I.translate("Could not read the sync log.").get());
+                runSummary.setText(Translations.text("Could not read the sync log."));
                 return;
             }
             List<Report> reports = done.result().join();
@@ -318,23 +319,23 @@ public final class GitManagementPanel extends JPanel {
 
     private void showRun(Report report) {
         results.setResults(report == null ? List.of() : report.results());
-        runSummary.setText(report == null ? I.translate("No synchronization history yet.").get() : summary(report));
+        runSummary.setText(report == null ? Translations.text("No synchronization history yet.") : summary(report));
     }
 
     private static String summary(Report report) {
-        return I.translate("{0} synced, {1} up to date, {2} need decision, {3} failed", report.synced(), report.upToDate(),
-                report.conflicts(), report.failed()).get();
+        return Translations.text("{0} synced, {1} up to date, {2} need decision, {3} failed", report.synced(), report.upToDate(),
+                report.conflicts(), report.failed());
     }
 
     static String status(Result result) {
-        return I.translate(switch (result.outcome()) {
+        return Translations.text(switch (result.outcome()) {
         case SYNCED, PUSHED -> "Synced";
         case RESTORED -> "Restored to HEAD";
         case SKIPPED -> "Skipped";
         case UP_TO_DATE -> "Up to date";
         case CONFLICT -> "Needs decision";
         case FAILED -> "Failed";
-        }).get();
+        });
     }
 
     private static final class RunRenderer extends DefaultListCellRenderer {
@@ -375,7 +376,7 @@ public final class GitManagementPanel extends JPanel {
 
         @Override
         public String getColumnName(int column) {
-            return I.translate(COLUMNS[column]).get();
+            return Translations.text(COLUMNS[column]);
         }
 
         @Override

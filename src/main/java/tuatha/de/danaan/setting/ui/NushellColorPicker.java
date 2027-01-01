@@ -47,6 +47,7 @@ import laevatain.preference.Theme;
 import net.miginfocom.swing.MigLayout;
 import tuatha.de.danaan.setting.NushellSettings;
 import tuatha.de.danaan.terminal.TerminalPalette;
+import tuatha.de.danaan.util.Translations;
 
 /** Theme swatches and an HSV picker for one Nushell color preference. */
 final class NushellColorPicker {
@@ -58,13 +59,13 @@ final class NushellColorPicker {
 
     private static JButton colorButton(Preference<String> preference) {
         JButton button = new JButton("", swatch(() -> resolve(preference.get()), 16));
-        button.getAccessibleContext().setAccessibleName(I.translate(preference.label()).get());
-        button.setToolTipText(I.translate(preference.label()).get());
+        button.getAccessibleContext().setAccessibleName(Translations.text(preference.label()));
+        button.setToolTipText(Translations.text(preference.label()));
         button.setPreferredSize(new Dimension(Theme.scale(170), Theme.scale(30)));
         button.addActionListener(event -> new NushellColorPicker(button, preference).show());
         ARXTextBinding.onChange(preference, value -> {
             var preset = NushellSettings.Color.preset(value);
-            button.setText(preset == null ? value : I.translate(preset.label()).get());
+            button.setText(preset == null ? value : Translations.text(preset.label()));
             button.repaint();
         });
         return button;
@@ -99,7 +100,7 @@ final class NushellColorPicker {
         JPanel swatches = new JPanel(new MigLayout("insets 0, gap 5", "", ""));
         swatches.setOpaque(false);
         for (var preset : NushellSettings.Color.values()) {
-            String label = I.translate(preset.label()).get();
+            String label = Translations.text(preset.label());
             var chip = new ARXButton("", swatch(() -> resolve(preset.name()), 14),
                     ARXButton.Variant.SECONDARY, () -> choose(preset.name()));
             chip.setToolTipText(label);
@@ -109,7 +110,7 @@ final class NushellColorPicker {
             chips.put(preset, chip);
             swatches.add(chip);
         }
-        content.add(new JLabel(I.translate("Theme colors").get()));
+        content.add(new JLabel(Translations.text("Theme colors")));
         content.add(swatches);
         content.add(canvas, "growx");
         JPanel fields = new JPanel(new MigLayout("insets 0, fillx", "[][grow,fill][]", ""));
@@ -144,9 +145,9 @@ final class NushellColorPicker {
     }
 
     private void show() {
-        new ARXDialog(owner, content).title(I.translate(preference.label()).get())
+        new ARXDialog(owner, content).title(Translations.text(preference.label()))
                 .dismissOnOutsideClick(true)
-                .confirmIf(I.translate("Apply").get(), null, this::apply).show();
+                .confirmIf(Translations.text("Apply"), null, this::apply).show();
     }
 
     private void choose(String value) {
@@ -191,13 +192,13 @@ final class NushellColorPicker {
     private void tooltip() {
         var preset = NushellSettings.Color.preset(selected);
         chips.forEach((color, button) -> button.setSelected(color == preset));
-        hex.setToolTipText(preset == null ? null : I.translate(preset.label()).get());
+        hex.setToolTipText(preset == null ? null : Translations.text(preset.label()));
     }
 
     private boolean apply() {
         String value = NushellSettings.Color.hex(hex.getText());
         if (value == null) {
-            error.setText(I.translate("Enter a six-digit HEX color.").get());
+            error.setText(Translations.text("Enter a six-digit HEX color."));
             hex.requestFocusInWindow();
             return false;
         }

@@ -52,6 +52,7 @@ import tuatha.de.danaan.sync.GitSyncEngine.Conflict;
 import tuatha.de.danaan.sync.GitSyncEngine.Side;
 import tuatha.de.danaan.sync.GitSyncService.RepositoryStatus;
 import tuatha.de.danaan.sync.ui.GitRepositoryDetails.State;
+import tuatha.de.danaan.util.Translations;
 
 /** Browses the configured root and shows pending conflict decisions. */
 final class GitRepositoriesPanel extends JPanel {
@@ -107,13 +108,13 @@ final class GitRepositoriesPanel extends JPanel {
         setOpaque(false);
 
         details = new GitRepositoryDetails(this::openFolder, this::choose);
-        search.getAccessibleContext().setAccessibleName(I.translate("Search by name or branch").get());
+        search.getAccessibleContext().setAccessibleName(Translations.text("Search by name or branch"));
         search.onTextChanged(this::filterRepositories);
         filter.setSources("All repositories", "Needs attention", "Up to date");
         filter.setSelectedIndex(NEEDS_ATTENTION_FILTER);
-        filter.getAccessibleContext().setAccessibleName(I.translate("Status").get());
+        filter.getAccessibleContext().setAccessibleName(Translations.text("Status"));
         filter.addActionListener(event -> filterRepositories());
-        list.getAccessibleContext().setAccessibleName(I.translate("Repositories").get());
+        list.getAccessibleContext().setAccessibleName(Translations.text("Repositories"));
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         list.setBackground(Theme.SURFACE);
         list.setFont(Theme.font(Font.PLAIN, 13));
@@ -322,12 +323,12 @@ final class GitRepositoriesPanel extends JPanel {
 
     private void updateCounts() {
         if (isScanning()) {
-            counts.setText(I.translate("Scanning repositories…").get());
+            counts.setText(Translations.text("Scanning repositories…"));
         } else if (visible.size() < repositories.size()) {
-            counts.setText(I.translate("Showing {0} of {1} repositories", visible.size(), repositories.size()).get());
+            counts.setText(Translations.text("Showing {0} of {1} repositories", visible.size(), repositories.size()));
         } else {
             long attention = repositories.stream().filter(repository -> State.of(repository) != State.CURRENT).count();
-            counts.setText(I.translate("{0} repositories, {1} need attention", repositories.size(), attention).get());
+            counts.setText(Translations.text("{0} repositories, {1} need attention", repositories.size(), attention));
         }
     }
 
@@ -362,7 +363,7 @@ final class GitRepositoriesPanel extends JPanel {
 
     private void showDiff(Conflict conflict) {
         JOptionPane.showMessageDialog(this, GitRepositoryDetails.diffPane(conflict),
-                I.translate("Diff: {0}", conflict.path()).get(), JOptionPane.PLAIN_MESSAGE);
+                Translations.text("Diff: {0}", conflict.path()), JOptionPane.PLAIN_MESSAGE);
     }
 
     private void choose(String path, Side side) {
@@ -370,7 +371,7 @@ final class GitRepositoriesPanel extends JPanel {
         if (selected == null || GitSyncService.isRunning()) {
             return;
         }
-        onActivity.accept(new Activity(I.translate("Applying your choice for {0}…", path).get(), null, true, false));
+        onActivity.accept(new Activity(Translations.text("Applying your choice for {0}…", path), null, true, false));
         GitSyncService.choose(selected.path(), path, side);
     }
 
@@ -383,7 +384,7 @@ final class GitRepositoriesPanel extends JPanel {
             Desktop.getDesktop().open(selected.path().toFile());
         } catch (IOException | RuntimeException error) {
             javax.swing.JOptionPane.showMessageDialog(this, selected.path().toString(),
-                    I.translate("Could not open the folder.").get(), javax.swing.JOptionPane.WARNING_MESSAGE);
+                    Translations.text("Could not open the folder."), javax.swing.JOptionPane.WARNING_MESSAGE);
         }
     }
 
@@ -434,7 +435,7 @@ final class GitRepositoriesPanel extends JPanel {
                 branch.setText(GitRepositoryDetails.branchOf(value));
                 if (value.needsDecision()) {
                     int count = value.conflicts().size();
-                    status.setText(I.translate("{0} ({1} files)", state.label(), count).get());
+                    status.setText(Translations.text("{0} ({1} files)", state.label(), count));
                     StringBuilder paths = new StringBuilder();
                     for (var conflict : value.conflicts()) {
                         if (paths.length() > 0) {

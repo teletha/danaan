@@ -97,6 +97,7 @@ import tuatha.de.danaan.terminal.ui.ConsoleBackgrounds;
 import tuatha.de.danaan.terminal.ui.TerminalFonts;
 import tuatha.de.danaan.util.ArchiveSettings;
 import tuatha.de.danaan.util.VideoThumbnailSettings;
+import tuatha.de.danaan.util.Translations;
 
 /**
  * ToyBox's settings page: the reusable {@link ARXSettingsPane} scaffold - searchable rail, anchored
@@ -251,9 +252,9 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     /** Saves every application preference to a file chosen by the user. */
     private void exportSettings() {
         JFileChooser chooser = new JFileChooser(ARXFileChooser.ChooserLocations.getOrNull("settingsBackup"));
-        chooser.setDialogTitle(I.translate("Export settings").get());
+        chooser.setDialogTitle(Translations.text("Export settings"));
         chooser.setSelectedFile(new File("danaan-settings.zip"));
-        chooser.setFileFilter(new FileNameExtensionFilter(I.translate("Settings backup").get(), "zip"));
+        chooser.setFileFilter(new FileNameExtensionFilter(Translations.text("Settings backup"), "zip"));
         if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
             return;
         }
@@ -265,27 +266,24 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         }
         try {
             SettingsBackup.exportTo(file);
-            JOptionPane.showMessageDialog(this, I.translate("Settings exported to %1$s", file).get(), I.translate("Export settings")
-                    .get(), JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this, Translations.text("Settings exported to %1$s", file), Translations.text("Export settings"), JOptionPane.INFORMATION_MESSAGE);
         } catch (IOException e) {
             I.error("danaan", e);
-            JOptionPane.showMessageDialog(this, I.translate("Could not export the settings.").get(), I.translate("Export settings")
-                    .get(), JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, Translations.text("Could not export the settings."), Translations.text("Export settings"), JOptionPane.ERROR_MESSAGE);
         }
     }
 
     /** Replaces the current preferences with a previously exported file. */
     private void importSettings() {
         JFileChooser chooser = new JFileChooser(ARXFileChooser.ChooserLocations.getOrNull("settingsBackup"));
-        chooser.setDialogTitle(I.translate("Import settings").get());
-        chooser.setFileFilter(new FileNameExtensionFilter(I.translate("Settings backup").get(), "zip"));
+        chooser.setDialogTitle(Translations.text("Import settings"));
+        chooser.setFileFilter(new FileNameExtensionFilter(Translations.text("Settings backup"), "zip"));
         if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
             return;
         }
         File chosen = chooser.getSelectedFile();
         ARXFileChooser.ChooserLocations.remember("settingsBackup", chosen.getParentFile());
-        int confirm = JOptionPane.showConfirmDialog(this, I.translate("Replace all current settings with this backup?")
-                .get(), I.translate("Import settings").get(), JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        int confirm = JOptionPane.showConfirmDialog(this, Translations.text("Replace all current settings with this backup?"), Translations.text("Import settings"), JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
         if (confirm != JOptionPane.YES_OPTION) {
             return;
         }
@@ -297,15 +295,13 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             Language.install();
             refreshTheme();
             listener.onThemeChanged();
-            int restart = JOptionPane.showConfirmDialog(this, I.translate("Settings imported. Restart ToyBox to apply every setting?")
-                    .get(), I.translate("Import settings").get(), JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+            int restart = JOptionPane.showConfirmDialog(this, Translations.text("Settings imported. Restart ToyBox to apply every setting?"), Translations.text("Import settings"), JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
             if (restart == JOptionPane.YES_OPTION) {
                 tuatha.de.danaan.Toybox.restart();
             }
         } catch (IOException e) {
             I.error("danaan", e);
-            JOptionPane.showMessageDialog(this, I.translate("Could not import the settings.").get(), I.translate("Import settings")
-                    .get(), JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, Translations.text("Could not import the settings."), Translations.text("Import settings"), JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -329,7 +325,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         JComponent positionInput = PreferenceControls.input(position);
         positionInput.setPreferredSize(new Dimension(100, 30));
         positionInput.setMinimumSize(new Dimension(100, 30));
-        positionInput.setToolTipText(I.translate("Only applies when the picture is covered.").get());
+        positionInput.setToolTipText(Translations.text("Only applies when the picture is covered."));
         // The anchor only has meaning while the picture covers the canvas.
         positionInput.setEnabled(fit.get() == ConsoleSettings.Fit.COVER);
         ARXTextBinding.onChange(fit, value -> positionInput.setEnabled(value == ConsoleSettings.Fit.COVER));
@@ -451,8 +447,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
         private void showNo(String source) {
             picture.setIcon(null);
-            picture.setText(I.translate("No image").get());
-            picture.setToolTipText(source == null || source.isBlank() ? I.translate("Click to choose an image").get() : source);
+            picture.setText(Translations.text("No image"));
+            picture.setToolTipText(source == null || source.isBlank() ? Translations.text("Click to choose an image") : source);
         }
     }
 
@@ -549,7 +545,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focused) {
                 super.getListCellRendererComponent(list, value, index, selected, focused);
                 if (value instanceof AppIcon design) {
-                    setText(I.translate(design.label()).get());
+                    setText(Translations.text(design.label()));
                     setIcon(design.thumbnail(20));
                 }
                 return this;
@@ -775,7 +771,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         });
         ARXButton choose = new ARXButton(I.translate("Choose folder"), Icons.folder(15, Theme.MUTED), ARXButton.Variant.SECONDARY, () -> {
             JFileChooser chooser = new JFileChooser(ARXFileChooser.ChooserLocations.getOrNull("gitSyncRoot"));
-            chooser.setDialogTitle(I.translate("Choose repository folder").get());
+            chooser.setDialogTitle(Translations.text("Choose repository folder"));
             chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
             if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
                 File selected = chooser.getSelectedFile();
@@ -803,7 +799,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         GitSyncService.addListener(new GitSyncService.Listener() {
             @Override
             public void syncStarted() {
-                status.setText(I.translate("Syncing…").get());
+                status.setText(Translations.text("Syncing…"));
             }
 
             @Override
@@ -813,7 +809,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         });
         GitSyncService.Report last = GitSyncService.lastReport();
         if (GitSyncService.isRunning()) {
-            status.setText(I.translate("Syncing…").get());
+            status.setText(Translations.text("Syncing…"));
         } else if (last != null) {
             status.setText(gitManagementSummary(last));
         }
@@ -840,8 +836,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     }
 
     private static String gitManagementSummary(GitSyncService.Report report) {
-        return I.translate("{0} synced, {1} up to date, {2} need decision, {3} failed", report.synced(), report.upToDate(), report
-                .conflicts(), report.failed()).get();
+        return Translations.text("{0} synced, {1} up to date, {2} need decision, {3} failed", report.synced(), report.upToDate(), report
+                .conflicts(), report.failed());
     }
 
     /** Toast defaults: the section and its rows are generated from the preferences object. */
@@ -857,7 +853,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     /** Publishes a notice using the settings currently shown on this page. */
     private void showTestNotification() {
-        new ARXToast(this).show(ARXToast.Severity.INFO, I.translate("This is a test notification.").get());
+        new ARXToast(this).show(ARXToast.Severity.INFO, Translations.text("This is a test notification."));
     }
 
     /** The font section: family and size controls plus a live preview card. */
@@ -979,8 +975,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .rows(settings, Set.of("globalHotkey", "modifier", "key", "localHotkeyOverride",
                         "localHotkeyEnabled", "localHotkeyModifier", "localHotkeyKey", "width", "showFullPath"));
         ARXLabel hotkeyStatus = new ARXLabel();
-        LauncherSettings.GLOBAL_HOTKEY_AVAILABLE.observing().to(available -> hotkeyStatus.setText(I.translate(available
-                ? "No registration conflict" : "The launcher shortcut is unavailable on this PC.").get()));
+        LauncherSettings.GLOBAL_HOTKEY_AVAILABLE.observing().to(available -> hotkeyStatus.setText(Translations.text(available
+                ? "No registration conflict" : "The launcher shortcut is unavailable on this PC.")));
         rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("Launcher shortcut status"), "", hotkeyStatus)
                 .keywords("launcher", "shortcut", "hotkey", "status", "conflict"));
         ARXButton edit = new ARXButton(I
@@ -1022,8 +1018,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         state.setHorizontalAlignment(SwingConstants.RIGHT);
         // Reserve the width of the wider caption. Otherwise switching On/Off changes the row's
         // preferred width, which pushes the whole settings column one pixel at a time.
-        String onText = I.translate("On").get();
-        String offText = I.translate("Off").get();
+        String onText = Translations.text("On");
+        String offText = Translations.text("Off");
         FontMetrics metrics = state.getFontMetrics(state.getFont());
         state.setPreferredSize(new Dimension(Math.max(metrics.stringWidth(onText), metrics.stringWidth(offText)) + 2, state
                 .getPreferredSize().height));
@@ -1036,8 +1032,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         togglePanel.add(startup);
         ARXButton check = new ARXButton(I.translate("Check now"), Icons
                 .search(14, Theme.MUTED), ARXButton.Variant.SECONDARY, () -> JOptionPane
-                        .showMessageDialog(this, I.translate("Update checking is currently unavailable.").get(), I.translate("Update")
-                                .get(), JOptionPane.INFORMATION_MESSAGE));
+                        .showMessageDialog(this, Translations.text("Update checking is currently unavailable."), Translations.text("Update"), JOptionPane.INFORMATION_MESSAGE));
         check.setFont(Theme.font(Font.PLAIN, 12));
         ARXButton restart = new ARXButton(I.translate("Restart"), Icons
                 .refresh(14, Theme.ACCENT_DARK), ARXButton.Variant.TINTED, tuatha.de.danaan.Toybox::restart);
@@ -1073,7 +1068,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     private static final class PreviewCloseButton extends JButton {
         PreviewCloseButton(Runnable action) {
             super(Icons.close(10, Color.WHITE));
-            setToolTipText(I.translate("Clear").get());
+            setToolTipText(Translations.text("Clear"));
             setFocusable(false);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             setContentAreaFilled(false);

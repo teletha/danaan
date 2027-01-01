@@ -152,6 +152,7 @@ import tuatha.de.danaan.setting.WindowSettings;
 import tuatha.de.danaan.util.FileIcons;
 import tuatha.de.danaan.util.PathUtil;
 import tuatha.de.danaan.util.SizeFormat;
+import tuatha.de.danaan.util.Translations;
 
 /** A file manager with pinned folder tabs and a detailed file list, without a directory tree. */
 public final class FileManagerPanel extends JPanel implements ComponentHelper<FileManagerPanel> {
@@ -716,7 +717,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 m.separator();
             }
             m.menu(I.translate("Rename tab")).action(() -> {
-                String name = JOptionPane.showInputDialog(this, I.translate("Tab name").get(), tabs.tabs().get(index).displayName());
+                String name = JOptionPane.showInputDialog(this, Translations.text("Tab name"), tabs.tabs().get(index).displayName());
                 if (name != null) {
                     tabs.rename(index, name);
                 }
@@ -790,7 +791,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         bar.add(views);
 
         bar.add(Box.createHorizontalStrut(12));
-        search.setToolTipText(I.translate("Search in this folder").get() + " (Ctrl+F)");
+        search.setToolTipText(Translations.text("Search in this folder") + " (Ctrl+F)");
         search.setPreferredSize(new Dimension(170, search.getPreferredSize().height));
         search.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             @Override
@@ -1205,8 +1206,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             String text = fullPath ? FileBrowser.displayPath(path.toAbsolutePath()) : name == null ? path.toString() : name.toString();
             Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(text), null);
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, I.translate("Could not copy to the clipboard").get() + ": "
-                    + e.getMessage(), I.translate("Files").get(), JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, Translations.text("Could not copy to the clipboard") + ": "
+                    + e.getMessage(), Translations.text("Files"), JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -1215,8 +1216,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (error == null) {
             return;
         }
-        JOptionPane.showMessageDialog(this, I.translate("Could not open the file").get() + ": "
-                + error.getMessage(), I.translate("Files").get(), JOptionPane.ERROR_MESSAGE);
+        JOptionPane.showMessageDialog(this, Translations.text("Could not open the file") + ": "
+                + error.getMessage(), Translations.text("Files"), JOptionPane.ERROR_MESSAGE);
     }
 
     /** Opens a remembered path: folders navigate, files and archives open normally. */
@@ -1678,7 +1679,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
         List<FileRename.Change> changes = RenameDialog.show(this, items);
         if (!changes.isEmpty()) {
-            startFileTask(operations.renameTask(changes, listener::renameFiles), I.translate("Rename").get());
+            startFileTask(operations.renameTask(changes, listener::renameFiles), Translations.text("Rename"));
         }
     }
 
@@ -1733,7 +1734,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private static String uniqueFileName(Path parent) {
-        String base = I.translate("New file").get();
+        String base = Translations.text("New file");
         String extension = ".txt";
         String name = base + extension;
         for (int suffix = 2; Files.exists(parent.resolve(name)); suffix++) {
@@ -1743,7 +1744,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private static String uniqueFolderName(Path parent) {
-        String base = I.translate("New folder").get();
+        String base = Translations.text("New folder");
         String name = base;
         for (int suffix = 2; Files.exists(parent.resolve(name)); suffix++) {
             name = base + " (" + suffix + ")";
@@ -2245,7 +2246,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             String favoriteAlias = FavoriteFolders.alias(folder);
             JPanel card = favoriteTile(name, iconFor(probe, 20), () -> openPath(folder), shortcut, favoriteAlias);
             if (!favoriteAlias.isBlank()) {
-                card.setToolTipText(I.translate("Alias: {0}", favoriteAlias).get() + "  ·  " + folder);
+                card.setToolTipText(Translations.text("Alias: {0}", favoriteAlias) + "  ·  " + folder);
             }
             Path target = folder;
             card.addMouseListener(new MouseAdapter() {
@@ -2276,7 +2277,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                     int digit = key;
                     String shortcut = PRESENTATION.shortcutText(favoriteSlotAction(key));
                     sub.radio(I.translate("Slot {0}", key))
-                            .shortcut(shortcut.isEmpty() ? I.translate("No shortcut assigned").get() : shortcut)
+                            .shortcut(shortcut.isEmpty() ? Translations.text("No shortcut assigned") : shortcut)
                             .selected(assigned == key)
                             .action(() -> {
                                 FavoriteFolders.shortcut(folder, digit);

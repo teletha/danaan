@@ -48,6 +48,7 @@ import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 import net.miginfocom.swing.MigLayout;
 import tuatha.de.danaan.media.Folder;
+import tuatha.de.danaan.util.Translations;
 
 /**
  * The folder rail of the library, built on {@link JList} so only the rows inside the viewport are
@@ -312,10 +313,10 @@ public final class FolderList extends JList<Folder> implements ComponentHelper<F
     private static String tooltip(Folder folder) {
         StringBuilder text = new StringBuilder(folder.path().toString());
         if (!folder.explicit()) {
-            text.append("  ").append(I.translate("(auto-detected)").get());
+            text.append("  ").append(Translations.text("(auto-detected)"));
         }
         if (!folder.tags().isEmpty()) {
-            text.append('\n').append(I.translate("Tags").get()).append(": ").append(String.join(", ", folder.tags()));
+            text.append('\n').append(Translations.text("Tags")).append(": ").append(String.join(", ", folder.tags()));
         }
         return text.toString();
     }

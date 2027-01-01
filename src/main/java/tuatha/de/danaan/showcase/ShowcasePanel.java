@@ -71,6 +71,7 @@ import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import laevatain.util.ThemedColor;
 import net.miginfocom.swing.MigLayout;
+import tuatha.de.danaan.util.Translations;
 
 /** Interactive ARX demos grouped by use, with feedback in the status bar. */
 public final class ShowcasePanel extends JPanel {
@@ -478,7 +479,7 @@ public final class ShowcasePanel extends JPanel {
         JPanel severities = transparent(new MigLayout("insets 0, gap 8",
                 "[grow,fill,sg severity][grow,fill,sg severity][grow,fill,sg severity][grow,fill,sg severity]"));
         for (ARXToast.Severity severity : ARXToast.Severity.values()) {
-            severities.add(new ARXButton(I.translate(severity.label()).get(), severity.icon(14),
+            severities.add(new ARXButton(Translations.text(severity.label()), severity.icon(14),
                     ARXButton.Variant.SECONDARY, () -> {
                         ARXToast.setMaxToasts(maximum.intValue());
                         showSeverity(severity, (ARXToast.Corner) corner.getSelectedItem(), seconds(seconds));

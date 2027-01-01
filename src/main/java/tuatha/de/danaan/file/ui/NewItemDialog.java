@@ -37,6 +37,7 @@ import laevatain.component.ARXToggleButton;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import net.miginfocom.swing.MigLayout;
+import tuatha.de.danaan.util.Translations;
 
 /** The ARX-styled prompt used to name one or more new folders or files in the file manager. */
 final class NewItemDialog {
@@ -173,9 +174,9 @@ final class NewItemDialog {
         content.add(summary, "growx, wmin 0, gapbottom -2");
         content.add(error, "growx, wmin 0, hmin 18");
 
-        dialog = new ARXDialog(owner, content).title(I.translate(kind == Kind.FILE ? "New file" : "New folder").get())
+        dialog = new ARXDialog(owner, content).title(Translations.text(kind == Kind.FILE ? "New file" : "New folder"))
                 .size(520, -1)
-                .confirmIf(I.translate("Create").get(), Icons.check(16, null), this::submit);
+                .confirmIf(Translations.text("Create"), Icons.check(16, null), this::submit);
         name.onAction(dialog::acceptConfirmation);
         batch.onKeyStroke(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.CTRL_DOWN_MASK), dialog::acceptConfirmation);
         updateInput();
@@ -213,7 +214,7 @@ final class NewItemDialog {
     private void updateKindText() {
         nameLabel.setText(I.translate(kind == Kind.FILE ? "File name" : "Folder name"));
         if (dialog != null) {
-            dialog.title(I.translate(kind == Kind.FILE ? "New file" : "New folder").get());
+            dialog.title(Translations.text(kind == Kind.FILE ? "New file" : "New folder"));
         }
     }
 

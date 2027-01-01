@@ -78,6 +78,7 @@ import tuatha.de.danaan.action.ActionSurface;
 import tuatha.de.danaan.media.Photo;
 import tuatha.de.danaan.media.ui.ImageViewer.Viewport;
 import tuatha.de.danaan.setting.WindowSettings;
+import tuatha.de.danaan.util.Translations;
 
 /**
  * A full-screen viewer with a video-site style overlay.
@@ -566,7 +567,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         }
         if (loaded.error() != null) {
             selectContent(images);
-            String title = photo == null ? I.translate("Could not open the file").get() : "画像を読み込めません";
+            String title = photo == null ? Translations.text("Could not open the file") : "画像を読み込めません";
             images.showError(title, loaded.error());
             ready();
         } else if (photo.isVideo()) {

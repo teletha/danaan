@@ -36,6 +36,7 @@ import net.miginfocom.swing.MigLayout;
 import tuatha.de.danaan.sync.GitSyncEngine.Conflict;
 import tuatha.de.danaan.sync.GitSyncEngine.Side;
 import tuatha.de.danaan.sync.GitSyncService.RepositoryStatus;
+import tuatha.de.danaan.util.Translations;
 
 /** The state of the selected repository and the conflict decisions it may need. */
 final class GitRepositoryDetails extends JPanel implements Scrollable {
@@ -134,8 +135,8 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         behind.setForeground(repository.behind() > 0 ? Theme.ACCENT_DARK : Theme.TEXT);
         changes.setText(state == State.ERROR ? "—" : Integer.toString(repository.modified() + repository.untracked()));
         changes.setForeground(repository.clean() || state == State.ERROR ? Theme.TEXT : Theme.GOLD);
-        changeSummary.setText(state == State.ERROR ? " " : I.translate("{0} modified · {1} untracked",
-                repository.modified(), repository.untracked()).get());
+        changeSummary.setText(state == State.ERROR ? " " : Translations.text("{0} modified · {1} untracked",
+                repository.modified(), repository.untracked()));
 
         showChangedFiles(repository);
 
@@ -144,8 +145,7 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
             int count = repository.conflicts().size();
             conflicts.add(new ARXLabel(I.translate("Resolve {0} conflicting files", count))
                     .font(Theme.font(Font.BOLD, 13)).color(Theme.DANGER), "growx, wmin 0");
-            conflicts.add(wrapped(I.translate(
-                    "For each file, choose the version to keep. The other version is discarded and synchronization continues automatically.").get()),
+            conflicts.add(wrapped(Translations.text("For each file, choose the version to keep. The other version is discarded and synchronization continues automatically.")),
                     "growx, wmin 0");
             for (Conflict conflict : repository.conflicts()) {
                 conflicts.add(conflictRow(conflict), "growx, wmin 0");
@@ -154,11 +154,10 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         conflicts.revalidate();
         conflicts.repaint();
 
-        help.setSource(scanning ? I.translate("Scanning repositories…").get() : syncing
-                ? I.translate("Synchronizing…").get() : repository.error() != null ? repository.error()
-                        : repository.needsDecision() ? I.translate(
-                                "Choose the version to keep for each file. Synchronization continues automatically.").get()
-                                : I.translate("Remote changes are pulled automatically. Use Sync all to commit and push local changes.").get());
+        help.setSource(scanning ? Translations.text("Scanning repositories…") : syncing
+                ? Translations.text("Synchronizing…") : repository.error() != null ? repository.error()
+                        : repository.needsDecision() ? Translations.text("Choose the version to keep for each file. Synchronization continues automatically.")
+                                : Translations.text("Remote changes are pulled automatically. Use Sync all to commit and push local changes."));
         help.setForeground(!syncing && !scanning && state == State.ERROR ? Theme.DANGER : Theme.MUTED);
     }
 
@@ -167,7 +166,7 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         List<String> modified = repository.changedPaths().stream().sorted().toList();
         List<String> untracked = repository.untrackedPaths().stream().sorted().toList();
         int total = modified.size() + untracked.size();
-        changedTitle.setText(I.translate("Changed files ({0})", total).get());
+        changedTitle.setText(Translations.text("Changed files ({0})", total));
         changed.removeAll();
         if (total == 0) {
             changed.add(new ARXLabel(I.translate("No local changes.")).font(Theme.font(Font.PLAIN, 12))
@@ -202,7 +201,7 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         ARXLabel kind = new ARXLabel(untracked ? "U" : "M").font(Theme.font(Font.BOLD, 10))
                 .color(untracked ? Theme.ACCENT_DARK : Theme.GOLD);
         kind.setPreferredSize(new Dimension(12, 14));
-        kind.setToolTipText(I.translate(untracked ? "Untracked" : "Modified").get());
+        kind.setToolTipText(Translations.text(untracked ? "Untracked" : "Modified"));
         ARXLabel name = new ARXLabel(shortenPath(file)).font(Theme.font(Font.PLAIN, 12)).color(Theme.TEXT);
         name.putClientProperty("html.disable", Boolean.TRUE);
         name.setToolTipText(file);
@@ -238,24 +237,24 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         boolean directory = local ? conflict.localDirectory() : conflict.remoteDirectory();
         boolean exists = local ? conflict.localExists() : conflict.remoteExists();
         if (directory) {
-            return I.translate(local ? "Keep the folder on this PC" : "Keep the folder on GitHub").get();
+            return Translations.text(local ? "Keep the folder on this PC" : "Keep the folder on GitHub");
         }
         if (!exists) {
-            return I.translate(local ? "Delete this file to match this PC" : "Delete this file to match GitHub").get();
+            return Translations.text(local ? "Delete this file to match this PC" : "Delete this file to match GitHub");
         }
         if (conflict.localDirectory() || conflict.remoteDirectory()) {
-            return I.translate(local ? "Keep the file on this PC" : "Keep the file on GitHub").get();
+            return Translations.text(local ? "Keep the file on this PC" : "Keep the file on GitHub");
         }
-        return I.translate(local ? "Keep the version on this PC" : "Keep the version on GitHub").get();
+        return Translations.text(local ? "Keep the version on this PC" : "Keep the version on GitHub");
     }
 
     /** A read-only view of both sides of one conflict, used by the list and the dialog. */
     static JPanel diffPane(Conflict conflict) {
         JPanel content = new ARXPanel(new BorderLayout(0, 10)).opaque(false);
-        content.add(wrapped(I.translate(reason(conflict)).get()), BorderLayout.NORTH);
+        content.add(wrapped(Translations.text(reason(conflict))), BorderLayout.NORTH);
         JPanel sides = new ARXPanel(new GridLayout(1, 2, 10, 0)).opaque(false);
-        sides.add(sidePane(I.translate("This PC (current)").get(), sideText(conflict, true)));
-        sides.add(sidePane(I.translate("GitHub (remote)").get(), sideText(conflict, false)));
+        sides.add(sidePane(Translations.text("This PC (current)"), sideText(conflict, true)));
+        sides.add(sidePane(Translations.text("GitHub (remote)"), sideText(conflict, false)));
         content.add(sides, BorderLayout.CENTER);
         return content;
     }
@@ -279,19 +278,19 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         boolean directory = local ? conflict.localDirectory() : conflict.remoteDirectory();
         boolean typeConflict = conflict.localDirectory() || conflict.remoteDirectory();
         if (directory) {
-            return I.translate("Folder").get();
+            return Translations.text("Folder");
         }
         if (typeConflict) {
             // The folder/file collision never deletes either entry, so a present side is a file.
-            return exists ? I.translate("File").get() : I.translate("Deleted").get();
+            return exists ? Translations.text("File") : Translations.text("Deleted");
         }
         if (!exists) {
-            return I.translate("Deleted").get();
+            return Translations.text("Deleted");
         }
         if (conflict.binary()) {
-            return I.translate("Binary file").get();
+            return Translations.text("Binary file");
         }
-        return content == null || content.isBlank() ? I.translate("No changes").get() : content.strip();
+        return content == null || content.isBlank() ? Translations.text("No changes") : content.strip();
     }
 
     private static JPanel sidePane(String caption, String text) {
@@ -340,7 +339,7 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         if (repository.error() != null) {
             return "—";
         }
-        return repository.branch().isEmpty() ? I.translate("Detached HEAD").get() : repository.branch();
+        return repository.branch().isEmpty() ? Translations.text("Detached HEAD") : repository.branch();
     }
 
     @Override
@@ -394,7 +393,7 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         }
 
         String label() {
-            return I.translate(caption).get();
+            return Translations.text(caption);
         }
 
         static State of(RepositoryStatus repository) {

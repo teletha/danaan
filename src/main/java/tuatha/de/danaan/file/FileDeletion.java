@@ -33,6 +33,7 @@ import laevatain.task.TaskContext;
 import tuatha.de.danaan.file.FileOperations.DeleteAction;
 import tuatha.de.danaan.file.FileOperations.DeleteDecision;
 import tuatha.de.danaan.file.FileOperations.DeleteFailureHandler;
+import tuatha.de.danaan.util.Translations;
 
 /** A single delete job, including decisions for entries the filesystem could not delete. */
 final class FileDeletion extends SimpleFileVisitor<Path> {
@@ -61,7 +62,7 @@ final class FileDeletion extends SimpleFileVisitor<Path> {
         context.checkCancelled();
         String counts = processed + " / " + processed;
         if (skipped > 0) {
-            counts += " · " + I.translate("{0} skipped", skipped).get();
+            counts += " · " + Translations.text("{0} skipped", skipped);
         }
         context.progress(processed, processed, counts);
     }
@@ -151,7 +152,7 @@ final class FileDeletion extends SimpleFileVisitor<Path> {
         if (exactPath) {
             // A normal Windows delete can silently resolve to a similarly named entry.
             failure = new FileSystemException(path.toString(), null,
-                    I.translate("This path contains a name ending in a space or a period.").get());
+                    Translations.text("This path contains a name ending in a space or a period."));
         } else {
             try {
                 Files.deleteIfExists(path);

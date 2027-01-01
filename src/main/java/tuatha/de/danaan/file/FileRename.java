@@ -34,6 +34,7 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 import kiss.I;
+import tuatha.de.danaan.util.Translations;
 
 /** Builds and applies a rename plan for items selected in one directory. */
 public final class FileRename {
@@ -370,7 +371,7 @@ public final class FileRename {
         var conflict = validate(changes).entrySet().stream().findFirst();
         if (conflict.isPresent()) {
             var issue = conflict.get();
-            throw new FileSystemException(issue.getKey().toString(), null, I.translate(issue.getValue().label()).get());
+            throw new FileSystemException(issue.getKey().toString(), null, Translations.text(issue.getValue().label()));
         }
         if (changes.size() == 1 && !caseChange(changes.getFirst())) {
             Change item = changes.getFirst();
@@ -424,7 +425,7 @@ public final class FileRename {
         if (recovery.isEmpty()) {
             return report;
         }
-        return new IOException(I.translate("Some original names could not be restored. Current path → original path:").get()
+        return new IOException(Translations.text("Some original names could not be restored. Current path → original path:")
                 + recovery, report);
     }
 }

@@ -53,6 +53,7 @@ import laevatain.task.TaskRegistry;
 import laevatain.task.TaskState;
 import laevatain.util.InspectorSupport;
 import net.miginfocom.swing.MigLayout;
+import tuatha.de.danaan.util.Translations;
 
 /** A live list of every submitted task, opened from the activity bar. */
 public final class TasksPanel extends JPanel {
@@ -74,6 +75,8 @@ public final class TasksPanel extends JPanel {
     private final BoundedPane listPane = new BoundedPane(list);
 
     private List<Task<?>> displayed;
+
+    private Task.Subscription registrySubscription;
 
     /** Builds the progress view and binds it to the shared task registry. */
     public TasksPanel() {
@@ -99,11 +102,32 @@ public final class TasksPanel extends JPanel {
         scroll.getVerticalScrollBar().setUnitIncrement(24);
         add(scroll, BorderLayout.CENTER);
 
-        TaskRegistry.global().onChanged(this::apply);
         if (SwingUtilities.isEventDispatchThread()) {
             apply(TaskRegistry.global().tasks());
         }
         InspectorSupport.register(this);
+    }
+
+    @Override
+    public void addNotify() {
+        super.addNotify();
+        if (registrySubscription == null) {
+            registrySubscription = TaskRegistry.global().onChanged(this::apply);
+        }
+    }
+
+    @Override
+    public void removeNotify() {
+        if (registrySubscription != null) {
+            registrySubscription.dispose();
+            registrySubscription = null;
+        }
+        if (!rows.isEmpty()) {
+            rows.values().forEach(TaskRow::dispose);
+            rows.clear();
+            displayed = null;
+        }
+        super.removeNotify();
     }
 
     private void apply(List<Task<?>> tasks) {
@@ -134,7 +158,7 @@ public final class TasksPanel extends JPanel {
         }
         int active = TaskRegistry.global().activeCount();
         int finished = TaskRegistry.global().finishedCount();
-        counts.setText(I.translate("{0} active · {1} finished", active, finished).get());
+        counts.setText(Translations.text("{0} active · {1} finished", active, finished));
         cancelAll.setEnabled(active > 0);
     }
 
@@ -257,6 +281,8 @@ public final class TasksPanel extends JPanel {
 
         private final Task.Subscription progressSubscription;
 
+        private TaskState displayedState;
+
         TaskRow(Task<?> owner, boolean nested) {
             this.task = owner;
             this.card = !nested;
@@ -267,7 +293,7 @@ public final class TasksPanel extends JPanel {
             this.bar = card ? bar() : null;
             this.cancel = new ARXButton((String) null, Icons.foreground("mdi:close", card ? 14 : 12),
                     ARXButton.Variant.SECONDARY, () -> task.cancel(), true).focusable(true);
-            String cancelLabel = I.translate("Cancel").get();
+            String cancelLabel = Translations.text("Cancel");
             cancel.setToolTipText(cancelLabel);
             cancel.getAccessibleContext().setAccessibleName(cancelLabel);
             title.putClientProperty("html.disable", Boolean.TRUE);
@@ -382,14 +408,19 @@ public final class TasksPanel extends JPanel {
 
         private void updateState() {
             TaskState state = task.state();
-            status.setText(I.translate(switch (state) {
+            // Progress updates notify state listeners too; only rebuild the status when it changes.
+            if (state == displayedState) {
+                return;
+            }
+            displayedState = state;
+            status.setText(Translations.text(switch (state) {
             case PENDING -> "Waiting";
             case RUNNING -> "Running";
             case CANCELLING -> "Cancelling";
             case SUCCEEDED -> "Finished";
             case FAILED -> "Failed";
             case CANCELLED -> "Cancelled";
-            }).get());
+            }));
             status.setForeground(switch (state) {
             case FAILED -> Theme.DANGER;
             case RUNNING -> Theme.ACCENT_DARK;

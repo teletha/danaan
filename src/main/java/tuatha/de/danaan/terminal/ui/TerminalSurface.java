@@ -83,6 +83,7 @@ import tuatha.de.danaan.setting.ConsoleSettings;
 import tuatha.de.danaan.setting.NotificationSettings;
 import tuatha.de.danaan.terminal.TerminalFrame;
 import tuatha.de.danaan.terminal.TerminalSession;
+import tuatha.de.danaan.util.Translations;
 
 /** One shell session with its terminal canvas, ready to embed in a window or a tab. */
 final class TerminalSurface extends JPanel {
@@ -405,7 +406,7 @@ final class TerminalSurface extends JPanel {
                 killingProcesses = false;
                 if (!stopped && session == current && hostWindow != null) {
                     new ARXToast(SwingUtilities.getRootPane(hostWindow)).show(ARXToast.Severity.WARNING,
-                            I.translate("Could not stop all console processes.").get());
+                            Translations.text("Could not stop all console processes."));
                 }
             });
         });
@@ -648,9 +649,9 @@ final class TerminalSurface extends JPanel {
     /** Localizes the fixed status messages emitted by OpenCode's notification plugin. */
     private static String notificationMessage(String message) {
         return switch (message) {
-        case "Session done" -> I.translate("Session done").get();
-        case "Permission needs input" -> I.translate("Permission needs input").get();
-        case "Input needs response" -> I.translate("Input needs response").get();
+        case "Session done" -> Translations.text("Session done");
+        case "Permission needs input" -> Translations.text("Permission needs input");
+        case "Input needs response" -> Translations.text("Input needs response");
         default -> message;
         };
     }
@@ -731,10 +732,10 @@ final class TerminalSurface extends JPanel {
         /** Fallback faces for glyphs such as Nerd Font icons which the primary face lacks. */
         private final Map<String, Font> fallbackFonts = new HashMap<>();
         private final InputMethodRequests inputRequests = new TerminalInputRequests();
-        private final JMenuItem copyItem = new JMenuItem(I.translate("Copy").get());
-        private final JMenuItem selectAllItem = new JMenuItem(I.translate("Select all").get());
-        private final JMenuItem pasteItem = new JMenuItem(I.translate("Paste").get());
-        private final JMenuItem killItem = new JMenuItem(I.translate(KILL_PROCESSES_LABEL).get());
+        private final JMenuItem copyItem = new JMenuItem(Translations.text("Copy"));
+        private final JMenuItem selectAllItem = new JMenuItem(Translations.text("Select all"));
+        private final JMenuItem pasteItem = new JMenuItem(Translations.text("Paste"));
+        private final JMenuItem killItem = new JMenuItem(Translations.text(KILL_PROCESSES_LABEL));
         private final JPopupMenu contextMenu = new JPopupMenu();
         /** The IME preedit, drawn at the terminal cursor until it is committed. */
         private String composition = "";
@@ -1410,7 +1411,7 @@ final class TerminalSurface extends JPanel {
                     SwingUtilities.invokeLater(() -> {
                         if (hostWindow != null) {
                             new ARXToast(SwingUtilities.getRootPane(hostWindow)).show(ARXToast.Severity.WARNING,
-                                    I.translate("Could not open the link in your browser.").get());
+                                    Translations.text("Could not open the link in your browser."));
                         }
                     });
                 }

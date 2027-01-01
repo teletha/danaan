@@ -150,6 +150,7 @@ import tuatha.de.danaan.task.ui.TasksPanel;
 import tuatha.de.danaan.terminal.ui.ConsolePanel;
 import tuatha.de.danaan.terminal.ui.TerminalFonts;
 import tuatha.de.danaan.util.PathUtil;
+import tuatha.de.danaan.util.Translations;
 
 /**
  * The main application window.
@@ -533,7 +534,7 @@ public final class MainWindow extends JFrame {
         activityWorkspace.addIcon("opencode", "mdi:code-tags", "OpenCode", openCodePanel);
         activityWorkspace.addIcon("viewer", "mdi:image", "ライブラリ", sidebarSplit);
         activityWorkspace.addIcon("git", "mdi:source-branch", "Git管理", gitPanel);
-        activityWorkspace.addIcon("tasks", "mdi:clock", I.translate("Tasks").get(), tasksPanel);
+        activityWorkspace.addIcon("tasks", "mdi:clock", Translations.text("Tasks"), tasksPanel);
         activityWorkspace.addIcon("settings", "mdi:cog", "設定", settingsPanel);
         activityWorkspace.addIcon("showcase", "mdi:monitor", "UI ショーケース", new ShowcasePanel());
         var bar = activityWorkspace.bar();
@@ -2006,7 +2007,7 @@ public final class MainWindow extends JFrame {
     private void setConsoleBackground(Photo photo, boolean light) {
         ConsoleSettings settings = ConsoleSettings.get();
         (light ? settings.backgroundImageLight : settings.backgroundImageDark).set(photo.path().toAbsolutePath().normalize().toString());
-        statusMessage.setText(I.translate("Console background updated").get());
+        statusMessage.setText(Translations.text("Console background updated"));
     }
 
     /**

@@ -26,6 +26,7 @@ import laevatain.component.ARXTextField;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import net.miginfocom.swing.MigLayout;
+import tuatha.de.danaan.util.Translations;
 
 /** Styled editor for the word the launcher searches to open a favourite folder. */
 final class FavoriteAliasDialog {
@@ -44,7 +45,7 @@ final class FavoriteAliasDialog {
     static void show(Component owner, Path folder, String alias, Consumer<String> onSave) {
         ARXTextField field = new ARXTextField(alias == null ? "" : alias, 24);
         field.setFont(Theme.font(Font.PLAIN, 13));
-        field.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, I.translate("e.g. work").get());
+        field.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, Translations.text("e.g. work"));
 
         JPanel content = new JPanel(new MigLayout("insets 2, fillx, wrap 1, gap 8", "[grow,fill]"));
         content.setOpaque(false);
@@ -52,19 +53,19 @@ final class FavoriteAliasDialog {
         destination.putClientProperty("html.disable", Boolean.TRUE);
         destination.setToolTipText(folder.toString());
         content.add(destination, "growx, wmin 0");
-        content.add(new ARXLabel(I.translate("Launcher alias").get()).font(Theme.font(Font.BOLD, 12)).color(Theme.TEXT),
+        content.add(new ARXLabel(Translations.text("Launcher alias")).font(Theme.font(Font.BOLD, 12)).color(Theme.TEXT),
                 "growx, wmin 0, gaptop 2");
         content.add(field, "growx, wmin 0, hmin 34");
-        content.add(new ARXLabel(I.translate("Type this in the launcher to find the folder. Leave it empty to remove the alias.").get())
+        content.add(new ARXLabel(Translations.text("Type this in the launcher to find the folder. Leave it empty to remove the alias."))
                 .font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED), "growx, wmin 0");
 
         ARXDialog dialog = new ARXDialog(owner, content)
-                .title(I.translate("Set alias").get())
+                .title(Translations.text("Set alias"))
                 .icon(Icons.of("mdi:tag", 18, Theme.ACCENT))
                 .topAligned()
                 .gap(8)
                 .size(480, -1)
-                .confirm(I.translate("Save").get(), Icons.check(16, null), () -> onSave.accept(field.getText()));
+                .confirm(Translations.text("Save"), Icons.check(16, null), () -> onSave.accept(field.getText()));
         field.addActionListener(event -> dialog.acceptConfirmation());
         dialog.show();
         SwingUtilities.invokeLater(() -> {

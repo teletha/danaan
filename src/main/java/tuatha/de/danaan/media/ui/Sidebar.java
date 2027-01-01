@@ -46,6 +46,7 @@ import tuatha.de.danaan.action.ActionSurface;
 import tuatha.de.danaan.media.Folder;
 import tuatha.de.danaan.media.LibraryStats;
 import tuatha.de.danaan.media.PhotoFilter.SortOrder;
+import tuatha.de.danaan.util.Translations;
 
 /**
  * The navigation sidebar: a library list built from the reusable {@link ARXNavList} and the
@@ -148,7 +149,7 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
                 .bind(ActionId.LIBRARY_RESCAN_FOLDER, () -> performFolderAction(ActionId.LIBRARY_RESCAN_FOLDER, null, null))
                 .bind(ActionId.LIBRARY_REVEAL_FOLDER, () -> performFolderAction(ActionId.LIBRARY_REVEAL_FOLDER, null, null))
                 .bind(ActionId.LIBRARY_DELETE_FOLDER_FROM_DISK, () -> performFolderAction(ActionId.LIBRARY_DELETE_FOLDER_FROM_DISK, null, null));
-        String title = I.translate("Folders").get();
+        String title = Translations.text("Folders");
         var actions = List.of(
                 PRESENTATION.buttonFactory(ActionId.MANAGE_TAGS, I.translate("Tags"), Icons.tag(13, Theme.MUTED),
                         ARXButton.Variant.SECONDARY, () -> listener.onManageTags()),

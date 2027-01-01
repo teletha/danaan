@@ -36,6 +36,7 @@ import kiss.I;
 import laevatain.component.ARXButton;
 import tuatha.de.danaan.setting.LauncherSettings;
 import tuatha.de.danaan.setting.LauncherSettings.ScanLocation;
+import tuatha.de.danaan.util.Translations;
 
 /** Edits the launcher's search folders and the recursion depth of each one. */
 final class LauncherFoldersDialog extends JDialog {
@@ -49,7 +50,7 @@ final class LauncherFoldersDialog extends JDialog {
     private boolean adjusting;
 
     LauncherFoldersDialog(Window owner) {
-        super(owner, I.translate("Launcher scan folders").get(), Dialog.ModalityType.APPLICATION_MODAL);
+        super(owner, Translations.text("Launcher scan folders"), Dialog.ModalityType.APPLICATION_MODAL);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         LauncherSettings.get().locations().forEach(model::addElement);
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -83,7 +84,7 @@ final class LauncherFoldersDialog extends JDialog {
                 model.remove(row);
             }
         }));
-        edits.add(new JLabel(I.translate("Scan depth").get()));
+        edits.add(new JLabel(Translations.text("Scan depth")));
         edits.add(depth);
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.TRAILING, 8, 0));
         actions.add(button("Cancel", this::dispose));
@@ -99,7 +100,7 @@ final class LauncherFoldersDialog extends JDialog {
         footer.add(actions, BorderLayout.SOUTH);
         JPanel content = new JPanel(new BorderLayout(0, 8));
         content.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        content.add(new JLabel(I.translate("Folders searched for .exe, .lnk, .bat and .cmd files.").get()), BorderLayout.NORTH);
+        content.add(new JLabel(Translations.text("Folders searched for .exe, .lnk, .bat and .cmd files.")), BorderLayout.NORTH);
         JScrollPane scroll = new JScrollPane(list);
         scroll.setPreferredSize(new Dimension(520, 240));
         content.add(scroll, BorderLayout.CENTER);

@@ -43,6 +43,7 @@ import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import tuatha.de.danaan.file.FileOperations.DeleteAction;
 import tuatha.de.danaan.file.FileOperations.DeleteDecision;
+import tuatha.de.danaan.util.Translations;
 
 /** Prompts on the EDT while the delete worker waits for the user's choice. */
 final class DeleteFailureDialog {
@@ -95,7 +96,7 @@ final class DeleteFailureDialog {
 
     private DeleteFailureDialog(Component parent, Path path, IOException failure, CompletableFuture<DeleteDecision> result) {
         ARXFlexPanel body = new ARXFlexPanel().vertical().gap(12);
-        dialog = new ARXDialog(parent, body).title(I.translate("Could not delete an entry").get()).size(520, -1);
+        dialog = new ARXDialog(parent, body).title(Translations.text("Could not delete an entry")).size(520, -1);
 
         ARXWrapLabel cause = new ARXWrapLabel();
         cause.setSource(reason(failure));
@@ -120,7 +121,7 @@ final class DeleteFailureDialog {
         body.add(entry, "growx, wmin 0");
 
         ARXWrapLabel hint = new ARXWrapLabel();
-        hint.setSource(I.translate("Retrying may clear the read-only attribute.").get());
+        hint.setSource(Translations.text("Retrying may clear the read-only attribute."));
         hint.setForeground(Theme.MUTED);
         hint.setFont(Theme.font(Font.PLAIN, 12));
         body.add(hint, "growx, wmin 0");
@@ -185,10 +186,10 @@ final class DeleteFailureDialog {
                 return error.getReason();
             }
             if (error instanceof AccessDeniedException) {
-                return I.translate("Access denied").get();
+                return Translations.text("Access denied");
             }
             if (error instanceof DirectoryNotEmptyException) {
-                return I.translate("The folder is not empty.").get();
+                return Translations.text("The folder is not empty.");
             }
         }
         return failure.toString();

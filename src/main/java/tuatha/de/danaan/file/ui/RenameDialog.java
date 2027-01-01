@@ -69,6 +69,7 @@ import tuatha.de.danaan.file.FileRename.Row;
 import tuatha.de.danaan.file.FileRename.Rules;
 import tuatha.de.danaan.file.FileRename.Scope;
 import tuatha.de.danaan.file.FileRename.Width;
+import tuatha.de.danaan.util.Translations;
 
 /** Edits naming rules and returns only the changes shown in a valid preview. */
 final class RenameDialog extends JDialog {
@@ -132,7 +133,7 @@ final class RenameDialog extends JDialog {
     }
 
     private RenameDialog(Window owner, List<Item> items) {
-        super(owner, I.translate("Rename").get(), ModalityType.APPLICATION_MODAL);
+        super(owner, Translations.text("Rename"), ModalityType.APPLICATION_MODAL);
         this.items = List.copyOf(items);
         model = new PreviewModel();
         model.rows = items.stream().map(item -> new Row(item, item.name(), true, null)).toList();
@@ -194,14 +195,14 @@ final class RenameDialog extends JDialog {
         editor.add(heading("Find and replace"), "gaptop 6, gapbottom 3");
         addField(editor, "Search text", search);
         addField(editor, "Replace with", replacement);
-        var regexHelp = I.translate("Use $1, $2, … to insert captured groups.").get();
+        var regexHelp = Translations.text("Use $1, $2, … to insert captured groups.");
         regex.setToolTipText(regexHelp);
         replacement.setToolTipText(regexHelp);
         editor.add(regex);
         editor.add(matchCase);
         editor.add(allMatches);
         scope.setSources(Arrays.stream(Scope.values()).map(Scope::label).toList());
-        scope.setToolTipText(I.translate("Match the extension without its leading dot.").get());
+        scope.setToolTipText(Translations.text("Match the extension without its leading dot."));
         addField(editor, "Apply to", scope);
 
         editor.add(heading("Name formatting"), "gaptop 12, gapbottom 3");
@@ -319,7 +320,7 @@ final class RenameDialog extends JDialog {
         stopCalculation();
         ready = List.of();
         apply.setEnabled(false);
-        status(I.translate("Updating preview…").get(), null, false);
+        status(Translations.text("Updating preview…"), null, false);
         debounce.restart();
     }
 
@@ -344,7 +345,7 @@ final class RenameDialog extends JDialog {
                 try {
                     showPreview(get());
                 } catch (ExecutionException e) {
-                    status(I.translate("Could not build the rename preview").get(), e.getCause().getMessage(), true);
+                    status(Translations.text("Could not build the rename preview"), e.getCause().getMessage(), true);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }
@@ -360,15 +361,15 @@ final class RenameDialog extends JDialog {
         ready = preview.changes();
         apply.setEnabled(!ready.isEmpty());
         if (preview.problem() != null) {
-            status(I.translate(preview.problem().label()).get(), preview.detail(), true);
+            status(Translations.text(preview.problem().label()), preview.detail(), true);
             return;
         }
         long errors = preview.rows().stream().filter(row -> row.problem() != null).count();
         long changes = preview.rows().stream().filter(Row::changed).count();
-        String text = errors == 0 ? I.translate("{0} of {1} items will change", changes, items.size()).get()
-                : I.translate("{0} of {1} names changed in the preview", changes, items.size()).get();
+        String text = errors == 0 ? Translations.text("{0} of {1} items will change", changes, items.size())
+                : Translations.text("{0} of {1} names changed in the preview", changes, items.size());
         if (errors != 0) {
-            text += "  ·  " + I.translate("{0} items need attention", errors).get();
+            text += "  ·  " + Translations.text("{0} items need attention", errors);
         }
         status(text, null, errors != 0);
     }
@@ -475,7 +476,7 @@ final class RenameDialog extends JDialog {
 
         @Override
         public String getColumnName(int column) {
-            return I.translate(columns[column]).get();
+            return Translations.text(columns[column]);
         }
 
         @Override
@@ -495,8 +496,8 @@ final class RenameDialog extends JDialog {
             case 0 -> !excluded.contains(row.item().path());
             case 1 -> row.item().name();
             case 2 -> row.name();
-            default -> I.translate(row.problem() != null ? row.problem().label()
-                    : !row.included() ? "Excluded" : row.changed() ? "Will change" : "Unchanged").get();
+            default -> Translations.text(row.problem() != null ? row.problem().label()
+                    : !row.included() ? "Excluded" : row.changed() ? "Will change" : "Unchanged");
             };
         }
 

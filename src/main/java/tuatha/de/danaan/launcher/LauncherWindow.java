@@ -100,6 +100,7 @@ import tuatha.de.danaan.file.WindowsDisplayMode;
 import tuatha.de.danaan.file.WindowsShellExecute;
 import tuatha.de.danaan.setting.FavoriteFolders;
 import tuatha.de.danaan.setting.LauncherSettings;
+import tuatha.de.danaan.util.Translations;
 
 /** Diana's keyboard-driven application launcher, owned by ToyBox's application lifecycle. */
 public final class LauncherWindow extends JFrame implements AutoCloseable {
@@ -152,14 +153,14 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
 
         @Override
         public String toString() {
-            return command.text + " — " + I.translate("Search {0} for {1}", command.site, query).get();
+            return command.text + " — " + Translations.text("Search {0} for {1}", command.site, query);
         }
     }
 
     private record FavoriteJump(int slot) {
         @Override
         public String toString() {
-            return Command.CHANGE_DIRECTORY.text + " " + slot + " — " + I.translate("Open favorite slot " + slot).get();
+            return Command.CHANGE_DIRECTORY.text + " " + slot + " — " + Translations.text("Open favorite slot " + slot);
         }
     }
 
@@ -265,7 +266,7 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
     }
 
     public LauncherWindow(Consumer<String> openPane, Consumer<Path> openFavorite, Runnable exit) {
-        super(I.translate("Launcher").get());
+        super(Translations.text("Launcher"));
         this.openPane = openPane;
         this.openFavorite = openFavorite;
         this.exit = exit;
@@ -290,9 +291,9 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
                 return input;
             }
         });
-        input.getAccessibleContext().setAccessibleName(I.translate("Launcher").get());
+        input.getAccessibleContext().setAccessibleName(Translations.text("Launcher"));
         input.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, searchIcon());
-        input.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, I.translate("Search applications or enter a command").get());
+        input.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, Translations.text("Search applications or enter a command"));
         input.addActionListener(event -> execute());
         input.getDocument().addDocumentListener(new DocumentListener() {
             @Override
@@ -365,7 +366,7 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
                     setText(settings.showFullPath.get() ? path.toString() : path.getFileName().toString());
                     setIcon(icon(path));
                 } else if (value instanceof Command command) {
-                    setText(command.text + " — " + I.translate(command.description).get());
+                    setText(command.text + " — " + Translations.text(command.description));
                     setIcon(COMMAND_ICON);
                 } else if (value instanceof FavoriteResult favorite) {
                     setText(favorite.label(settings.showFullPath.get()));
@@ -443,7 +444,7 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         }
         showing = true;
         input.setText("");
-        status(effectiveHotkeyEnabled() && !hotkeyAvailable ? I.translate("The launcher shortcut is unavailable.").get() : "");
+        status(effectiveHotkeyEnabled() && !hotkeyAvailable ? Translations.text("The launcher shortcut is unavailable.") : "");
         if (!isVisible()) {
             // The launcher always appears on the primary display, not the display under the pointer.
             GraphicsConfiguration display = GraphicsEnvironment.getLocalGraphicsEnvironment()
@@ -727,7 +728,7 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
             openFavoritePath(favorite.path());
         } else if (selected instanceof Command command) {
             switch (command) {
-                case CHANGE_DIRECTORY -> status(I.translate("Enter a favorite number from 0 to 9, for example: cd 1.").get());
+                case CHANGE_DIRECTORY -> status(Translations.text("Enter a favorite number from 0 to 9, for example: cd 1."));
                 case CONFIG -> showPane("settings");
                 case CONSOLE -> showPane("console");
                 case DISPLAY_TOGGLE -> launch(WindowsDisplayMode::toggle);
@@ -747,7 +748,7 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
                     input.setText("");
                     rescan();
                 }
-                case AMAZON, GOOGLE -> status(I.translate("Enter a query after {0}.", command.text).get());
+                case AMAZON, GOOGLE -> status(Translations.text("Enter a query after {0}.", command.text));
             }
         } else if (text.isEmpty()) {
             hideLauncher();
@@ -764,7 +765,7 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
     private void openFavorite(int slot) {
         Path path = FavoriteFolders.folderForShortcut(slot);
         if (path == null) {
-            status(I.translate("No favorite is assigned to slot {0}.", slot).get());
+            status(Translations.text("No favorite is assigned to slot {0}.", slot));
             return;
         }
         openFavoritePath(path);
@@ -778,12 +779,12 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
     private void rescan() {
         int current = presentation;
         if (showing) {
-            status(I.translate("Scanning for applications…").get());
+            status(Translations.text("Scanning for applications…"));
         }
         index.rescan(() -> {
             refresh(true);
             if (showing && presentation == current) {
-                status(I.translate("Indexed {0} applications.", index.size()).get());
+                status(Translations.text("Indexed {0} applications.", index.size()));
             }
         });
     }
@@ -825,7 +826,7 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
                     if (message == null) {
                         hideLauncher();
                     } else {
-                        status(I.translate("Could not launch: {0}", message).get());
+                        status(Translations.text("Could not launch: {0}", message));
                     }
                 }
             });
