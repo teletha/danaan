@@ -1778,9 +1778,24 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             return;
         }
         List<Path> paths = selected.stream().map(FileBrowser.Entry::path).toList();
-        deleteConfirmation = DeleteDialog.show(this, selected,
-                () -> startFileTask(operations.deleteTask(paths,
-                        (path, error) -> DeleteFailureDialog.choose(this, path, error)), "削除"));
+        String subject;
+        if (paths.size() == 1) {
+            Path path = paths.get(0);
+            Path name = path.getFileName();
+            subject = "「" + (name == null ? path.toString() : name.toString()) + "」";
+        } else {
+            subject = paths.size() + " 件";
+        }
+        deleteConfirmation = DeleteDialog.show(this, selected, () -> startFileTask(
+                operations.deleteTask(paths, (path, error) -> DeleteFailureDialog.choose(this, path, error)),
+                subject + "を削除中", state -> switch (state) {
+                case SUCCEEDED -> subject + "を削除しました";
+                case FAILED -> subject + "を削除できませんでした";
+                case CANCELLED -> subject + "の削除をキャンセルしました";
+                default -> null;
+                }, () -> {
+                }, error -> {
+                }, null));
     }
 
     private void packSelected() {

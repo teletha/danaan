@@ -44,9 +44,9 @@ import javax.swing.Timer;
 
 import kiss.Disposable;
 import laevatain.component.ARXButton;
-import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXComboBox;
 import laevatain.component.ARXContextMenu;
+import laevatain.component.ARXFileChooser;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXSearchField;
 import laevatain.component.ARXSplitPane;
@@ -105,9 +105,8 @@ public final class OpenCodePanel extends JPanel {
 
     private final ARXNavList sessionList = new ARXNavList();
 
-    private final ARXSearchField search = new ARXSearchField("セッションを検索", Icons.search(14, Theme.MUTED), 250);
-
-    private final ARXCheckBox allDirectories = new ARXCheckBox("すべてのフォルダ", settings.allDirectories.get());
+    private final ARXSearchField search = new ARXSearchField("タイトル・フォルダを検索", Icons.search(14, Theme.MUTED),
+            250);
 
     private final ARXWrapLabel banner = new ARXWrapLabel();
 
@@ -476,39 +475,18 @@ public final class OpenCodePanel extends JPanel {
         sessionList.setMenu(row -> sessionMenu(row.key()));
 
         search.onQueryChanged(text -> sessionRefreshTimer.restart());
-        allDirectories.setOpaque(false);
-        allDirectories.setFont(Theme.font(Font.PLAIN, 11));
-        allDirectories.setForeground(Theme.MUTED);
-        allDirectories.setFocusable(false);
-        allDirectories.addActionListener(event -> {
-            boolean value = allDirectories.isSelected();
-            if (settings.allDirectories.get() != value) {
-                settings.allDirectories.set(value);
-                refreshSessions();
-            }
-        });
 
         JPanel controls = new JPanel(new MigLayout("insets 0, gap 6, wrap 1, fillx, hideMode 3"));
         controls.setOpaque(false);
         search.setMinimumSize(new Dimension(0, search.getPreferredSize().height));
-        controls.add(search, "growx, wmin 0");
-        controls.add(allDirectories, "growx");
-        ARXButton newSession = new ARXButton("新しいセッション", Icons.plus(), ARXButton.Variant.SECONDARY,
-                this::newSession);
-        newSession.setFont(Theme.font(Font.PLAIN, 12));
-        newSession.setToolTipText("現在のフォルダで新しいセッションを作成");
-        controls.add(newSession, "growx, gaptop 2");
-
-        Supplier<ARXButton> refresh = () -> {
-            ARXButton button = new ARXButton((String) null, Icons.refresh(), ARXButton.Variant.SECONDARY, this::refreshAll);
-            button.setToolTipText("セッション一覧を更新");
-            return button;
-        };
-        Supplier<ARXButton> create = () -> {
-            ARXButton button = new ARXButton((String) null, Icons.plus(), ARXButton.Variant.SECONDARY, this::newSession);
-            button.setToolTipText("新しいセッション");
-            return button;
-        };
+        JPanel searchRow = new JPanel(new MigLayout("insets 0, gap 6, fillx", "[grow,fill]6[]"));
+        searchRow.setOpaque(false);
+        searchRow.add(search, "growx, wmin 0");
+        ARXButton addSession = new ARXButton((String) null, Icons.plus(), ARXButton.Variant.SECONDARY,
+                this::chooseSessionDirectory);
+        addSession.setToolTipText("ディレクトリを選択して新しいセッションを作成");
+        searchRow.add(addSession, "shrinkx 0");
+        controls.add(searchRow, "growx, wmin 0");
 
         JScrollPane scroll = sessionList.scrolled();
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
@@ -520,7 +498,7 @@ public final class OpenCodePanel extends JPanel {
         panel.setBackground(Theme.SIDEBAR);
         panel.setMinimumSize(new Dimension(Theme.scale(200), 0));
         panel.setPreferredSize(new Dimension(Theme.scale(300), 0));
-        panel.add(new ARXSectionHeader("OpenCode", List.of(refresh, create)), "growx");
+        panel.add(new ARXSectionHeader("OpenCode", List.of()), "growx");
         panel.add(controls, "growx, gaptop 6, gapbottom 8");
         panel.add(scroll, "grow, push");
         panel.add(usagePanel, "growx, gaptop 8");
@@ -580,8 +558,7 @@ public final class OpenCodePanel extends JPanel {
     // ------------------------------------------------------------------
 
     private void cycleAgent() {
-        if (activeSessionId == null || activeSession == null || busySessions.contains(activeSessionId)
-                || agents.isEmpty()) {
+        if (activeSessionId == null || activeSession == null || agents.isEmpty()) {
             return;
         }
         AgentInfo current = selectedAgentOption != null ? selectedAgentOption : findAgent(activeSession.agent());
@@ -608,8 +585,7 @@ public final class OpenCodePanel extends JPanel {
     }
 
     private void updateAgentDisplay() {
-        boolean busy = activeSessionId != null && busySessions.contains(activeSessionId);
-        boolean enabled = activeSessionId != null && activeSession != null && !busy && !agents.isEmpty();
+        boolean enabled = activeSessionId != null && activeSession != null && !agents.isEmpty();
         composer.setAgent(selectedAgentOption == null ? null : selectedAgentOption.id(),
                 selectedAgentOption == null ? null : selectedAgentOption.toString(), enabled);
     }
@@ -731,8 +707,8 @@ public final class OpenCodePanel extends JPanel {
     }
 
     private void cycleVariant() {
-        if (activeSessionId == null || activeSession == null || busySessions.contains(activeSessionId)
-                || selectedModelOption == null || variantChoices.size() <= 1) {
+        if (activeSessionId == null || activeSession == null || selectedModelOption == null
+                || variantChoices.size() <= 1) {
             return;
         }
         int index = variantChoices.indexOf(selectedVariantChoice);
@@ -743,16 +719,14 @@ public final class OpenCodePanel extends JPanel {
     }
 
     private void updateVariantDisplay() {
-        boolean busy = activeSessionId != null && busySessions.contains(activeSessionId);
         boolean active = activeSessionId != null && activeSession != null;
-        boolean enabled = active && !busy && selectedModelOption != null && variantChoices.size() > 1;
+        boolean enabled = active && selectedModelOption != null && variantChoices.size() > 1;
         String label = selectedVariantChoice == null ? "既定" : selectedVariantChoice.label();
         if (label == null || label.isBlank()) {
             label = "既定";
         }
         String tooltip = enabled ? "思考レベル: " + label + " (クリックで切り替え)"
-                : !active ? "セッションを選択すると思考レベルを切り替えられます"
-                        : busy ? "応答中は思考レベルを切り替えできません" : "思考レベル: " + label;
+                : !active ? "セッションを選択すると思考レベルを切り替えられます" : "思考レベル: " + label;
         composer.setVariant(label, tooltip, enabled);
     }
 
@@ -762,13 +736,13 @@ public final class OpenCodePanel extends JPanel {
 
     private void updateModelButton() {
         ModelOption model = selectedModelOption;
-        boolean busy = activeSessionId != null && busySessions.contains(activeSessionId);
-        boolean enabled = activeSessionId != null && activeSession != null && !busy;
+        boolean enabled = activeSessionId != null && activeSession != null;
         if (model == null) {
             composer.setModel(null, null, enabled);
         } else {
             composer.setModel(model.displayName(),
-                    model.label() + (enabled ? "\nクリックしてモデルを選択" : "\n応答中はモデルを切り替えできません"), enabled);
+                    model.label() + (enabled ? "\nクリックしてモデルを選択" : "\nセッションを選択するとモデルを切り替えられます"),
+                    enabled);
         }
     }
 
@@ -1021,11 +995,14 @@ public final class OpenCodePanel extends JPanel {
 
     private void refreshSessions() {
         int generation = ++sessionsGeneration;
-        Path directory = allDirectories.isSelected() ? null : currentDirectory();
         String query = search.query();
+        String needle = query == null ? "" : query.strip().toLowerCase(Locale.ROOT);
         Thread.ofVirtual().name("danaan-opencode-sessions").start(() -> {
             try {
-                List<SessionInfo> list = client.sessions(directory, query == null || query.isEmpty() ? null : query);
+                List<SessionInfo> list = client.sessions(null, null);
+                if (!needle.isEmpty()) {
+                    list.removeIf(session -> !matchesSession(session, needle));
+                }
                 Set<String> active = null;
                 try {
                     active = client.activeSessions();
@@ -1068,14 +1045,9 @@ public final class OpenCodePanel extends JPanel {
         clearBanner();
 
         Path current = currentDirectory();
-        String key = directoryKey(current);
-        boolean directoryChanged = !key.equals(lastDirectoryKey);
-        lastDirectoryKey = key;
+        lastDirectoryKey = directoryKey(current);
 
         boolean needChoose = activeSessionId == null;
-        if (!allDirectories.isSelected() && directoryChanged) {
-            needChoose = true;
-        }
         if (needChoose) {
             SessionInfo target = null;
             String preferred = settings.lastSession(current);
@@ -1098,6 +1070,24 @@ public final class OpenCodePanel extends JPanel {
         updateHeader();
         updateBusyUi();
         updatePlaceholder();
+    }
+
+    private static boolean matchesSession(SessionInfo session, String needle) {
+        if (session == null || needle == null || needle.isEmpty()) {
+            return true;
+        }
+        if (session.displayTitle().toLowerCase(Locale.ROOT).contains(needle)) {
+            return true;
+        }
+        Path directory = session.directory();
+        if (directory == null) {
+            return false;
+        }
+        if (directory.toString().toLowerCase(Locale.ROOT).contains(needle)) {
+            return true;
+        }
+        Path fileName = directory.getFileName();
+        return fileName != null && fileName.toString().toLowerCase(Locale.ROOT).contains(needle);
     }
 
     private void selectSession(String id) {
@@ -1268,8 +1258,17 @@ public final class OpenCodePanel extends JPanel {
         });
     }
 
-    private void newSession() {
-        newSessionIn(currentDirectory());
+    private void chooseSessionDirectory() {
+        Path start = currentDirectory();
+        ARXFileChooser chooser = new ARXFileChooser("opencodeSessionDirectory", start.toFile());
+        chooser.setFileSelectionMode(ARXFileChooser.DIRECTORIES_ONLY);
+        chooser.setDialogTitle("セッションを作成するフォルダを選択");
+        if (chooser.showOpenDialog(this) == ARXFileChooser.APPROVE_OPTION) {
+            var selected = chooser.getSelectedFile();
+            if (selected != null && selected.isDirectory()) {
+                newSessionIn(selected.toPath());
+            }
+        }
     }
 
     /** Creates a new session directly in the requested directory. */
@@ -1290,8 +1289,71 @@ public final class OpenCodePanel extends JPanel {
     }
 
     private SessionInfo createSession(Path directory) throws OpenCodeException {
-        SessionInfo created = client.createSession(directory, null, null);
-        return created.directory() == null && directory != null ? created.withDirectory(directory) : created;
+        String agent = defaultAgentId(directory);
+        ModelRef model = defaultModelRef(directory, agent);
+        SessionInfo created = client.createSession(directory, agent, model);
+        if (created.directory() == null && directory != null) {
+            created = created.withDirectory(directory);
+        }
+        if ((created.agent() == null || created.agent().isBlank()) && agent != null) {
+            created = created.withAgent(agent);
+        }
+        if (created.model() == null && model != null) {
+            created = created.withModel(model);
+        }
+        return created;
+    }
+
+    /** Inherits the active session's agent, otherwise falls back to Build or the first primary agent. */
+    private String defaultAgentId(Path directory) throws OpenCodeException {
+        if (activeSession != null && activeSession.agent() != null && !activeSession.agent().isBlank()) {
+            return activeSession.agent();
+        }
+        if (selectedAgentOption != null && selectedAgentOption.id() != null
+                && !selectedAgentOption.id().isBlank()) {
+            return selectedAgentOption.id();
+        }
+        List<AgentInfo> candidates = agents;
+        if (candidates.isEmpty()) {
+            candidates = new ArrayList<>();
+            for (AgentInfo candidate : client.agents(directory)) {
+                if (candidate.selectable()) {
+                    candidates.add(candidate);
+                }
+            }
+        }
+        for (AgentInfo candidate : candidates) {
+            if ("build".equals(candidate.id())) {
+                return candidate.id();
+            }
+        }
+        return candidates.isEmpty() ? null : candidates.get(0).id();
+    }
+
+    /** Inherits the active session's model, otherwise falls back to the first available model. */
+    private ModelRef defaultModelRef(Path directory, String agentId) throws OpenCodeException {
+        if (activeSession != null && activeSession.model() != null) {
+            return activeSession.model();
+        }
+        if (selectedModelOption != null) {
+            return selectedModelOption.ref(null);
+        }
+        if (agentId != null) {
+            for (AgentInfo candidate : agents) {
+                if (agentId.equals(candidate.id()) && candidate.model() != null) {
+                    return candidate.model();
+                }
+            }
+        }
+        if (!models.isEmpty()) {
+            return models.get(0).ref(null);
+        }
+        for (ModelOption candidate : client.models(directory)) {
+            if (candidate.usable()) {
+                return candidate.ref(null);
+            }
+        }
+        return null;
     }
 
     private void onSessionCreated(SessionInfo created) {
@@ -1922,8 +1984,6 @@ public final class OpenCodePanel extends JPanel {
     }
 
     private void updateSelectorsEnabled() {
-        boolean busy = activeSessionId != null && busySessions.contains(activeSessionId);
-        boolean enabled = activeSessionId != null && activeSession != null && !busy;
         updateAgentDisplay();
         updateModelButton();
         updateVariantDisplay();
@@ -1964,7 +2024,7 @@ public final class OpenCodePanel extends JPanel {
         row.setTitle(session.displayTitle());
         row.setIcon(iconFor(session));
         StringBuilder subtitle = new StringBuilder(relativeTime(session.updated() > 0 ? session.updated() : session.created()));
-        if (allDirectories.isSelected() && session.directory() != null) {
+        if (session.directory() != null) {
             Path name = session.directory().getFileName();
             subtitle.append(" · ").append(name == null ? session.directory().toString() : name.toString());
         }
@@ -1979,8 +2039,7 @@ public final class OpenCodePanel extends JPanel {
             row.clearTrailing();
             row.setTitleColor(Theme.TEXT);
         }
-        String directory = session.directory() == null ? "" : "\n" + session.directory();
-        row.setToolTipText((session.title() == null || session.title().isBlank() ? "無題のセッション" : session.title()) + directory);
+        row.setToolTipText((String) null);
     }
 
     private javax.swing.Icon iconFor(SessionInfo session) {

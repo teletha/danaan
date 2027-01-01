@@ -23,12 +23,6 @@ public class OpenCodeSettings extends Preferences {
         return Preferences.of(OpenCodeSettings.class);
     }
 
-    /** Whether the session list shows sessions from every folder instead of the active folder. */
-    public final Preference<Boolean> allDirectories = initialize(false)
-            .label("Show sessions from all folders")
-            .description("List every OpenCode session on the server instead of only the active folder.")
-            .keywords("opencode", "session", "folder", "directory");
-
     /** A JSON object mapping each normalized folder to its last selected session ID. */
     public final Preference<String> lastSessions = initialize("");
 
