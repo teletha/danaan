@@ -137,6 +137,7 @@ import tuatha.de.danaan.media.ui.TagPicker;
 import tuatha.de.danaan.media.ui.ThumbnailCache;
 import tuatha.de.danaan.media.ui.ViewerListener;
 import tuatha.de.danaan.media.ui.ViewerWindow;
+import tuatha.de.danaan.opencode.ui.OpenCodePanel;
 import tuatha.de.danaan.setting.ConsoleSettings;
 import tuatha.de.danaan.setting.DanbooruSettings;
 import tuatha.de.danaan.setting.LibrarySettings;
@@ -229,6 +230,8 @@ public final class MainWindow extends JFrame {
     private FileManagerPanel fileManager;
 
     private ConsolePanel consolePanel;
+
+    private OpenCodePanel openCodePanel;
 
     private GitManagementPanel gitPanel;
 
@@ -492,11 +495,13 @@ public final class MainWindow extends JFrame {
         });
         fileManager.setDividerLocation(sidebarDivider);
         consolePanel = new ConsolePanel(this::consoleDirectory, () -> switchPane("console"));
+        openCodePanel = new OpenCodePanel(this::consoleDirectory);
         gitPanel = new GitManagementPanel(() -> switchPane("settings"));
         tasksPanel = new TasksPanel();
         buildActivityWorkspace();
         add(activityWorkspace, "grow, push");
         consolePanel.onUnreadChanged(unread -> activityWorkspace.setUnread("console", unread));
+        openCodePanel.onUnreadChanged(unread -> activityWorkspace.setUnread("opencode", unread));
         gitPanel.onUnreadChanged(unread -> activityWorkspace.setUnread("git", unread));
         TaskRegistry.global().onChanged(tasks -> activityWorkspace.setCount("tasks", TaskRegistry.global().activeCount()));
         setJMenuBar(menuBar());
@@ -513,6 +518,9 @@ public final class MainWindow extends JFrame {
                     if ("console".equals(activity.id())) {
                         consolePanel.deactivate();
                     }
+                    if ("opencode".equals(activity.id())) {
+                        openCodePanel.onHidden();
+                    }
                 })
                 .windowSetup(this::installApplicationActions)
                 .applicationMenu(this::toyboxMenu)
@@ -522,6 +530,7 @@ public final class MainWindow extends JFrame {
                 .defaultWindowIcons(AppIcon::applicationImages);
         activityWorkspace.addIcon("files", "mdi:folder", "ファイル", fileManager);
         activityWorkspace.addIcon("console", "mdi:console", "コンソール", consolePanel);
+        activityWorkspace.addIcon("opencode", "mdi:code-tags", "OpenCode", openCodePanel);
         activityWorkspace.addIcon("viewer", "mdi:image", "ライブラリ", sidebarSplit);
         activityWorkspace.addIcon("git", "mdi:source-branch", "Git管理", gitPanel);
         activityWorkspace.addIcon("tasks", "mdi:clock", I.translate("Tasks").get(), tasksPanel);
@@ -572,6 +581,9 @@ public final class MainWindow extends JFrame {
         }
         if ("console".equals(id)) {
             consolePanel.ensureOpen();
+        }
+        if ("opencode".equals(id)) {
+            openCodePanel.onShown();
         }
         if ("git".equals(id)) {
             gitPanel.onShown();
@@ -2843,6 +2855,9 @@ public final class MainWindow extends JFrame {
         GitSyncService.stop();
         if (consolePanel != null) {
             consolePanel.flushState();
+        }
+        if (openCodePanel != null) {
+            openCodePanel.close();
         }
         savePreferences();
         Preferences.storeAll();

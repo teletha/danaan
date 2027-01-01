@@ -15,10 +15,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.Base64;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
@@ -26,6 +24,7 @@ import java.util.Set;
 
 import kiss.I;
 import kiss.JSON;
+import tuatha.de.danaan.opencode.OpenCodeService;
 
 /**
  * Reads the local opencode server's active sessions so a console tab can show real work rather
@@ -44,7 +43,7 @@ final class OpenCodeStatus {
 
     /** Normalized directories which currently have at least one running session. */
     static Set<String> activeDirectories() {
-        Service service = service();
+        OpenCodeService.Service service = OpenCodeService.discover();
         if (service == null) {
             return Set.of();
         }
@@ -81,42 +80,11 @@ final class OpenCodeStatus {
         return directory.toAbsolutePath().normalize().toString().toLowerCase(Locale.ROOT);
     }
 
-    private static Service service() {
-        Path home = Path.of(System.getProperty("user.home"));
-        String xdg = System.getenv("XDG_STATE_HOME");
-        String local = System.getenv("LOCALAPPDATA");
-        Path[] candidates = {
-                xdg == null || xdg.isBlank() ? null : Path.of(xdg).resolve("opencode/service.json"),
-                home.resolve(".local/state/opencode/service.json"),
-                local == null || local.isBlank() ? null : Path.of(local).resolve("opencode/service.json")
-        };
-        for (Path candidate : candidates) {
-            if (candidate == null || !Files.isRegularFile(candidate)) {
-                continue;
-            }
-            try {
-                JSON json = I.json(candidate);
-                String url = json.text("url");
-                String password = json.text("password");
-                if (url != null && password != null) {
-                    return new Service(url, password);
-                }
-            } catch (RuntimeException e) {
-                // The service file can be caught mid-rewrite; the next poll tries again.
-            }
-        }
-        return null;
-    }
-
-    private static JSON get(Service service, String path) {
+    private static JSON get(OpenCodeService.Service service, String path) {
         try {
-            String base = service.url.endsWith("/")
-                    ? service.url.substring(0, service.url.length() - 1)
-                    : service.url;
-            HttpRequest request = HttpRequest.newBuilder(URI.create(base + path))
+            HttpRequest request = HttpRequest.newBuilder(URI.create(service.base() + path))
                     .timeout(TIMEOUT)
-                    .header("Authorization", "Basic " + Base64.getEncoder()
-                            .encodeToString(("opencode:" + service.password).getBytes(StandardCharsets.UTF_8)))
+                    .header("Authorization", service.authorization())
                     .GET()
                     .build();
             HttpResponse<String> response = CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
@@ -130,8 +98,5 @@ final class OpenCodeStatus {
         } catch (Exception e) {
             return null;
         }
-    }
-
-    private record Service(String url, String password) {
     }
 }
