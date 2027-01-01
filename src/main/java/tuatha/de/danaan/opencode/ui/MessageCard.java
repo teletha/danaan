@@ -13,6 +13,8 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
@@ -54,6 +56,9 @@ final class MessageCard extends JPanel {
     static final Color TUI_ACCENT = new Color(0xd0704f);
 
     private static final Set<String> KNOWN_CATEGORIES = Set.of("commands", "edits", "reads", "searches", "tools");
+
+    /** User message bars keep their tint when the picture shows through behind the conversation. */
+    private static final int USER_BACKGROUND_ALPHA = 84;
 
     private static final String[] SPINNER_FRAMES = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" };
 
@@ -105,10 +110,24 @@ final class MessageCard extends JPanel {
         }
     }
 
+    @Override
+    protected void paintComponent(Graphics graphics) {
+        if ("user".equals(kind)) {
+            Color color = Theme.mix(Theme.BACKGROUND, Theme.TEXT, 0.045);
+            Graphics2D g = (Graphics2D) graphics.create();
+            try {
+                g.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), USER_BACKGROUND_ALPHA));
+                g.fillRect(0, 0, getWidth(), getHeight());
+            } finally {
+                g.dispose();
+            }
+        }
+        super.paintComponent(graphics);
+    }
+
     private void buildUser(ChatMessage message) {
         setLayout(new MigLayout("insets 0, gap 3, wrap 1, fillx, hideMode 3"));
-        setOpaque(true);
-        setBackground(Theme.mix(Theme.BACKGROUND, Theme.TEXT, 0.045));
+        setOpaque(false);
         setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 3, 0, 0, TUI_ACCENT),
                 BorderFactory.createEmptyBorder(8, 12, 8, 12)));
         if (!message.text.isBlank()) {
@@ -161,7 +180,7 @@ final class MessageCard extends JPanel {
         if (notice == null || notice.isBlank()) {
             notice = "(無題)";
         }
-        boolean shell = "shell".equals(message.type);
+        boolean shell = "shell".equals(message.type) || "shell".equals(message.backgroundKind);
         ARXWrapLabel label = new ARXWrapLabel().text(notice)
                 .font(shell ? new Font(TerminalFonts.font().getFamily(), Font.PLAIN, Theme.scale(12))
                         : console(Font.PLAIN, 12))
@@ -475,12 +494,16 @@ final class MessageCard extends JPanel {
             return;
         }
         footer.setVisible(true);
-        String agent = last.agent == null ? "" : last.agent;
+        String rawAgent = last.agent == null ? "" : last.agent;
+        String agent = rawAgent;
         if (!agent.isEmpty()) {
             agent = Character.toUpperCase(agent.charAt(0)) + agent.substring(1);
         }
         String model = last.model == null ? "" : last.model.label();
         footerAgent.setText(agent);
+        if (!rawAgent.isBlank()) {
+            footerAgent.setForeground(AgentColors.foreground(rawAgent));
+        }
         footerAgent.setVisible(!agent.isEmpty());
         StringBuilder rest = new StringBuilder();
         if (!model.isEmpty()) {
@@ -705,7 +728,7 @@ final class MessageCard extends JPanel {
             }
             case "running" -> {
                 color = Theme.ACCENT;
-                label = "実行中…";
+                label = "question".equalsIgnoreCase(tool.name) ? "回答待ち…" : "実行中…";
                 graphic = Icons.clock(13, color);
             }
             case "error" -> {
@@ -730,7 +753,8 @@ final class MessageCard extends JPanel {
                     expansionChanged = true;
                 }
             }
-            boolean sectionsChanged = updateSection(inputSection, inputArea, tool.input)
+            boolean sectionsChanged = updateSection(inputSection, inputArea,
+                    "question".equalsIgnoreCase(tool.name) ? "" : tool.input)
                     | updateSection(outputSection, outputArea, tool.output)
                     | updateSection(errorSection, errorArea, tool.error);
             boolean visible = expanded && hasSectionContent();

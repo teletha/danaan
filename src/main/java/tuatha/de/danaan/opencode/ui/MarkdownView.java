@@ -1381,14 +1381,13 @@ public final class MarkdownView extends JPanel {
             if (style.strike) {
                 StyleConstants.setStrikeThrough(attrs, true);
             }
-            if (style.link != null) {
+            if (style.code) {
+                StyleConstants.setForeground(attrs, Theme.ACCENT);
+            } else if (style.link != null) {
                 StyleConstants.setForeground(attrs, Theme.ACCENT);
                 StyleConstants.setUnderline(attrs, true);
             } else {
                 StyleConstants.setForeground(attrs, style.color == null ? Theme.TEXT : style.color);
-            }
-            if (style.code) {
-                StyleConstants.setBackground(attrs, Theme.mix(Theme.SURFACE, Theme.TEXT, 0.08));
             }
             return attrs;
         }

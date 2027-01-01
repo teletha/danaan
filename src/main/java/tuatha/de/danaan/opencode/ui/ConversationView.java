@@ -38,13 +38,20 @@ import laevatain.preference.Theme;
 import net.miginfocom.swing.MigLayout;
 import tuatha.de.danaan.opencode.ChatMessage;
 import tuatha.de.danaan.opencode.ConversationModel;
+import tuatha.de.danaan.opencode.FormRequest;
 import tuatha.de.danaan.opencode.PermissionRequest;
 
-/** The scrollable conversation of the open session, including permission cards. */
+/** The scrollable conversation of the open session, including permission and question cards. */
 final class ConversationView extends JPanel {
 
     interface Listener {
         void replyPermission(PermissionRequest request, String decision);
+
+        default void replyForm(FormRequest request, java.util.Map<String, Object> answer) {
+        }
+
+        default void cancelForm(FormRequest request) {
+        }
     }
 
     private static final int UPDATE_DELAY = 60;
@@ -67,6 +74,8 @@ final class ConversationView extends JPanel {
 
     private final ARXLabel placeholder = new ARXLabel();
 
+    private final JPanel forms = new JPanel(new MigLayout("insets 0, gap 8, wrap 1, fillx, hideMode 3"));
+
     private final JPanel permissions = new JPanel(new MigLayout("insets 0, gap 8, wrap 1, fillx, hideMode 3"));
 
     private final Set<ChatMessage> dirty = new HashSet<>();
@@ -84,6 +93,8 @@ final class ConversationView extends JPanel {
 
     private List<PermissionRequest> requests = List.of();
 
+    private List<FormRequest> formRequests = List.of();
+
     private Runnable loadOlderAction;
 
     private boolean hasOlder;
@@ -92,10 +103,9 @@ final class ConversationView extends JPanel {
         super(new MigLayout("insets 0, fill", "[grow,fill]", "[grow,fill]"));
         this.model = model;
         this.listener = listener;
-        setOpaque(true);
-        setBackground(Theme.BACKGROUND);
+        setOpaque(false);
 
-        content.setBackground(Theme.BACKGROUND);
+        content.setOpaque(false);
         placeholder.font(Theme.font(Font.PLAIN, 13)).color(Theme.MUTED);
         placeholder.setHorizontalAlignment(SwingConstants.CENTER);
         placeholder.setText("セッションを選択するか、新しいセッションを作成してください");
@@ -109,13 +119,13 @@ final class ConversationView extends JPanel {
         // The button above was created with a no-op action so it always has a listener,
         // and the dynamically bound loadOlderAction decides what pressing it does.
 
+        forms.setOpaque(false);
         permissions.setOpaque(false);
 
-        scroll.background(Theme.BACKGROUND);
+        scroll.setOpaque(false);
         scroll.horizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.verticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
         scroll.setBorder(BorderFactory.createEmptyBorder());
-        scroll.getViewport().setBackground(Theme.BACKGROUND);
         add(scroll, "grow, push");
 
         updateTimer = new Timer(UPDATE_DELAY, event -> flush());
@@ -147,6 +157,20 @@ final class ConversationView extends JPanel {
         repaint();
     }
 
+    void setForms(List<FormRequest> forms) {
+        List<FormRequest> next = forms == null ? List.of() : List.copyOf(forms);
+        boolean newlyAsked = next.stream().anyMatch(request -> formRequests.stream()
+                .noneMatch(existing -> existing.id().equals(request.id())));
+        formRequests = next;
+        rebuildForms();
+        rebuild();
+        revalidate();
+        repaint();
+        if (newlyAsked || isNearBottom()) {
+            scrollToBottom();
+        }
+    }
+
     /** Reloads all cards from the model after a fresh message page arrived. */
     void sync() {
         sync(false);
@@ -156,6 +180,13 @@ final class ConversationView extends JPanel {
     void reload() {
         scroll.getVerticalScrollBar().setValue(0);
         sync(false);
+        scrollToBottom();
+    }
+
+    /** Reloads and brings the newest message into view after the user sent a prompt. */
+    void revealLatest() {
+        sync(false);
+        scrollToBottom();
     }
 
     /** Keeps the viewport anchored when an older page was prepended. */
@@ -275,7 +306,7 @@ final class ConversationView extends JPanel {
             content.doLayout();
             int delta = content.getPreferredSize().height - oldHeight;
             SwingUtilities.invokeLater(() -> bar.setValue(oldValue + Math.max(0, delta)));
-        } else if (stick || oldValue == 0) {
+        } else if (stick) {
             scrollToBottom();
         }
     }
@@ -380,6 +411,24 @@ final class ConversationView extends JPanel {
         permissions.setVisible(!requests.isEmpty());
     }
 
+    private void rebuildForms() {
+        forms.removeAll();
+        for (FormRequest request : formRequests) {
+            forms.add(new FormCard(request, new FormCard.Listener() {
+                @Override
+                public void submit(java.util.Map<String, Object> answer) {
+                    listener.replyForm(request, answer);
+                }
+
+                @Override
+                public void cancel() {
+                    listener.cancelForm(request);
+                }
+            }), "growx, wmin 0");
+        }
+        forms.setVisible(!formRequests.isEmpty());
+    }
+
     private JPanel permissionCard(PermissionRequest request) {
         JPanel card = new JPanel(new MigLayout("insets 10 12, gap 5, wrap 1, fillx, hideMode 3"));
         card.setOpaque(true);
@@ -472,12 +521,15 @@ final class ConversationView extends JPanel {
                 component = errorCards.get(entry.key);
             }
             if (component instanceof java.awt.Component swing) {
-                content.add(swing, "growx, wmin 0");
+                boolean user = !entry.assistant && entry.messages.size() == 1
+                        && "user".equals(entry.messages.get(0).type);
+                content.add(swing, user ? "growx, wmin 0, gaptop 20" : "growx, wmin 0");
                 visibleCount++;
             }
         }
+        content.add(forms, "growx, wmin 0");
         content.add(permissions, "growx, wmin 0");
-        if (visibleCount == 0 && requests.isEmpty()) {
+        if (visibleCount == 0 && requests.isEmpty() && formRequests.isEmpty()) {
             content.add(placeholder, "growx, wmin 0, gaptop 40");
         }
         content.revalidate();
@@ -489,13 +541,19 @@ final class ConversationView extends JPanel {
         return bar.getValue() + bar.getVisibleAmount() >= bar.getMaximum() - 80;
     }
 
-    /** Lays the current content out and pins the viewport to the newest line immediately. */
+    /** Lays the current content out and pins the viewport to the newest line. */
     private void scrollToBottom() {
+        pinToBottom();
+        // Wrapped labels can remeasure after their real width is assigned on the next layout pass.
+        SwingUtilities.invokeLater(this::pinToBottom);
+    }
+
+    private void pinToBottom() {
         content.revalidate();
         scroll.revalidate();
         scroll.validate();
         JViewport viewport = scroll.getViewport();
-        int y = Math.max(0, content.getHeight() - viewport.getHeight());
+        int y = Math.max(0, viewport.getView().getHeight() - viewport.getExtentSize().height);
         viewport.setViewPosition(new Point(0, y));
     }
 
@@ -504,8 +562,7 @@ final class ConversationView extends JPanel {
 
         ScrollBody() {
             super(new MigLayout("insets 18 22 20 22, gap 10, wrap 1, fillx, hideMode 3"));
-            setOpaque(true);
-            setBackground(Theme.BACKGROUND);
+            setOpaque(false);
         }
 
         @Override

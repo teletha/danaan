@@ -212,6 +212,76 @@ class OpenCodeClientTest {
     }
 
     @Test
+    void readsUsageLimitsForLocation() throws Exception {
+        Path directory = Path.of("D:/work");
+        respond("GET", "/api/experimental/usage/limits", 200, """
+                {"data":{
+                  "workspace":{"id":"wrk_1","name":"Default","usageURL":"https://opencode.ai/console/wrk_1/activity/overview"},
+                  "go":{
+                    "rolling":{"percent":10,"status":"ok","resetsAt":1798800321000},
+                    "weekly":{"percent":27,"status":"ok","resetsAt":1799020800000},
+                    "monthly":{"percent":93,"status":"rate-limited","resetsAt":1798966558000}
+                  },
+                  "budgets":[{"id":"b1","limit":50,"spent":12.5,"scope":"combined","per":"month",
+                    "coverage":"all","vendors":["openai"],"resetsAt":1799020800000,
+                    "models":[{"providerID":"p","modelID":"m","name":"Model","spent":3.5}]}]
+                }}""");
+
+        UsageLimits limits = client.usageLimits(directory);
+
+        assertEquals("wrk_1", limits.workspace().id());
+        assertEquals("Default", limits.workspace().name());
+        assertEquals(10, limits.go().rolling().percent(), 0.001);
+        assertEquals(93, limits.go().monthly().percent(), 0.001);
+        assertTrue(limits.go().monthly().limited());
+        assertEquals(1, limits.budgets().size());
+        assertEquals(12.5, limits.budgets().get(0).spent(), 0.001);
+        assertEquals(3.5, limits.budgets().get(0).models().get(0).spent(), 0.001);
+        assertTrue(decode(requests.get(0).query()).contains("location[directory]=" + directory.toAbsolutePath().normalize()));
+    }
+
+    @Test
+    void listsRepliesToAndCancelsQuestions() throws Exception {
+        respond("GET", "/api/session/ses_1/form", 200, """
+                {"data":[
+                  {"id":"form_1","sessionID":"ses_1","title":"question","fields":[
+                    {"key":"q0","title":"入力UIの対象","description":"どこを指していますか？","type":"string",
+                     "custom":true,"options":[
+                       {"value":"ランチャー","label":"ランチャー","description":"検索欄"},
+                       {"value":"ファイル","label":"ファイル"}
+                     ]},
+                    {"key":"q1","title":"複数選択","type":"multiselect","options":[
+                       {"value":"a","label":"A"},{"value":"b","label":"B"}
+                     ],"minItems":1,"maxItems":2}
+                  ]}
+                ]}""");
+
+        List<FormRequest> forms = client.forms("ses_1");
+        assertEquals(1, forms.size());
+        FormRequest form = forms.get(0);
+        assertEquals("form_1", form.id());
+        assertEquals("question", form.title());
+        assertEquals(2, form.fields().size());
+        FormRequest.Field first = form.fields().get(0);
+        assertEquals("q0", first.key());
+        assertEquals("入力UIの対象", first.caption());
+        assertTrue(first.custom());
+        assertEquals(2, first.options().size());
+        assertEquals("検索欄", first.options().get(0).description());
+        assertEquals(1, form.fields().get(1).minItems());
+
+        respond("POST", "/api/session/ses_1/form/form_1/reply", 200, "{}");
+        client.replyForm("ses_1", "form_1", Map.of("q0", "ランチャー"));
+        Map<String, Object> body = Json.map(Json.parse(requests.get(1).body()));
+        assertEquals("ランチャー", Json.map(body.get("answer")).get("q0"));
+
+        respond("POST", "/api/session/ses_1/form/form_1", 200, "{}");
+        client.cancelForm("ses_1", "form_1", "skip me");
+        assertEquals("POST", requests.get(2).method());
+        assertTrue(decode(requests.get(2).query()).contains("message=skip me"));
+    }
+
+    @Test
     void readsAgentsAndModelsForLocation() throws Exception {
         Path directory = Path.of("D:/work");
         respond("GET", "/api/agent", 200, """
@@ -220,8 +290,14 @@ class OpenCodeClientTest {
                   {"id":"compaction","name":"Compaction","mode":"primary","hidden":true}
                 ]}""");
         respond("GET", "/api/model", 200, """
-                {"data":[{"id":"m1","modelID":"m1","providerID":"p","name":"Model One","variants":["low","high"]},
-                         {"id":"m2","providerID":"q","name":"Model Two","variants":[{"id":"max"}]}]}""");
+                {"data":[{"id":"m1","modelID":"m1","providerID":"p","name":"Model One","type":"chat","variants":["low","high"],
+                          "status":"active","enabled":true,
+                          "limit":{"context":1048576,"input":983040,"output":131072},
+                          "cost":[{"input":0.6,"output":2.4,"cache":{"read":0.06,"write":0.3}}],
+                          "capabilities":{"tools":true,"temperature":false,"input":["text","image"],"output":["text"]},
+                          "time":{"released":1798588800000}},
+                         {"id":"m2","providerID":"q","name":"Model Two","variants":[{"id":"max"}],"status":"beta",
+                          "enabled":false}]}""");
 
         List<AgentInfo> agents = client.agents(directory);
         assertEquals(2, agents.size());
@@ -230,13 +306,62 @@ class OpenCodeClientTest {
 
         List<ModelOption> models = client.models(directory);
         assertEquals(2, models.size());
-        assertEquals("m1", models.get(0).modelID());
-        assertEquals(List.of("low", "high"), models.get(0).variants());
-        assertEquals("m2", models.get(1).modelID());
-        assertEquals(List.of("max"), models.get(1).variants());
+        ModelOption first = models.get(0);
+        assertEquals("m1", first.modelID());
+        assertEquals("Model One", first.displayName());
+        assertEquals("chat", first.type());
+        assertEquals(List.of("low", "high"), first.variants());
+        assertEquals("active", first.status());
+        assertTrue(first.enabled());
+        assertEquals(1048576, first.contextLimit());
+        assertEquals(983040, first.inputLimit());
+        assertEquals(131072, first.outputLimit());
+        assertEquals(0.6, first.cost().input(), 0.001);
+        assertEquals(2.4, first.cost().output(), 0.001);
+        assertEquals(0.06, first.cost().cacheRead(), 0.001);
+        assertEquals(0.3, first.cost().cacheWrite(), 0.001);
+        assertTrue(first.tools());
+        assertFalse(first.temperature());
+        assertEquals(List.of("text", "image"), first.inputModalities());
+        assertEquals(List.of("text"), first.outputModalities());
+        assertEquals(1798588800000L, first.released());
+        ModelOption second = models.get(1);
+        assertEquals("m2", second.modelID());
+        assertEquals(List.of("max"), second.variants());
+        assertEquals("beta", second.status());
+        assertFalse(second.enabled());
+        assertTrue(first.usable());
+        assertFalse(second.usable());
 
         assertTrue(decode(requests.get(0).query()).contains("location[directory]=" + directory.toAbsolutePath().normalize()));
         assertTrue(decode(requests.get(1).query()).contains("location[directory]=" + directory.toAbsolutePath().normalize()));
+    }
+
+    @Test
+    void listsConnectedProviders() throws Exception {
+        Path directory = Path.of("D:/work");
+        respond("GET", "/api/integration", 200, """
+                {"data":[
+                  {"id":"openai","connections":[{"type":"credential","id":"c1"}]},
+                  {"id":"mistral","connections":[]},
+                  {"id":"openrouter","connections":[{"type":"credential","id":"c2"}]}
+                ]}""");
+        assertEquals(java.util.Set.of("openai", "openrouter"), client.connectedProviders(directory));
+        assertTrue(decode(requests.get(0).query()).contains("location[directory]=" + directory.toAbsolutePath().normalize()));
+    }
+
+    @Test
+    void listsEnabledProviders() throws Exception {
+        Path directory = Path.of("D:/work");
+        respond("GET", "/api/provider", 200, """
+                {"data":[
+                  {"id":"opencode","activation":"enabled"},
+                  {"id":"opencode-go","activation":"enabled"},
+                  {"id":"openrouter","activation":"auto"},
+                  {"id":"mistral","activation":"disabled"}
+                ]}""");
+        assertEquals(java.util.Set.of("opencode", "opencode-go"), client.enabledProviders(directory));
+        assertTrue(decode(requests.get(0).query()).contains("location[directory]=" + directory.toAbsolutePath().normalize()));
     }
 
     @Test

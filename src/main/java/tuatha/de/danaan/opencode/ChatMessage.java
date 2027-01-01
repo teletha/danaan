@@ -73,6 +73,12 @@ public final class ChatMessage {
 
     public String error;
 
+    /** The background job kind when a synthetic message is a background result, otherwise null. */
+    public String backgroundKind;
+
+    /** The background job state when a synthetic message is a background result. */
+    public String backgroundState;
+
     /** Assistant generation timestamps in epoch milliseconds, zero when not reported. */
     public long firstToken;
 
@@ -82,6 +88,9 @@ public final class ChatMessage {
     public long outputTokens;
 
     public boolean streaming;
+
+    /** True for a locally shown user message which has not yet appeared in the server page. */
+    public boolean pending;
 
     public final List<Block> blocks = new ArrayList<>();
 
@@ -121,7 +130,13 @@ public final class ChatMessage {
                 parseBlock(message, item);
             }
         }
-        case "system", "synthetic", "skill" -> message.text = text(Json.string(map, "text"));
+        case "system", "skill" -> message.text = text(Json.string(map, "text"));
+        case "synthetic" -> {
+            String value = text(Json.string(map, "text"));
+            if (!parseBackgroundResult(message, value)) {
+                message.text = value;
+            }
+        }
         case "shell" -> {
             String command = Json.string(map, "command");
             String status = Json.string(map, "status");
@@ -258,6 +273,66 @@ public final class ChatMessage {
         } catch (RuntimeException e) {
             return value;
         }
+    }
+
+    /**
+     * Converts the synthetic {@code <background-result>} wrapper into a notice like the regular
+     * shell messages. The command attribute can contain quotes, so it is read as the final attribute
+     * of the opening tag rather than by XML parsing.
+     */
+    private static boolean parseBackgroundResult(ChatMessage message, String value) {
+        if (value == null) {
+            return false;
+        }
+        String trimmed = value.strip();
+        if (!trimmed.startsWith("<background-result") || !trimmed.endsWith("</background-result>")) {
+            return false;
+        }
+        int newline = trimmed.indexOf('\n');
+        if (newline < 0) {
+            return false;
+        }
+        String head = trimmed.substring(0, newline).stripTrailing();
+        int close = trimmed.lastIndexOf("</background-result>");
+        String body = trimmed.substring(newline + 1, close).strip();
+        String kind = attribute(head, "kind");
+        String state = attribute(head, "state");
+        message.backgroundKind = kind;
+        message.backgroundState = state;
+        StringBuilder notice = new StringBuilder();
+        if ("shell".equals(kind)) {
+            String command = attribute(head, "command");
+            notice.append("$ ").append(command == null ? "" : command);
+            if (state != null) {
+                notice.append(" [").append(state).append("]");
+            }
+        } else {
+            notice.append("subagent".equals(kind) ? "バックグラウンドのサブエージェント" : "バックグラウンド処理");
+            if (state != null) {
+                notice.append(" [").append(state).append("]");
+            }
+        }
+        if (!body.isBlank()) {
+            notice.append('\n').append(body);
+        }
+        message.text = notice.toString();
+        return true;
+    }
+
+    private static String attribute(String head, String name) {
+        String marker = name + "=\"";
+        int start = head.indexOf(marker);
+        if (start < 0) {
+            return null;
+        }
+        start += marker.length();
+        if ("command".equals(name)) {
+            int end = head.endsWith("\">") ? head.length() - 2
+                    : head.endsWith("\"") ? head.length() - 1 : head.length();
+            return start <= end ? head.substring(start, end) : null;
+        }
+        int end = head.indexOf('"', start);
+        return end < 0 ? null : head.substring(start, end);
     }
 
     private static String text(String value) {

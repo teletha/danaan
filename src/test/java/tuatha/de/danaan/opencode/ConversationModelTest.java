@@ -134,6 +134,48 @@ class ConversationModelTest {
     }
 
     @Test
+    void keepsOptimisticUserMessageUntilServerPageConfirmsIt() {
+        ConversationModel model = new ConversationModel();
+        model.load(List.of(ChatMessage.parse(map("{\"id\":\"u0\",\"type\":\"user\",\"time\":{\"created\":1},\"text\":\"hello\"}"))));
+        ChatMessage pending = model.optimisticUser("hello", List.of(new Attachment("a.png", "file:///a.png")));
+        assertTrue(pending.pending);
+        assertEquals(2, model.messages().size());
+
+        // A page which predates the new send must not drop the optimistic message, and the older
+        // identical text must not confirm it.
+        model.load(List.of(ChatMessage.parse(map("{\"id\":\"u0\",\"type\":\"user\",\"time\":{\"created\":1},\"text\":\"hello\"}"))));
+        assertEquals(2, model.messages().size());
+        assertTrue(model.messages().get(1).pending);
+
+        // Once the server returns the persisted message, it replaces the local placeholder.
+        model.load(List.of(
+                ChatMessage.parse(map("{\"id\":\"u0\",\"type\":\"user\",\"time\":{\"created\":1},\"text\":\"hello\"}")),
+                ChatMessage.parse(map("{\"id\":\"u1\",\"type\":\"user\",\"time\":{\"created\":2},\"text\":\"hello\",\"files\":[{\"name\":\"a.png\"}]}"))));
+        assertEquals(List.of("u0", "u1"), model.messages().stream().map(m -> m.id).toList());
+        assertFalse(model.messages().get(1).pending);
+    }
+
+    @Test
+    void removesOptimisticUserMessageOnFailure() {
+        ConversationModel model = new ConversationModel();
+        ChatMessage pending = model.optimisticUser("hello", List.of());
+        model.remove(pending);
+        assertTrue(model.isEmpty());
+    }
+
+    @Test
+    void rendersBackgroundShellResultAsShellNotice() {
+        String xml = "<background-result kind=\"shell\" id=\"sh_1\" state=\"completed\" "
+                + "command=\"echo \"hi\"\">\n(no output, exit code 0)\n</background-result>";
+        ChatMessage message = ChatMessage.parse(Map.of("id", "s1", "type", "synthetic", "time", Map.of("created", 1),
+                "text", xml));
+        assertTrue(message.visible());
+        assertEquals("shell", message.backgroundKind);
+        assertEquals("completed", message.backgroundState);
+        assertEquals("$ echo \"hi\" [completed]\n(no output, exit code 0)", message.noticeText());
+    }
+
+    @Test
     void hidesSwitchedAndSuccessfulIdleMessages() {
         assertFalse(ChatMessage.parse(map("{\"id\":\"m1\",\"type\":\"agent-switched\",\"time\":{\"created\":1},\"agent\":\"plan\"}")).visible());
         assertFalse(ChatMessage.parse(map("{\"id\":\"m2\",\"type\":\"idle\",\"time\":{\"created\":1},\"outcome\":\"succeeded\"}")).visible());

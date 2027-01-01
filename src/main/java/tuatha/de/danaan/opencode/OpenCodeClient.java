@@ -175,6 +175,41 @@ public final class OpenCodeClient {
         return requests;
     }
 
+    /**
+     * OpenCode Go allowances and Console workspace budgets for the location, or {@code null} when
+     * the service is not signed in to a Console workspace.
+     */
+    public UsageLimits usageLimits(Path directory) throws OpenCodeException {
+        Object response = call("GET", "/api/experimental/usage/limits", locationQuery(directory), null);
+        return UsageLimits.parse(Json.get(response, "data"));
+    }
+
+    /** Pending forms or questions of one session. */
+    public List<FormRequest> forms(String sessionId) throws OpenCodeException {
+        Object response = call("GET", "/api/session/" + segment(sessionId) + "/form", "", null);
+        List<FormRequest> forms = new ArrayList<>();
+        for (Object item : Json.list(response, "data")) {
+            FormRequest form = FormRequest.parse(item);
+            if (form != null) {
+                forms.add(form);
+            }
+        }
+        return forms;
+    }
+
+    /** Submits the answers of one pending form. */
+    public void replyForm(String sessionId, String formId, Map<String, Object> answer) throws OpenCodeException {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("answer", answer == null ? Map.of() : answer);
+        call("POST", "/api/session/" + segment(sessionId) + "/form/" + segment(formId) + "/reply", "", body);
+    }
+
+    /** Cancels one pending form, passing the reason on to the asker. */
+    public void cancelForm(String sessionId, String formId, String message) throws OpenCodeException {
+        String query = message == null || message.isBlank() ? "" : query("message", message);
+        call("POST", "/api/session/" + segment(sessionId) + "/form/" + segment(formId), query, null);
+    }
+
     public void selectAgent(String sessionId, String agent) throws OpenCodeException {
         call("POST", "/api/session/" + segment(sessionId) + "/agent", "", Json.object("agent", agent));
     }
@@ -205,6 +240,40 @@ public final class OpenCodeClient {
             }
         }
         return models;
+    }
+
+    /**
+     * Integration IDs which currently have a configured connection. Returns an empty set when the
+     * server exposes the endpoint but nothing is connected.
+     */
+    public Set<String> connectedProviders(Path directory) throws OpenCodeException {
+        Object response = call("GET", "/api/integration", locationQuery(directory), null);
+        Set<String> connected = new LinkedHashSet<>();
+        for (Object item : Json.list(response, "data")) {
+            Map<String, Object> integration = Json.map(item);
+            String id = Json.string(integration, "id");
+            if (id != null && !id.isBlank() && !Json.list(integration, "connections").isEmpty()) {
+                connected.add(id);
+            }
+        }
+        return connected;
+    }
+
+    /**
+     * Provider IDs which are explicitly enabled for this location. Auto-discovered providers are
+     * excluded so the model picker only offers providers the user actually configured.
+     */
+    public Set<String> enabledProviders(Path directory) throws OpenCodeException {
+        Object response = call("GET", "/api/provider", locationQuery(directory), null);
+        Set<String> enabled = new LinkedHashSet<>();
+        for (Object item : Json.list(response, "data")) {
+            Map<String, Object> provider = Json.map(item);
+            String id = Json.string(provider, "id");
+            if (id != null && !id.isBlank() && "enabled".equals(Json.string(provider, "activation"))) {
+                enabled.add(id);
+            }
+        }
+        return enabled;
     }
 
     private static String locationQuery(Path directory) {

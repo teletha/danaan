@@ -9,8 +9,12 @@
  */
 package tuatha.de.danaan.opencode.ui;
 
+import java.awt.AlphaComposite;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -34,9 +38,11 @@ import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
+import kiss.Disposable;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXComboBox;
@@ -55,6 +61,7 @@ import tuatha.de.danaan.opencode.AgentInfo;
 import tuatha.de.danaan.opencode.Attachment;
 import tuatha.de.danaan.opencode.ChatMessage;
 import tuatha.de.danaan.opencode.ConversationModel;
+import tuatha.de.danaan.opencode.FormRequest;
 import tuatha.de.danaan.opencode.ModelOption;
 import tuatha.de.danaan.opencode.ModelRef;
 import tuatha.de.danaan.opencode.OpenCodeClient;
@@ -66,6 +73,9 @@ import tuatha.de.danaan.opencode.OpenCodeSettings;
 import tuatha.de.danaan.opencode.PermissionRequest;
 import tuatha.de.danaan.opencode.SessionInfo;
 import tuatha.de.danaan.opencode.SessionPage;
+import tuatha.de.danaan.opencode.UsageLimits;
+import tuatha.de.danaan.setting.ConsoleSettings;
+import tuatha.de.danaan.terminal.ui.ConsoleBackgrounds;
 
 /**
  * The OpenCode activity: sessions and conversations over the OpenCode server's HTTP API. It needs
@@ -76,6 +86,9 @@ public final class OpenCodePanel extends JPanel {
     private static final int SESSION_REFRESH_DELAY = 160;
 
     private static final int MESSAGE_RESYNC_DELAY = 120;
+
+    /** The largest edge kept for the background picture, matching the console canvas. */
+    private static final int BACKGROUND_MAX_EDGE = 3840;
 
     private final Supplier<Path> defaultDirectory;
 
@@ -93,27 +106,41 @@ public final class OpenCodePanel extends JPanel {
 
     private final ARXCheckBox allDirectories = new ARXCheckBox("すべてのフォルダ", settings.allDirectories.get());
 
-    private final ARXLabel directoryLabel = new ARXLabel();
-
     private final ARXWrapLabel banner = new ARXWrapLabel();
-
-    private final ARXComboBox<AgentInfo> agentBox = new ARXComboBox<>();
-
-    private final ARXComboBox<ModelOption> modelBox = new ARXComboBox<>();
-
-    private final ARXComboBox<VariantChoice> variantBox = new ARXComboBox<>();
 
     private final ConversationView conversation;
 
     private final Composer composer;
 
+    private final OpenCodeUsagePanel usagePanel;
+
     private final Timer sessionRefreshTimer;
 
     private final Timer messageResyncTimer;
 
+    private final Timer usageRefreshTimer;
+
     private final Runnable themeListener;
 
     private boolean themeRegistered;
+
+    private final List<Disposable> backgroundSubscriptions = new ArrayList<>();
+
+    private BufferedImage backgroundImage;
+
+    private String backgroundSource;
+
+    private ConsoleSettings.Fit backgroundFit = ConsoleSettings.Fit.COVER;
+
+    private ConsoleSettings.Position backgroundPosition = ConsoleSettings.Position.CENTER;
+
+    private float backgroundOverlay = 1f;
+
+    private BufferedImage fittedBackground;
+
+    private int fittedWidth;
+
+    private int fittedHeight;
 
     private List<SessionInfo> sessions = List.of();
 
@@ -124,6 +151,8 @@ public final class OpenCodePanel extends JPanel {
     private final Set<String> unreadSessions = new HashSet<>();
 
     private final Map<String, List<PermissionRequest>> permissions = new HashMap<>();
+
+    private final Map<String, List<FormRequest>> forms = new HashMap<>();
 
     private String activeSessionId;
 
@@ -136,6 +165,14 @@ public final class OpenCodePanel extends JPanel {
     private List<AgentInfo> agents = List.of();
 
     private List<ModelOption> models = List.of();
+
+    private AgentInfo selectedAgentOption;
+
+    private ModelOption selectedModelOption;
+
+    private List<VariantChoice> variantChoices = List.of();
+
+    private VariantChoice selectedVariantChoice = new VariantChoice("既定", null);
 
     private boolean updatingSelectors;
 
@@ -152,6 +189,8 @@ public final class OpenCodePanel extends JPanel {
     private int messagesGeneration;
 
     private int selectorsGeneration;
+
+    private int usageGeneration;
 
     private boolean lastUnread;
 
@@ -187,7 +226,44 @@ public final class OpenCodePanel extends JPanel {
         setOpaque(true);
         setBackground(Theme.BACKGROUND);
 
-        conversation = new ConversationView(model, this::replyPermission);
+        ConsoleSettings console = ConsoleSettings.get();
+        backgroundSubscriptions.add(console.backgroundImageLight.observe()
+                .to(ignored -> SwingUtilities.invokeLater(this::reloadBackground)));
+        backgroundSubscriptions.add(console.backgroundImageDark.observe()
+                .to(ignored -> SwingUtilities.invokeLater(this::reloadBackground)));
+        backgroundSubscriptions.add(console.backgroundOpacityLight.observe()
+                .to(ignored -> SwingUtilities.invokeLater(this::applyBackgroundOpacity)));
+        backgroundSubscriptions.add(console.backgroundOpacityDark.observe()
+                .to(ignored -> SwingUtilities.invokeLater(this::applyBackgroundOpacity)));
+        backgroundSubscriptions.add(console.backgroundFitLight.observe()
+                .to(ignored -> SwingUtilities.invokeLater(this::applyBackgroundFit)));
+        backgroundSubscriptions.add(console.backgroundFitDark.observe()
+                .to(ignored -> SwingUtilities.invokeLater(this::applyBackgroundFit)));
+        backgroundSubscriptions.add(console.backgroundPositionLight.observe()
+                .to(ignored -> SwingUtilities.invokeLater(this::applyBackgroundPosition)));
+        backgroundSubscriptions.add(console.backgroundPositionDark.observe()
+                .to(ignored -> SwingUtilities.invokeLater(this::applyBackgroundPosition)));
+        reloadBackground();
+        applyBackgroundOpacity();
+        applyBackgroundFit();
+        applyBackgroundPosition();
+
+        conversation = new ConversationView(model, new ConversationView.Listener() {
+            @Override
+            public void replyPermission(PermissionRequest request, String decision) {
+                OpenCodePanel.this.replyPermission(request, decision);
+            }
+
+            @Override
+            public void replyForm(FormRequest request, Map<String, Object> answer) {
+                OpenCodePanel.this.replyForm(request, answer);
+            }
+
+            @Override
+            public void cancelForm(FormRequest request) {
+                OpenCodePanel.this.cancelForm(request);
+            }
+        });
         composer = new Composer(new Composer.Listener() {
             @Override
             public void send(String text, List<Attachment> attachments) {
@@ -198,29 +274,46 @@ public final class OpenCodePanel extends JPanel {
             public void stop() {
                 stopActive();
             }
+
+            @Override
+            public void cycleAgent() {
+                OpenCodePanel.this.cycleAgent();
+            }
+
+            @Override
+            public void openModelPicker() {
+                OpenCodePanel.this.openModelPicker();
+            }
+
+            @Override
+            public void cycleVariant() {
+                OpenCodePanel.this.cycleVariant();
+            }
         });
+
+        usagePanel = new OpenCodeUsagePanel();
 
         sessionRefreshTimer = new Timer(SESSION_REFRESH_DELAY, event -> refreshSessions());
         sessionRefreshTimer.setRepeats(false);
         messageResyncTimer = new Timer(MESSAGE_RESYNC_DELAY, event -> loadActiveMessages(false));
         messageResyncTimer.setRepeats(false);
+        usageRefreshTimer = new Timer(1500, event -> refreshUsage());
+        usageRefreshTimer.setRepeats(false);
         themeListener = () -> {
             conversation.refreshTheme();
             updateSidebar();
+            updateAgentDisplay();
+            reloadBackground();
+            applyBackgroundOpacity();
+            applyBackgroundFit();
+            applyBackgroundPosition();
+            repaint();
         };
-
-        agentBox.searchable("エージェントを検索");
-        agentBox.setToolTipText("セッションで使うエージェント");
-        modelBox.searchable("モデルを検索");
-        modelBox.setToolTipText("セッションで使うモデル");
-        variantBox.setToolTipText("モデルのバリアント");
-        agentBox.onSelected(selectedAgent());
-        modelBox.onSelected(selectedModel());
-        variantBox.onSelected(selectedVariant());
 
         ARXSplitPane split = new ARXSplitPane(JSplitPane.HORIZONTAL_SPLIT, sidebarPane(), mainPane())
                 .lineDivider().background(Theme.BACKGROUND).dividerSize(5).resizeWeight(0.0).continuousLayout(true);
         split.setBorder(BorderFactory.createEmptyBorder());
+        split.setOpaque(false);
         add(split, "grow, push");
 
         updateHeader();
@@ -253,6 +346,7 @@ public final class OpenCodePanel extends JPanel {
             refreshUnread();
             updateSidebar();
         }
+        refreshUsage();
         composer.focusInput();
     }
 
@@ -291,6 +385,68 @@ public final class OpenCodePanel extends JPanel {
         events.stop();
         sessionRefreshTimer.stop();
         messageResyncTimer.stop();
+        usageRefreshTimer.stop();
+        for (Disposable subscription : backgroundSubscriptions) {
+            subscription.dispose();
+        }
+        backgroundSubscriptions.clear();
+    }
+
+    /** Reloads the console picture behind the panel when the active colour scheme or path changes. */
+    private void reloadBackground() {
+        ConsoleSettings console = ConsoleSettings.get();
+        String source = Theme.isDark() ? console.backgroundImageDark.get() : console.backgroundImageLight.get();
+        if (Objects.equals(source, backgroundSource)) {
+            return;
+        }
+        backgroundSource = source;
+        if (source == null || source.isBlank()) {
+            backgroundImage = null;
+            fittedBackground = null;
+            repaint();
+            return;
+        }
+        ConsoleBackgrounds.loadAsync(source, BACKGROUND_MAX_EDGE, image -> {
+            if (!source.equals(backgroundSource)) {
+                return;
+            }
+            backgroundImage = image;
+            fittedBackground = null;
+            repaint();
+        });
+    }
+
+    private void applyBackgroundOpacity() {
+        backgroundOverlay = ConsoleBackgrounds.overlayAlpha(ConsoleSettings.get().backgroundOpacity(Theme.isDark()));
+        repaint();
+    }
+
+    private void applyBackgroundFit() {
+        backgroundFit = ConsoleSettings.get().backgroundFit(Theme.isDark());
+        fittedBackground = null;
+        repaint();
+    }
+
+    private void applyBackgroundPosition() {
+        backgroundPosition = ConsoleSettings.get().backgroundPosition(Theme.isDark());
+        fittedBackground = null;
+        repaint();
+    }
+
+    private BufferedImage fitBackground(int width, int height) {
+        BufferedImage source = backgroundImage;
+        if (source == null || width <= 0 || height <= 0) {
+            return null;
+        }
+        if (fittedBackground != null && fittedWidth == width && fittedHeight == height) {
+            return fittedBackground;
+        }
+        fittedBackground = backgroundFit == ConsoleSettings.Fit.CONTAIN
+                ? ConsoleBackgrounds.contain(source, width, height)
+                : ConsoleBackgrounds.cover(source, width, height, backgroundPosition.x(), backgroundPosition.y());
+        fittedWidth = width;
+        fittedHeight = height;
+        return fittedBackground;
     }
 
     // ------------------------------------------------------------------
@@ -319,6 +475,11 @@ public final class OpenCodePanel extends JPanel {
         search.setMinimumSize(new Dimension(0, search.getPreferredSize().height));
         controls.add(search, "growx, wmin 0");
         controls.add(allDirectories, "growx");
+        ARXButton newSession = new ARXButton("新しいセッション", Icons.plus(), ARXButton.Variant.SECONDARY,
+                this::newSession);
+        newSession.setFont(Theme.font(Font.PLAIN, 12));
+        newSession.setToolTipText("現在のフォルダで新しいセッションを作成");
+        controls.add(newSession, "growx, gaptop 2");
 
         Supplier<ARXButton> refresh = () -> {
             ARXButton button = new ARXButton((String) null, Icons.refresh(), ARXButton.Variant.SECONDARY, this::refreshAll);
@@ -344,11 +505,29 @@ public final class OpenCodePanel extends JPanel {
         panel.add(new ARXSectionHeader("OpenCode", List.of(refresh, create)), "growx");
         panel.add(controls, "growx, gaptop 6, gapbottom 8");
         panel.add(scroll, "grow, push");
+        panel.add(usagePanel, "growx, gaptop 8");
         return panel;
     }
 
     private JComponent mainPane() {
-        JPanel pane = new JPanel(new MigLayout("insets 0, gap 0, wrap 1, fill, fillx, hideMode 3"));
+        JPanel pane = new JPanel(new MigLayout("insets 0, gap 0, wrap 1, fill, fillx, hideMode 3")) {
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                super.paintComponent(graphics);
+                BufferedImage picture = fitBackground(getWidth(), getHeight());
+                float alpha = 1f - backgroundOverlay;
+                if (picture == null || alpha <= 0f) {
+                    return;
+                }
+                Graphics2D g = (Graphics2D) graphics.create();
+                try {
+                    g.setComposite(AlphaComposite.SrcOver.derive(alpha));
+                    g.drawImage(picture, 0, 0, null);
+                } finally {
+                    g.dispose();
+                }
+            }
+        };
         pane.setOpaque(true);
         pane.setBackground(Theme.BACKGROUND);
 
@@ -362,83 +541,114 @@ public final class OpenCodePanel extends JPanel {
 
         pane.add(conversation, "grow, push");
         pane.add(composer, "growx, wmin 0");
-        pane.add(controlBar(), "growx, wmin 0");
         return pane;
-    }
-
-    /** The status line below the composer: working directory and the model selectors. */
-    private JComponent controlBar() {
-        JPanel bar = new JPanel(new MigLayout("insets 0 18 10 18, gap 8, fillx", "[grow,fill]6[]"));
-        bar.setOpaque(true);
-        bar.setBackground(Theme.BACKGROUND);
-
-        directoryLabel.font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
-        JPanel selectors = new JPanel(new MigLayout("insets 0, gap 5, fillx", "[]4[]8[]4[]8[]4[]"));
-        selectors.setOpaque(false);
-        selectors.add(caption("エージェント"));
-        selectors.add(agentBox, "w 130!");
-        selectors.add(caption("モデル"));
-        selectors.add(modelBox, "w 260!");
-        selectors.add(caption("バリアント"));
-        selectors.add(variantBox, "w 90!");
-
-        bar.add(directoryLabel, "growx, wmin 0");
-        bar.add(selectors);
-        return bar;
-    }
-
-    private static ARXLabel caption(String text) {
-        ARXLabel label = new ARXLabel(text);
-        label.font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
-        return label;
     }
 
     // ------------------------------------------------------------------
     // selectors
     // ------------------------------------------------------------------
 
-    private Consumer<AgentInfo> selectedAgent() {
-        return agent -> {
-            if (updatingSelectors || agent == null || activeSessionId == null) {
-                return;
+    private void cycleAgent() {
+        if (activeSessionId == null || activeSession == null || busySessions.contains(activeSessionId)
+                || agents.isEmpty()) {
+            return;
+        }
+        AgentInfo current = selectedAgentOption != null ? selectedAgentOption : findAgent(activeSession.agent());
+        int index = -1;
+        if (current != null && current.id() != null) {
+            for (int i = 0; i < agents.size(); i++) {
+                AgentInfo candidate = agents.get(i);
+                if (candidate != null && current.id().equals(candidate.id())) {
+                    index = i;
+                    break;
+                }
             }
-            changeAgent(agent);
-        };
+        }
+        AgentInfo next = agents.get((index + 1) % agents.size());
+        if (next == null || next.id() == null) {
+            return;
+        }
+        if (current != null && current.id() != null && current.id().equals(next.id())) {
+            return;
+        }
+        selectedAgentOption = next;
+        updateAgentDisplay();
+        changeAgent(next);
     }
 
-    private Consumer<ModelOption> selectedModel() {
-        return model -> {
-            if (updatingSelectors || model == null) {
-                return;
-            }
-            populateVariants(model, null);
-            if (activeSessionId != null) {
-                changeModel(model, currentVariant());
-            }
-        };
+    private void updateAgentDisplay() {
+        boolean busy = activeSessionId != null && busySessions.contains(activeSessionId);
+        boolean enabled = activeSessionId != null && activeSession != null && !busy && !agents.isEmpty();
+        composer.setAgent(selectedAgentOption == null ? null : selectedAgentOption.id(),
+                selectedAgentOption == null ? null : selectedAgentOption.toString(), enabled);
     }
 
-    private Consumer<VariantChoice> selectedVariant() {
-        return choice -> {
-            if (updatingSelectors || choice == null || activeSessionId == null) {
-                return;
-            }
-            ModelOption model = selectedModelOption();
-            if (model != null) {
-                changeModel(model, choice.variant());
-            }
-        };
+    private void openModelPicker() {
+        List<ModelOption> available = models;
+        if (models.isEmpty() && selectedModelOption != null) {
+            available = List.of(selectedModelOption);
+        }
+        ModelPickerDialog.show(this, available, selectedModelOption, this::chooseModel);
+    }
+
+    private void chooseModel(ModelOption model) {
+        if (model == null || activeSessionId == null || sameModel(model, selectedModelOption)) {
+            return;
+        }
+        selectedModelOption = model;
+        updateModelButton();
+        populateVariants(model, null);
+        changeModel(model, null);
+    }
+
+    private static boolean sameModel(ModelOption first, ModelOption second) {
+        return first != null && second != null && first.providerID().equals(second.providerID())
+                && first.modelID().equals(second.modelID());
+    }
+
+    private void cycleVariant() {
+        if (activeSessionId == null || activeSession == null || busySessions.contains(activeSessionId)
+                || selectedModelOption == null || variantChoices.size() <= 1) {
+            return;
+        }
+        int index = variantChoices.indexOf(selectedVariantChoice);
+        VariantChoice next = variantChoices.get((index + 1) % variantChoices.size());
+        selectedVariantChoice = next;
+        updateVariantDisplay();
+        changeModel(selectedModelOption, next.variant());
+    }
+
+    private void updateVariantDisplay() {
+        boolean busy = activeSessionId != null && busySessions.contains(activeSessionId);
+        boolean active = activeSessionId != null && activeSession != null;
+        boolean enabled = active && !busy && selectedModelOption != null && variantChoices.size() > 1;
+        String label = selectedVariantChoice == null ? "既定" : selectedVariantChoice.label();
+        if (label == null || label.isBlank()) {
+            label = "既定";
+        }
+        String tooltip = enabled ? "思考レベル: " + label + " (クリックで切り替え)"
+                : !active ? "セッションを選択すると思考レベルを切り替えられます"
+                        : busy ? "応答中は思考レベルを切り替えできません" : "思考レベル: " + label;
+        composer.setVariant(label, tooltip, enabled);
     }
 
     private ModelOption selectedModelOption() {
-        Object selected = modelBox.getSelectedItem();
-        return selected instanceof ModelOption option ? option : null;
+        return selectedModelOption;
     }
 
-    private String currentVariant() {
-        Object selected = variantBox.getSelectedItem();
-        return selected instanceof VariantChoice choice ? choice.variant() : null;
+    private void updateModelButton() {
+        ModelOption model = selectedModelOption;
+        boolean busy = activeSessionId != null && busySessions.contains(activeSessionId);
+        boolean enabled = activeSessionId != null && activeSession != null && !busy;
+        if (model == null) {
+            composer.setModel(null, null, enabled);
+        } else {
+            composer.setModel(model.displayName(),
+                    model.label() + (enabled ? "\nクリックしてモデルを選択" : "\n応答中はモデルを切り替えできません"), enabled);
+        }
     }
+
+
 
     private void refreshSelectors() {
         int generation = ++selectorsGeneration;
@@ -452,6 +662,20 @@ public final class OpenCodePanel extends JPanel {
                     }
                 }
                 List<ModelOption> loadedModels = client.models(directory);
+                Set<String> availableProviders = null;
+                try {
+                    availableProviders = client.enabledProviders(directory);
+                } catch (OpenCodeException e) {
+                    // Older servers may not expose provider activation; fall back to integrations.
+                    try {
+                        availableProviders = client.connectedProviders(directory);
+                    } catch (OpenCodeException ignored) {
+                        // Older servers may not expose integrations either; keep the model list unfiltered.
+                    }
+                }
+                Set<String> available = availableProviders;
+                loadedModels.removeIf(model -> !model.usable()
+                        || available != null && !available.contains(model.providerID()));
                 loadedModels.sort(Comparator.comparing(ModelOption::label, String.CASE_INSENSITIVE_ORDER));
                 SwingUtilities.invokeLater(() -> {
                     if (generation != selectorsGeneration) {
@@ -459,19 +683,6 @@ public final class OpenCodePanel extends JPanel {
                     }
                     agents = loadedAgents;
                     models = loadedModels;
-                    updatingSelectors = true;
-                    try {
-                        agentBox.removeAllItems();
-                        for (AgentInfo agent : agents) {
-                            agentBox.addItem(agent);
-                        }
-                        modelBox.removeAllItems();
-                        for (ModelOption option : models) {
-                            modelBox.addItem(option);
-                        }
-                    } finally {
-                        updatingSelectors = false;
-                    }
                     syncSelectorsFromSession();
                 });
             } catch (OpenCodeException e) {
@@ -484,8 +695,10 @@ public final class OpenCodePanel extends JPanel {
         updatingSelectors = true;
         try {
             if (activeSession == null || activeSessionId == null) {
-                agentBox.setSelectedIndex(-1);
-                modelBox.setSelectedIndex(-1);
+                selectedAgentOption = null;
+                updateAgentDisplay();
+                selectedModelOption = null;
+                updateModelButton();
                 populateVariants(null, null);
                 return;
             }
@@ -494,27 +707,24 @@ public final class OpenCodePanel extends JPanel {
                 AgentInfo agent = findAgent(agentId);
                 if (agent == null) {
                     agent = new AgentInfo(agentId, agentId, null, null, false, null);
-                    agentBox.addItem(agent);
                 }
-                if (!Objects.equals(agentBox.getSelectedItem(), agent)) {
-                    agentBox.setSelectedItem(agent);
-                }
+                selectedAgentOption = agent;
             } else {
-                agentBox.setSelectedIndex(-1);
+                selectedAgentOption = null;
             }
+            updateAgentDisplay();
             ModelRef ref = activeSession.model();
             if (ref != null) {
                 ModelOption option = findModel(ref);
                 if (option == null) {
                     option = new ModelOption(ref.id(), ref.providerID(), ref.id(), List.of());
-                    modelBox.addItem(option);
                 }
-                if (!Objects.equals(modelBox.getSelectedItem(), option)) {
-                    modelBox.setSelectedItem(option);
-                }
+                selectedModelOption = option;
+                updateModelButton();
                 populateVariants(option, ref.normalizedVariant());
             } else {
-                modelBox.setSelectedIndex(-1);
+                selectedModelOption = null;
+                updateModelButton();
                 populateVariants(null, null);
             }
         } finally {
@@ -523,9 +733,8 @@ public final class OpenCodePanel extends JPanel {
     }
 
     private AgentInfo findAgent(String id) {
-        for (int i = 0; i < agentBox.getItemCount(); i++) {
-            AgentInfo agent = agentBox.getItemAt(i);
-            if (agent != null && id.equals(agent.id())) {
+        for (AgentInfo agent : agents) {
+            if (agent != null && id != null && id.equals(agent.id())) {
                 return agent;
             }
         }
@@ -533,8 +742,7 @@ public final class OpenCodePanel extends JPanel {
     }
 
     private ModelOption findModel(ModelRef ref) {
-        for (int i = 0; i < modelBox.getItemCount(); i++) {
-            ModelOption option = modelBox.getItemAt(i);
+        for (ModelOption option : models) {
             if (option != null && ref.providerID().equals(option.providerID()) && ref.id().equals(option.modelID())) {
                 return option;
             }
@@ -546,8 +754,10 @@ public final class OpenCodePanel extends JPanel {
         boolean previous = updatingSelectors;
         updatingSelectors = true;
         try {
-            variantBox.removeAllItems();
             if (model == null) {
+                variantChoices = List.of();
+                selectedVariantChoice = new VariantChoice("既定", null);
+                updateVariantDisplay();
                 return;
             }
             List<VariantChoice> choices = new ArrayList<>();
@@ -567,10 +777,9 @@ public final class OpenCodePanel extends JPanel {
                     choices.add(chosen);
                 }
             }
-            for (VariantChoice choice : choices) {
-                variantBox.addItem(choice);
-            }
-            variantBox.setSelectedItem(chosen);
+            variantChoices = List.copyOf(choices);
+            selectedVariantChoice = chosen;
+            updateVariantDisplay();
         } finally {
             updatingSelectors = previous;
         }
@@ -635,9 +844,11 @@ public final class OpenCodePanel extends JPanel {
         events.start(eventListener);
         refreshSessions();
         refreshSelectors();
+        refreshUsage();
         if (activeSessionId != null) {
             loadActiveMessages(false);
             loadActivePermissions();
+            loadActiveForms();
         }
     }
 
@@ -647,6 +858,34 @@ public final class OpenCodePanel extends JPanel {
         } else {
             sessionRefreshTimer.start();
         }
+    }
+
+    private void refreshUsageSoon() {
+        if (!closed) {
+            usageRefreshTimer.restart();
+        }
+    }
+
+    private void refreshUsage() {
+        Path directory = currentDirectory();
+        int generation = ++usageGeneration;
+        usagePanel.setLoading();
+        Thread.ofVirtual().name("danaan-opencode-usage").start(() -> {
+            try {
+                UsageLimits limits = client.usageLimits(directory);
+                SwingUtilities.invokeLater(() -> {
+                    if (generation == usageGeneration && !closed) {
+                        usagePanel.setLimits(limits);
+                    }
+                });
+            } catch (OpenCodeException e) {
+                SwingUtilities.invokeLater(() -> {
+                    if (generation == usageGeneration && !closed) {
+                        usagePanel.setError(e.getMessage());
+                    }
+                });
+            }
+        });
     }
 
     private void scheduleMessagesRefresh() {
@@ -764,6 +1003,7 @@ public final class OpenCodePanel extends JPanel {
         loadingOlder = false;
         conversation.setHasOlder(false, null);
         conversation.setPermissions(permissionsFor(id));
+        conversation.setForms(formsFor(id));
         updatePlaceholder();
         conversation.reload();
         updateHeader();
@@ -771,6 +1011,7 @@ public final class OpenCodePanel extends JPanel {
         updateSidebar();
         loadActiveMessages(true);
         loadActivePermissions();
+        loadActiveForms();
         composer.focusInput();
     }
 
@@ -783,6 +1024,7 @@ public final class OpenCodePanel extends JPanel {
         loadingOlder = false;
         conversation.setHasOlder(false, null);
         conversation.setPermissions(List.of());
+        conversation.setForms(List.of());
         updatePlaceholder();
         conversation.reload();
         updateHeader();
@@ -813,6 +1055,7 @@ public final class OpenCodePanel extends JPanel {
                             conversation.sync();
                         }
                         conversation.setPermissions(permissionsFor(sessionId));
+                        conversation.setForms(formsFor(sessionId));
                         clearBanner();
                         updatePlaceholder();
                     } catch (RuntimeException | LinkageError failure) {
@@ -880,11 +1123,38 @@ public final class OpenCodePanel extends JPanel {
         });
     }
 
+    private void loadActiveForms() {
+        String sessionId = activeSessionId;
+        if (sessionId == null) {
+            return;
+        }
+        Thread.ofVirtual().name("danaan-opencode-forms").start(() -> {
+            try {
+                List<FormRequest> list = client.forms(sessionId);
+                SwingUtilities.invokeLater(() -> {
+                    if (!sessionId.equals(activeSessionId)) {
+                        return;
+                    }
+                    forms.put(sessionId, list);
+                    conversation.setForms(list);
+                });
+            } catch (OpenCodeException e) {
+                // Forms are refreshed on reconnect and by live events.
+            }
+        });
+    }
+
     private void newSession() {
-        Path directory = currentDirectory();
+        newSessionIn(currentDirectory());
+    }
+
+    /** Creates a new session directly in the requested directory. */
+    private void newSessionIn(Path directory) {
+        Path target = directory == null ? currentDirectory()
+                : directory.toAbsolutePath().normalize();
         Thread.ofVirtual().name("danaan-opencode-create").start(() -> {
             try {
-                SessionInfo created = client.createSession(directory, null, null);
+                SessionInfo created = createSession(target);
                 SwingUtilities.invokeLater(() -> {
                     onSessionCreated(created);
                     composer.focusInput();
@@ -893,6 +1163,11 @@ public final class OpenCodePanel extends JPanel {
                 SwingUtilities.invokeLater(() -> reportError(e));
             }
         });
+    }
+
+    private SessionInfo createSession(Path directory) throws OpenCodeException {
+        SessionInfo created = client.createSession(directory, null, null);
+        return created.directory() == null && directory != null ? created.withDirectory(directory) : created;
     }
 
     private void onSessionCreated(SessionInfo created) {
@@ -920,7 +1195,7 @@ public final class OpenCodePanel extends JPanel {
             Path directory = currentDirectory();
             Thread.ofVirtual().name("danaan-opencode-create-send").start(() -> {
                 try {
-                    SessionInfo created = client.createSession(directory, null, null);
+                    SessionInfo created = createSession(directory);
                     SwingUtilities.invokeLater(() -> {
                         sending = false;
                         composer.setSending(false);
@@ -946,16 +1221,20 @@ public final class OpenCodePanel extends JPanel {
         }
         sending = true;
         composer.setSending(true);
+        ChatMessage optimistic = null;
+        if (sessionId.equals(activeSessionId)) {
+            optimistic = model.optimisticUser(text, attachments);
+            conversation.revealLatest();
+            composer.clearInput();
+            composer.focusInput();
+        }
+        ChatMessage pending = optimistic;
         Thread.ofVirtual().name("danaan-opencode-prompt").start(() -> {
             try {
                 client.prompt(sessionId, text, attachments);
                 SwingUtilities.invokeLater(() -> {
                     sending = false;
                     composer.setSending(false);
-                    if (sessionId.equals(activeSessionId)) {
-                        composer.clearInput();
-                        composer.focusInput();
-                    }
                     busySessions.add(sessionId);
                     clearBanner();
                     updateBusyUi();
@@ -968,6 +1247,11 @@ public final class OpenCodePanel extends JPanel {
                 SwingUtilities.invokeLater(() -> {
                     sending = false;
                     composer.setSending(false);
+                    if (pending != null && sessionId.equals(activeSessionId)) {
+                        model.remove(pending);
+                        conversation.sync();
+                        composer.restoreInput(text, attachments);
+                    }
                     reportError(e);
                 });
             }
@@ -1037,6 +1321,82 @@ public final class OpenCodePanel extends JPanel {
         return permissions.getOrDefault(sessionId, List.of());
     }
 
+    private void replyForm(FormRequest request, Map<String, Object> answer) {
+        String sessionId = request.sessionID() != null && !request.sessionID().isBlank() ? request.sessionID()
+                : activeSessionId;
+        if (sessionId == null) {
+            return;
+        }
+        Thread.ofVirtual().name("danaan-opencode-form").start(() -> {
+            try {
+                client.replyForm(sessionId, request.id(), answer);
+                SwingUtilities.invokeLater(() -> {
+                    removeForm(sessionId, request.id());
+                    if (sessionId.equals(activeSessionId)) {
+                        conversation.setForms(formsFor(sessionId));
+                    }
+                    refreshSessionsSoon();
+                });
+            } catch (OpenCodeException e) {
+                SwingUtilities.invokeLater(() -> {
+                    reportError(e);
+                    if (sessionId.equals(activeSessionId)) {
+                        loadActiveForms();
+                    }
+                });
+            }
+        });
+    }
+
+    private void cancelForm(FormRequest request) {
+        String sessionId = request.sessionID() != null && !request.sessionID().isBlank() ? request.sessionID()
+                : activeSessionId;
+        if (sessionId == null) {
+            return;
+        }
+        Thread.ofVirtual().name("danaan-opencode-form-cancel").start(() -> {
+            try {
+                client.cancelForm(sessionId, request.id(), "ユーザーが回答をキャンセルしました");
+                SwingUtilities.invokeLater(() -> {
+                    removeForm(sessionId, request.id());
+                    if (sessionId.equals(activeSessionId)) {
+                        conversation.setForms(formsFor(sessionId));
+                    }
+                    refreshSessionsSoon();
+                });
+            } catch (OpenCodeException e) {
+                SwingUtilities.invokeLater(() -> {
+                    reportError(e);
+                    if (sessionId.equals(activeSessionId)) {
+                        loadActiveForms();
+                    }
+                });
+            }
+        });
+    }
+
+    private void addForm(FormRequest request) {
+        String sessionId = request.sessionID();
+        List<FormRequest> list = new ArrayList<>(formsFor(sessionId));
+        list.removeIf(item -> item.id().equals(request.id()));
+        list.add(request);
+        forms.put(sessionId, List.copyOf(list));
+    }
+
+    private void removeForm(String sessionId, String formId) {
+        List<FormRequest> list = forms.get(sessionId);
+        if (list == null) {
+            return;
+        }
+        List<FormRequest> remaining = new ArrayList<>(list);
+        remaining.removeIf(item -> item.id().equals(formId));
+        forms.put(sessionId, List.copyOf(remaining));
+    }
+
+    private List<FormRequest> formsFor(String sessionId) {
+        return forms.getOrDefault(sessionId, List.of());
+    }
+
     private void renameSession(SessionInfo session) {
         Object input = JOptionPane.showInputDialog(this, "セッションの名前", session.title() == null ? "" : session.title());
         if (!(input instanceof String title) || title.isBlank() || title.equals(session.title())) {
@@ -1080,6 +1440,7 @@ public final class OpenCodePanel extends JPanel {
         busySessions.remove(sessionId);
         unreadSessions.remove(sessionId);
         permissions.remove(sessionId);
+        forms.remove(sessionId);
         if (sessionId.equals(activeSessionId)) {
             clearActiveSession();
         }
@@ -1092,6 +1453,10 @@ public final class OpenCodePanel extends JPanel {
         SessionInfo session = sessionById.get(id);
         return ARXContextMenu.of(menu -> {
             if (session != null) {
+                Path directory = session.directory() == null ? currentDirectory() : session.directory();
+                menu.menu("このディレクトリで新しいセッション", Icons.plus())
+                        .action(() -> newSessionIn(directory));
+                menu.separator();
                 menu.menu("名前を変更").action(() -> renameSession(session));
                 menu.separator();
                 menu.menu("削除").action(() -> deleteSession(session));
@@ -1243,6 +1608,7 @@ public final class OpenCodePanel extends JPanel {
                 }
                 markUnread(sessionId);
                 refreshSessionsSoon();
+                refreshUsageSoon();
             }
         }
         case "session.idle" -> {
@@ -1256,8 +1622,10 @@ public final class OpenCodePanel extends JPanel {
                     updateSidebar();
                 }
                 markUnread(sessionId);
+                refreshUsageSoon();
             }
         }
+        case "session.usage.recorded", "session.usage.updated" -> refreshUsageSoon();
         case "permission.asked" -> {
             PermissionRequest request = event.permission();
             if (request != null && request.sessionID() != null) {
@@ -1277,6 +1645,25 @@ public final class OpenCodePanel extends JPanel {
                 removePermission(sessionId, event.requestId());
                 if (active) {
                     conversation.setPermissions(permissionsFor(sessionId));
+                }
+            }
+        }
+        case "form.created", "session.form.created" -> {
+            FormRequest request = event.form();
+            if (request != null && !request.sessionID().isBlank()) {
+                addForm(request);
+                if (isActive(request.sessionID())) {
+                    conversation.setForms(formsFor(request.sessionID()));
+                }
+                markUnread(request.sessionID());
+                updateSidebar();
+            }
+        }
+        case "form.replied", "form.cancelled", "session.form.replied", "session.form.cancelled" -> {
+            if (sessionId != null && event.formId() != null) {
+                removeForm(sessionId, event.formId());
+                if (active) {
+                    conversation.setForms(formsFor(sessionId));
                 }
             }
         }
@@ -1395,15 +1782,9 @@ public final class OpenCodePanel extends JPanel {
     // ------------------------------------------------------------------
 
     private void updateHeader() {
-        if (activeSession != null) {
-            Path directory = activeSession.directory();
-            directoryLabel.setText(directory == null ? currentDirectory().toString() : directory.toString());
-            directoryLabel.setToolTipText(directory == null ? null : directory.toString());
-        } else {
-            Path directory = currentDirectory();
-            directoryLabel.setText(directory.toString());
-            directoryLabel.setToolTipText(directory.toString());
-        }
+        Path directory = activeSession != null && activeSession.directory() != null ? activeSession.directory()
+                : currentDirectory();
+        composer.setPlaceholder(directory + " でメッセージを送信…");
         syncSelectorsFromSession();
         updateSelectorsEnabled();
     }
@@ -1418,9 +1799,9 @@ public final class OpenCodePanel extends JPanel {
     private void updateSelectorsEnabled() {
         boolean busy = activeSessionId != null && busySessions.contains(activeSessionId);
         boolean enabled = activeSessionId != null && activeSession != null && !busy;
-        agentBox.setEnabled(enabled);
-        modelBox.setEnabled(enabled);
-        variantBox.setEnabled(enabled && variantBox.getItemCount() > 0);
+        updateAgentDisplay();
+        updateModelButton();
+        updateVariantDisplay();
     }
 
     private void updatePlaceholder() {

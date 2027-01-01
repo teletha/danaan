@@ -93,4 +93,14 @@ public final class OpenCodeEvent {
     public PermissionRequest permission() {
         return PermissionRequest.parse(data);
     }
+
+    public FormRequest form() {
+        Object nested = data.get("form");
+        return FormRequest.parse(nested != null ? nested : data);
+    }
+
+    /** The settled form ID of @{code form.replied} or {@code form.cancelled}. */
+    public String formId() {
+        return Json.string(data, "id");
+    }
 }

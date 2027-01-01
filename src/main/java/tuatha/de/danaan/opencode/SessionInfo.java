@@ -55,4 +55,9 @@ public record SessionInfo(String id, String parentID, String title, Path directo
     public SessionInfo withModel(ModelRef model) {
         return new SessionInfo(id, parentID, title, directory, agent, model, created, updated, outcome);
     }
+
+    /** Adds the directory requested at creation when the server response omits it. */
+    public SessionInfo withDirectory(Path resolved) {
+        return new SessionInfo(id, parentID, title, resolved, agent, model, created, updated, outcome);
+    }
 }

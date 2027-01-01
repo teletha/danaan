@@ -11,9 +11,12 @@ package tuatha.de.danaan.opencode;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The messages of the open session. The server's message list is always the source of truth; live
@@ -41,15 +44,43 @@ public final class ConversationModel {
         return messages.isEmpty();
     }
 
-    /** Replaces the conversation with a freshly loaded message page. */
+    /** Replaces the conversation with a freshly loaded message page, keeping unconfirmed sends visible. */
     public void load(List<ChatMessage> loaded) {
+        List<ChatMessage> pending = new ArrayList<>();
+        Set<String> knownServerIds = new HashSet<>();
+        for (ChatMessage message : messages) {
+            if (message.pending) {
+                pending.add(message);
+            } else if (message.id != null) {
+                knownServerIds.add(message.id);
+            }
+        }
+        Map<String, Integer> newServerUsers = new HashMap<>();
+        if (loaded != null) {
+            for (ChatMessage message : loaded) {
+                if ("user".equals(message.type) && message.id != null && !knownServerIds.contains(message.id)) {
+                    newServerUsers.merge(userKey(message), 1, Integer::sum);
+                }
+            }
+        }
         messages.clear();
         byId.clear();
-        if (loaded == null) {
-            return;
+        if (loaded != null) {
+            for (ChatMessage message : loaded) {
+                if (message.id != null && byId.containsKey(message.id)) {
+                    continue;
+                }
+                if (message.id != null) {
+                    byId.put(message.id, message);
+                }
+                messages.add(message);
+            }
         }
-        for (ChatMessage message : loaded) {
-            if (message.id != null && byId.containsKey(message.id)) {
+        for (ChatMessage message : pending) {
+            String key = userKey(message);
+            int matches = newServerUsers.getOrDefault(key, 0);
+            if (matches > 0) {
+                newServerUsers.put(key, matches - 1);
                 continue;
             }
             if (message.id != null) {
@@ -57,6 +88,37 @@ public final class ConversationModel {
             }
             messages.add(message);
         }
+    }
+
+    /** Shows a user message immediately while the prompt request is still being accepted. */
+    public ChatMessage optimisticUser(String text, List<Attachment> attachments) {
+        ChatMessage message = new ChatMessage("pending-" + (++syntheticIds), "user", System.currentTimeMillis());
+        message.text = text == null ? "" : text;
+        if (attachments != null) {
+            for (Attachment attachment : attachments) {
+                if (attachment != null && attachment.name() != null && !attachment.name().isBlank()) {
+                    message.attachments.add(attachment.name());
+                }
+            }
+        }
+        message.pending = true;
+        messages.add(message);
+        byId.put(message.id, message);
+        return message;
+    }
+
+    /** Removes an optimistic message when sending failed. */
+    public void remove(ChatMessage message) {
+        if (message == null) {
+            return;
+        }
+        if (messages.remove(message) && message.id != null) {
+            byId.remove(message.id, message);
+        }
+    }
+
+    private static String userKey(ChatMessage message) {
+        return (message.text == null ? "" : message.text) + "\u0000" + String.join("\u0000", message.attachments);
     }
 
     /** Prepends an older page of messages. Returns true when anything was added. */

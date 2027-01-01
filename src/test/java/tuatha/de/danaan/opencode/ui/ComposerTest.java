@@ -13,6 +13,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.datatransfer.Clipboard;
+import java.awt.datatransfer.DataFlavor;
+import java.awt.datatransfer.StringSelection;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +23,7 @@ import java.util.List;
 import javax.swing.AbstractButton;
 import javax.swing.Action;
 import javax.swing.SwingUtilities;
+import javax.swing.TransferHandler;
 import javax.swing.UIManager;
 
 import org.junit.jupiter.api.Test;
@@ -133,6 +137,113 @@ class ComposerTest {
                     input.setCaretPosition(input.getText().length());
                     up.actionPerformed(null);
                     assertEquals("line1\nline2", input.getText());
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+            });
+        } finally {
+            SwingUtilities.invokeAndWait(() -> {
+                try {
+                    UIManager.setLookAndFeel(previous);
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+            });
+        }
+    }
+
+    @Test
+    void escapeStopsOnlyWhileTheSessionIsBusyAndShiftTabCyclesAgent() throws Exception {
+        javax.swing.LookAndFeel previous = UIManager.getLookAndFeel();
+        int[] stops = { 0 };
+        int[] cycles = { 0 };
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                try {
+                    UIManager.setLookAndFeel(new FlatLightLaf());
+                    Theme.install();
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+                try {
+                    Composer composer = new Composer(new Composer.Listener() {
+                        @Override
+                        public void send(String text, List<tuatha.de.danaan.opencode.Attachment> attachments) {
+                        }
+
+                        @Override
+                        public void stop() {
+                            stops[0]++;
+                        }
+
+                        @Override
+                        public void cycleAgent() {
+                            cycles[0]++;
+                        }
+                    });
+                    ARXTextArea input = (ARXTextArea) field(composer, "input");
+                    Action stop = input.getActionMap().get("opencode-stop");
+                    assertTrue(stop != null, "Escape stop action must be bound");
+                    stop.actionPerformed(null);
+                    assertEquals(0, stops[0]);
+                    composer.setBusy(true);
+                    stop.actionPerformed(null);
+                    assertEquals(1, stops[0]);
+                    Action cycle = input.getActionMap().get("opencode-cycle-agent");
+                    assertTrue(cycle != null, "Shift+Tab agent cycle action must be bound");
+                    cycle.actionPerformed(null);
+                    assertEquals(1, cycles[0]);
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+            });
+        } finally {
+            SwingUtilities.invokeAndWait(() -> {
+                try {
+                    UIManager.setLookAndFeel(previous);
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+            });
+        }
+    }
+
+    @Test
+    void supportsTextCopyAndPasteAlongsideFileDrops() throws Exception {
+        javax.swing.LookAndFeel previous = UIManager.getLookAndFeel();
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                try {
+                    UIManager.setLookAndFeel(new FlatLightLaf());
+                    Theme.install();
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+                try {
+                    Composer composer = new Composer(new Composer.Listener() {
+                        @Override
+                        public void send(String text, List<tuatha.de.danaan.opencode.Attachment> attachments) {
+                        }
+
+                        @Override
+                        public void stop() {
+                        }
+                    });
+                    ARXTextArea input = (ARXTextArea) field(composer, "input");
+                    TransferHandler handler = input.getTransferHandler();
+
+                    input.setText("copy me");
+                    input.selectAll();
+                    Clipboard clipboard = new Clipboard("composer-test");
+                    handler.exportToClipboard(input, clipboard, TransferHandler.COPY);
+                    assertEquals("copy me", clipboard.getData(DataFlavor.stringFlavor));
+
+                    input.setText("");
+                    TransferHandler.TransferSupport support = new TransferHandler.TransferSupport(input,
+                            new StringSelection("pasted text"));
+                    assertTrue(handler.canImport(support), "Text must remain an accepted paste flavor");
+                    assertTrue(handler.importData(support));
+                    assertEquals("pasted text", input.getText());
                 } catch (Exception e) {
                     throw new AssertionError(e);
                 }

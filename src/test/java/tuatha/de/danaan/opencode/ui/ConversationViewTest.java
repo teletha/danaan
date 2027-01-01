@@ -13,6 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.GraphicsEnvironment;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
@@ -24,9 +26,88 @@ import org.junit.jupiter.api.Test;
 import com.formdev.flatlaf.FlatLightLaf;
 
 import laevatain.preference.Theme;
+import tuatha.de.danaan.opencode.ChatMessage;
 import tuatha.de.danaan.opencode.ConversationModel;
 
 class ConversationViewTest {
+
+    @Test
+    void sendingAndServerConfirmationStayPinnedToTheBottom() throws Exception {
+        Assumptions.assumeTrue(!GraphicsEnvironment.isHeadless());
+        javax.swing.LookAndFeel previousLook = UIManager.getLookAndFeel();
+        ConversationModel model = new ConversationModel();
+        ConversationView view = new ConversationView(model, (request, decision) -> {
+        });
+        JFrame frame = new JFrame();
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                try {
+                    UIManager.setLookAndFeel(new FlatLightLaf());
+                    Theme.install();
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+                frame.setContentPane(view);
+                frame.setSize(640, 360);
+                frame.setVisible(true);
+                List<ChatMessage> initial = new ArrayList<>();
+                for (int i = 0; i < 12; i++) {
+                    initial.add(ChatMessage.parse(java.util.Map.of("id", "u" + i, "type", "user",
+                            "time", java.util.Map.of("created", i + 1),
+                            "text", "Message " + i + " " + "long words to wrap across the conversation width ".repeat(3))));
+                }
+                model.load(initial);
+                view.reload();
+            });
+            waitForLayout();
+            assertAtBottom(view, "initial");
+
+            SwingUtilities.invokeAndWait(() -> {
+                model.optimisticUser("Just sent " + "long text that wraps across the width ".repeat(3), List.of());
+                view.sync();
+            });
+            waitForLayout();
+            assertAtBottom(view, "optimistic send");
+
+            SwingUtilities.invokeAndWait(() -> {
+                List<ChatMessage> page = new ArrayList<>(model.messages().stream()
+                        .filter(message -> !message.pending).toList());
+                page.add(ChatMessage.parse(java.util.Map.of("id", "server-user", "type", "user",
+                        "time", java.util.Map.of("created", 99),
+                        "text", "Just sent " + "long text that wraps across the width ".repeat(3))));
+                model.load(page);
+                view.sync();
+            });
+            waitForLayout();
+            assertAtBottom(view, "server confirmation");
+        } finally {
+            SwingUtilities.invokeAndWait(() -> {
+                frame.dispose();
+                try {
+                    UIManager.setLookAndFeel(previousLook);
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+            });
+        }
+    }
+
+    private static void waitForLayout() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+        });
+        SwingUtilities.invokeAndWait(() -> {
+        });
+    }
+
+    private static void assertAtBottom(ConversationView view, String phase) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var viewport = view.scrollPane().getViewport();
+            int y = viewport.getViewPosition().y;
+            int max = Math.max(0, viewport.getView().getHeight() - viewport.getHeight());
+            assertTrue(max > 100, phase + ": content should overflow, max=" + max);
+            assertEquals(max, y, 2, phase + ": view should be pinned to the bottom");
+        });
+    }
 
     @Test
     void streamingReasoningKeepsTheViewPinnedToTheBottomWithoutBouncing() throws Exception {
