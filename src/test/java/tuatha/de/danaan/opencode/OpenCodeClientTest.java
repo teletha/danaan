@@ -351,6 +351,21 @@ class OpenCodeClientTest {
     }
 
     @Test
+    void readsServerVersion() throws Exception {
+        respond("GET", "/api/info", 200, """
+                {"version":"2.7.0","pid":1,"urls":[]}""");
+        assertEquals("2.7.0", client.serverVersion());
+    }
+
+    @Test
+    void comparesOpenCodeVersions() {
+        assertTrue(OpenCodeUpdates.compare("2.8.0", "2.7.0") > 0);
+        assertTrue(OpenCodeUpdates.compare("v2.10.0", "2.9.9") > 0);
+        assertEquals(0, OpenCodeUpdates.compare("2.7.0", "2.7.0"));
+        assertTrue(OpenCodeUpdates.compare("2.7.0", "2.8.0") < 0);
+    }
+
+    @Test
     void listsEnabledProviders() throws Exception {
         Path directory = Path.of("D:/work");
         respond("GET", "/api/provider", 200, """

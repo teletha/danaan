@@ -58,6 +58,8 @@ import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import net.miginfocom.swing.MigLayout;
 import tuatha.de.danaan.opencode.AgentInfo;
+import tuatha.de.danaan.opencode.ArtificialAnalysis;
+import tuatha.de.danaan.setting.AiEditSettings;
 import tuatha.de.danaan.opencode.Attachment;
 import tuatha.de.danaan.opencode.ChatMessage;
 import tuatha.de.danaan.opencode.ConversationModel;
@@ -70,6 +72,7 @@ import tuatha.de.danaan.opencode.OpenCodeEvents;
 import tuatha.de.danaan.opencode.OpenCodeException;
 import tuatha.de.danaan.opencode.OpenCodeServerLauncher;
 import tuatha.de.danaan.opencode.OpenCodeSettings;
+import tuatha.de.danaan.opencode.OpenCodeUpdates;
 import tuatha.de.danaan.opencode.PermissionRequest;
 import tuatha.de.danaan.opencode.SessionInfo;
 import tuatha.de.danaan.opencode.SessionPage;
@@ -107,6 +110,13 @@ public final class OpenCodePanel extends JPanel {
     private final ARXCheckBox allDirectories = new ARXCheckBox("すべてのフォルダ", settings.allDirectories.get());
 
     private final ARXWrapLabel banner = new ARXWrapLabel();
+
+    private final ARXWrapLabel updateNotice = new ARXWrapLabel();
+
+    private final ARXButton updateButton = new ARXButton("更新する", null, ARXButton.Variant.SECONDARY,
+            this::confirmUpdate);
+
+    private final JPanel updateBar = new JPanel(new MigLayout("insets 0, gap 8, fillx", "[grow,fill]8[]"));
 
     private final ConversationView conversation;
 
@@ -165,6 +175,12 @@ public final class OpenCodePanel extends JPanel {
     private List<AgentInfo> agents = List.of();
 
     private List<ModelOption> models = List.of();
+
+    private Map<String, ArtificialAnalysis.Score> modelScores = Map.of();
+
+    private boolean modelScoresRequested;
+
+    private String availableUpdateTarget;
 
     private AgentInfo selectedAgentOption;
 
@@ -333,6 +349,8 @@ public final class OpenCodePanel extends JPanel {
             initialized = true;
             events.start(eventListener);
             refreshSelectors();
+            requestModelScores();
+            refreshUpdateStatus();
         }
         String key = directoryKey(currentDirectory());
         if (first || !key.equals(lastDirectoryKey) || sessions.isEmpty()) {
@@ -539,6 +557,19 @@ public final class OpenCodePanel extends JPanel {
         banner.setVisible(false);
         pane.add(banner, "growx, wmin 0, hidemode 3");
 
+        updateNotice.setOpaque(false);
+        updateNotice.setForeground(Theme.GOLD);
+        updateNotice.font(Theme.font(Font.PLAIN, 12));
+        updateButton.setFont(Theme.font(Font.BOLD, 11));
+        updateButton.setToolTipText("OpenCode を最新版に更新してサーバーを再起動");
+        updateBar.setOpaque(true);
+        updateBar.setBackground(Theme.mix(Theme.BACKGROUND, Theme.GOLD, 0.14));
+        updateBar.setBorder(BorderFactory.createEmptyBorder(6, 18, 6, 18));
+        updateBar.add(updateNotice, "growx, wmin 0, aligny center");
+        updateBar.add(updateButton, "shrinkx 0, aligny center");
+        updateBar.setVisible(false);
+        pane.add(updateBar, "growx, wmin 0, hidemode 3");
+
         pane.add(conversation, "grow, push");
         pane.add(composer, "growx, wmin 0");
         return pane;
@@ -588,7 +619,100 @@ public final class OpenCodePanel extends JPanel {
         if (models.isEmpty() && selectedModelOption != null) {
             available = List.of(selectedModelOption);
         }
-        ModelPickerDialog.show(this, available, selectedModelOption, this::chooseModel);
+        ModelPickerDialog.show(this, available, modelScores, selectedModelOption, this::chooseModel);
+    }
+
+    private void confirmUpdate() {
+        String latest = availableUpdateTarget;
+        if (latest == null || latest.isBlank()) {
+            return;
+        }
+        int choice = JOptionPane.showConfirmDialog(this,
+                "OpenCode を " + latest + " に更新し、共有サーバーを再起動しますか？\n実行中のセッションは中断される可能性があります。",
+                "OpenCode の更新", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+        if (choice == JOptionPane.YES_OPTION) {
+            performUpdate(latest);
+        }
+    }
+
+    private void performUpdate(String target) {
+        updateButton.setEnabled(false);
+        updateButton.setText("更新中…");
+        updateNotice.setText("OpenCode を " + target + " に更新しています…");
+        revalidate();
+        Thread.ofVirtual().name("danaan-opencode-upgrade").start(() -> {
+            OpenCodeServerLauncher.Result result = OpenCodeServerLauncher.upgrade(AiEditSettings.get().command.get(),
+                    target);
+            SwingUtilities.invokeLater(() -> {
+                if (closed) {
+                    return;
+                }
+                if (result.success()) {
+                    availableUpdateTarget = null;
+                    client.refreshService();
+                    updateBar.setVisible(false);
+                    new ARXToast(this).show(ARXToast.Severity.INFO, "OpenCode を更新しました", "バージョン " + target);
+                    if (initialized) {
+                        refreshAll();
+                    }
+                } else {
+                    updateButton.setEnabled(true);
+                    updateButton.setText("更新する");
+                    updateNotice.setText("OpenCode の更新に失敗しました: " + result.detail());
+                    revalidate();
+                }
+            });
+        });
+    }
+
+    /** Checks the running OpenCode server version against the latest npm CLI release. */
+    private void refreshUpdateStatus() {
+        if (closed) {
+            return;
+        }
+        Thread.ofVirtual().name("danaan-opencode-update").start(() -> {
+            try {
+                String running = client.serverVersion();
+                if (running == null || running.isBlank()) {
+                    return;
+                }
+                OpenCodeUpdates.Result result = OpenCodeUpdates.check(running);
+                SwingUtilities.invokeLater(() -> {
+                    if (closed) {
+                        return;
+                    }
+                    if (result.available()) {
+                        availableUpdateTarget = result.latest();
+                        updateNotice.setText("OpenCode の更新があります: " + result.latest() + "（現在 " + result.running()
+                                + "）");
+                        updateButton.setEnabled(true);
+                        updateButton.setText("更新する");
+                        updateBar.setVisible(true);
+                        revalidate();
+                    } else {
+                        availableUpdateTarget = null;
+                        updateBar.setVisible(false);
+                        revalidate();
+                    }
+                });
+            } catch (OpenCodeException ignored) {
+                // The server may still be starting; the next connection retries this check.
+            }
+        });
+    }
+
+    /** Loads Artificial Analysis scores once in the background; the picker shows them when ready. */
+    private void requestModelScores() {
+        if (modelScoresRequested) {
+            return;
+        }
+        modelScoresRequested = true;
+        Thread.ofVirtual().name("danaan-artificial-analysis").start(() -> {
+            Map<String, ArtificialAnalysis.Score> loaded = ArtificialAnalysis.scores();
+            if (!loaded.isEmpty()) {
+                SwingUtilities.invokeLater(() -> modelScores = loaded);
+            }
+        });
     }
 
     private void chooseModel(ModelOption model) {
@@ -1476,6 +1600,7 @@ public final class OpenCodePanel extends JPanel {
         }
         if (status == OpenCodeEvents.Status.CONNECTED && previous != OpenCodeEvents.Status.CONNECTED) {
             clearBanner();
+            refreshUpdateStatus();
             if (initialized) {
                 refreshAll();
             }

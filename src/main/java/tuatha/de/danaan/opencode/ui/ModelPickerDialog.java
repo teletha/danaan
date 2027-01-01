@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -55,6 +56,7 @@ import laevatain.component.ARXTable;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import net.miginfocom.swing.MigLayout;
+import tuatha.de.danaan.opencode.ArtificialAnalysis;
 import tuatha.de.danaan.opencode.ModelOption;
 import tuatha.de.danaan.opencode.ModelOption.Cost;
 
@@ -64,6 +66,8 @@ final class ModelPickerDialog {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy/MM/dd");
 
     private final List<ModelOption> allModels;
+
+    private final Map<String, ArtificialAnalysis.Score> scores;
 
     private final ModelOption initial;
 
@@ -78,14 +82,16 @@ final class ModelPickerDialog {
 
     private ARXDialog dialog;
 
-    static void show(Component owner, List<ModelOption> models, ModelOption selected, Consumer<ModelOption> onSelect) {
-        new ModelPickerDialog(owner, models, selected, onSelect).open();
+    static void show(Component owner, List<ModelOption> models, Map<String, ArtificialAnalysis.Score> scores,
+            ModelOption selected, Consumer<ModelOption> onSelect) {
+        new ModelPickerDialog(owner, models, scores, selected, onSelect).open();
     }
 
-    private ModelPickerDialog(Component owner, List<ModelOption> models, ModelOption selected,
-            Consumer<ModelOption> onSelect) {
+    private ModelPickerDialog(Component owner, List<ModelOption> models, Map<String, ArtificialAnalysis.Score> scores,
+            ModelOption selected, Consumer<ModelOption> onSelect) {
         this.allModels = models == null ? List.of()
                 : models.stream().filter(ModelOption::usable).distinct().toList();
+        this.scores = scores == null ? Map.of() : scores;
         this.initial = selected;
         this.onSelect = onSelect == null ? option -> {
         } : onSelect;
@@ -108,11 +114,15 @@ final class ModelPickerDialog {
         sorter.setComparator(0, Comparator.comparing((ModelOption option) -> option.displayName().toLowerCase(Locale.ROOT))
                 .thenComparing(option -> option.providerID(), String.CASE_INSENSITIVE_ORDER)
                 .thenComparing(option -> option.modelID(), String.CASE_INSENSITIVE_ORDER));
-        sorter.setComparator(1, Comparator.comparingDouble(
+        sorter.setComparator(1, Comparator.comparingDouble((ModelOption option) -> {
+            ArtificialAnalysis.Score score = ArtificialAnalysis.findScore(scores, option);
+            return score == null ? -1 : score.intelligenceIndex();
+        }));
+        sorter.setComparator(2, Comparator.comparingDouble(
                 (ModelOption option) -> option.cost() == null ? Double.POSITIVE_INFINITY
                         : option.cost().input() + option.cost().output()));
-        sorter.setComparator(2, Comparator.comparingLong(ModelOption::contextLimit));
-        sorter.setComparator(3, Comparator.comparingLong(ModelOption::released));
+        sorter.setComparator(3, Comparator.comparingLong(ModelOption::contextLimit));
+        sorter.setComparator(4, Comparator.comparingLong(ModelOption::released));
         table.setRowSorter(sorter);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
@@ -128,9 +138,10 @@ final class ModelPickerDialog {
         table.getTableHeader().setDefaultRenderer(new HeaderCell());
         table.getTableHeader().setPreferredSize(new Dimension(0, 28));
 
-        int[] widths = { 420, 170, 130, 110 };
+        int[] widths = { 370, 90, 150, 120, 100 };
         TableCellRenderer[] renderers = {
                 new ModelCell(),
+                new TextCell(this::scoreText, Theme.TEXT, Font.BOLD),
                 new PriceCell(),
                 new TextCell(ModelPickerDialog::contextText, Theme.TEXT, Font.PLAIN),
                 new TextCell(option -> dateText(option.released()), Theme.TEXT, Font.PLAIN)
@@ -262,6 +273,15 @@ final class ModelPickerDialog {
         return haystack.contains(needle);
     }
 
+    private String scoreText(ModelOption option) {
+        ArtificialAnalysis.Score score = ArtificialAnalysis.findScore(scores, option);
+        if (score == null) {
+            return "—";
+        }
+        return BigDecimal.valueOf(score.intelligenceIndex()).setScale(1, RoundingMode.HALF_UP)
+                .stripTrailingZeros().toPlainString();
+    }
+
     private static String pricePrimary(ModelOption option) {
         Cost cost = option.cost();
         if (cost == null) {
@@ -372,7 +392,7 @@ final class ModelPickerDialog {
 
     private static final class ModelTableModel extends AbstractTableModel {
 
-        private static final String[] COLUMNS = { "モデル", "価格", "コンテキスト", "公開日" };
+        private static final String[] COLUMNS = { "モデル", "AA指数", "価格", "コンテキスト", "公開日" };
 
         private List<ModelOption> rows = List.of();
 

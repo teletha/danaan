@@ -45,9 +45,39 @@ public final class OpenCodeServerLauncher {
 
     /** Starts the shared service using an explicitly supplied executable or command line. */
     static Result start(String executable) {
+        return run(executable, TIMEOUT.toSeconds(), "起動がタイムアウトしました", "service", "start");
+    }
+
+    /**
+     * Upgrades OpenCode to the target version (or the latest when blank) and restarts the shared
+     * service so the new binary is actually used.
+     */
+    public static Result upgrade(String executable, String target) {
+        List<String> arguments = new ArrayList<>();
+        arguments.add("upgrade");
+        if (target != null && !target.isBlank()) {
+            arguments.add(target.strip());
+        }
+        Result upgraded = run(executable, 120, "アップデートがタイムアウトしました", arguments.toArray(String[]::new));
+        if (!upgraded.success()) {
+            return upgraded;
+        }
+        Result restarted = run(executable, TIMEOUT.toSeconds(), "サービス再起動がタイムアウトしました", "service",
+                "restart");
+        if (!restarted.success()) {
+            return restarted;
+        }
+        String detail = upgraded.detail();
+        if (!restarted.detail().isEmpty()) {
+            detail = detail.isEmpty() ? restarted.detail() : detail + "\n" + restarted.detail();
+        }
+        return new Result(true, detail);
+    }
+
+    private static Result run(String executable, long timeoutSeconds, String timeoutMessage, String... arguments) {
         Process process = null;
         try {
-            ProcessBuilder builder = new ProcessBuilder(command(executable));
+            ProcessBuilder builder = new ProcessBuilder(command(executable, arguments));
             builder.redirectErrorStream(true);
             process = builder.start();
             final Process started = process;
@@ -64,11 +94,11 @@ public final class OpenCodeServerLauncher {
                     // The process ended.
                 }
             });
-            boolean finished = process.waitFor(TIMEOUT.toSeconds(), TimeUnit.SECONDS);
+            boolean finished = process.waitFor(timeoutSeconds, TimeUnit.SECONDS);
             if (!finished) {
                 process.descendants().forEach(ProcessHandle::destroyForcibly);
                 process.destroyForcibly();
-                return new Result(false, "起動がタイムアウトしました");
+                return new Result(false, timeoutMessage);
             }
             reader.join(2000);
             String text = output.toString(StandardCharsets.UTF_8).strip();
@@ -85,7 +115,7 @@ public final class OpenCodeServerLauncher {
             if (process != null) {
                 process.destroyForcibly();
             }
-            return new Result(false, "起動が中断されました");
+            return new Result(false, "処理が中断されました");
         } catch (IOException e) {
             String message = e.getMessage();
             return new Result(false, message == null || message.isBlank() ? e.getClass().getSimpleName() : message);
@@ -94,11 +124,17 @@ public final class OpenCodeServerLauncher {
 
     /** The full command line which starts the background service. */
     static List<String> command(String executable) {
+        return command(executable, "service", "start");
+    }
+
+    /** Builds a command from the configured executable, keeping its fixed arguments first. */
+    static List<String> command(String executable, String... arguments) {
         String configured = executable == null || executable.isBlank() ? "opencode" : executable.strip();
         String[] tokens = configured.split("\\s+");
         List<String> command = new ArrayList<>(executable(tokens));
-        command.add("service");
-        command.add("start");
+        for (String argument : arguments) {
+            command.add(argument);
+        }
         return command;
     }
 

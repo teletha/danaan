@@ -33,6 +33,14 @@ class OpenCodeServerLauncherTest {
     }
 
     @Test
+    void buildsUpgradeCommandAfterConfiguredFixedArguments() {
+        List<String> command = OpenCodeServerLauncher.command("my-opencode --print-logs", "upgrade", "2.8.0");
+        assertEquals("my-opencode", command.get(0));
+        assertEquals("--print-logs", command.get(1));
+        assertEquals(List.of("upgrade", "2.8.0"), command.subList(command.size() - 2, command.size()));
+    }
+
+    @Test
     @EnabledOnOs(OS.WINDOWS)
     void reportsSuccessfulStart(@TempDir Path folder) throws Exception {
         Path script = folder.resolve("fake-opencode.cmd");

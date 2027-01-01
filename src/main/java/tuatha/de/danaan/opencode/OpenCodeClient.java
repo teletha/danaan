@@ -218,6 +218,13 @@ public final class OpenCodeClient {
         call("POST", "/api/session/" + segment(sessionId) + "/model", "", Json.object("model", modelJson(model)));
     }
 
+    /** The version reported by the running shared OpenCode service. */
+    public String serverVersion() throws OpenCodeException {
+        Object response = call("GET", "/api/info", "", null);
+        String version = Json.string(response, "version");
+        return version == null ? "" : version;
+    }
+
     public List<AgentInfo> agents(Path directory) throws OpenCodeException {
         Object response = call("GET", "/api/agent", locationQuery(directory), null);
         List<AgentInfo> agents = new ArrayList<>();
