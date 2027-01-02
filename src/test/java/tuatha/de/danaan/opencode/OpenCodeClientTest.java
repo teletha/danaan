@@ -124,6 +124,25 @@ class OpenCodeClientTest {
     }
 
     @Test
+    void followsSessionPagingAndIncludesArchivedSessionsForCleanup() throws Exception {
+        respond("GET", "/api/session", 200, """
+                {"data":[
+                  {"id":"ses_1","title":"first","time":{"created":1}},
+                  {"id":"child","parentID":"ses_1","title":"subagent","time":{"created":1}}
+                ],"cursor":{"previous":null,"next":"page-2"}}""");
+        respond("GET", "/api/session", 200, """
+                {"data":[{"id":"ses_2","title":"second","time":{"created":2}}],
+                 "cursor":{"previous":"page-1","next":null}}""");
+
+        List<SessionInfo> sessions = client.allSessions();
+
+        assertEquals(List.of("ses_1", "ses_2"), sessions.stream().map(SessionInfo::id).toList());
+        assertFalse(decode(requests.get(0).query()).contains("archived="));
+        assertTrue(decode(requests.get(1).query()).contains("cursor=page-2"));
+        assertFalse(decode(requests.get(1).query()).contains("order="));
+    }
+
+    @Test
     void readsActiveSessions() throws Exception {
         respond("GET", "/api/session/active", 200, "{\"data\":{\"ses_1\":{\"type\":\"running\"},\"ses_2\":{\"type\":\"running\"}}}");
         assertEquals(List.of("ses_1", "ses_2"), List.copyOf(client.activeSessions()));

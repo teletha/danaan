@@ -18,6 +18,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -78,6 +79,7 @@ import tuatha.de.danaan.opencode.OpenCodeUpdates;
 import tuatha.de.danaan.opencode.PermissionRequest;
 import tuatha.de.danaan.opencode.SessionInfo;
 import tuatha.de.danaan.opencode.SessionPage;
+import tuatha.de.danaan.opencode.SessionRetention;
 import tuatha.de.danaan.opencode.UsageLimits;
 import tuatha.de.danaan.setting.ConsoleSettings;
 import tuatha.de.danaan.terminal.ui.ConsoleBackgrounds;
@@ -89,6 +91,10 @@ import tuatha.de.danaan.terminal.ui.ConsoleBackgrounds;
 public final class OpenCodePanel extends JPanel {
 
     private static final int SESSION_REFRESH_DELAY = 160;
+
+    private static final int SESSION_CLEANUP_DELAY = 2_000;
+
+    private static final int SESSION_CLEANUP_INTERVAL = (int) Duration.ofHours(24).toMillis();
 
     private static final int MESSAGE_RESYNC_DELAY = 120;
 
@@ -130,6 +136,8 @@ public final class OpenCodePanel extends JPanel {
     private final Timer messageResyncTimer;
 
     private final Timer usageRefreshTimer;
+
+    private final Timer sessionCleanupTimer;
 
     private final Runnable themeListener;
 
@@ -216,6 +224,10 @@ public final class OpenCodePanel extends JPanel {
     private OpenCodeEvents.Status connectionStatus = OpenCodeEvents.Status.DISCONNECTED;
 
     private final AtomicBoolean startingServer = new AtomicBoolean();
+
+    private final AtomicBoolean sessionCleanupRunning = new AtomicBoolean();
+
+    private volatile long lastSessionCleanup;
 
     private volatile long lastStartAttempt;
 
@@ -318,6 +330,8 @@ public final class OpenCodePanel extends JPanel {
         messageResyncTimer.setRepeats(false);
         usageRefreshTimer = new Timer(1500, event -> refreshUsage());
         usageRefreshTimer.setRepeats(false);
+        sessionCleanupTimer = new Timer(SESSION_CLEANUP_INTERVAL, event -> requestSessionCleanup());
+        sessionCleanupTimer.setInitialDelay(SESSION_CLEANUP_DELAY);
         themeListener = () -> {
             conversation.refreshTheme();
             updateSidebar();
@@ -354,6 +368,7 @@ public final class OpenCodePanel extends JPanel {
             refreshSelectors();
             requestModelScores();
             refreshUpdateStatus();
+            sessionCleanupTimer.start();
         }
         String key = directoryKey(currentDirectory());
         if (first || !key.equals(lastDirectoryKey) || sessions.isEmpty()) {
@@ -407,6 +422,7 @@ public final class OpenCodePanel extends JPanel {
         sessionRefreshTimer.stop();
         messageResyncTimer.stop();
         usageRefreshTimer.stop();
+        sessionCleanupTimer.stop();
         for (Disposable subscription : backgroundSubscriptions) {
             subscription.dispose();
         }
@@ -947,6 +963,7 @@ public final class OpenCodePanel extends JPanel {
         refreshSessions();
         refreshSelectors();
         refreshUsage();
+        requestSessionCleanup();
         if (activeSessionId != null) {
             loadActiveMessages(false);
             loadActivePermissions();
@@ -995,6 +1012,63 @@ public final class OpenCodePanel extends JPanel {
             return;
         }
         messageResyncTimer.restart();
+    }
+
+    /** Removes sessions older than the retention window, at startup, on reconnect and once a day. */
+    private void requestSessionCleanup() {
+        if (closed || System.currentTimeMillis() - lastSessionCleanup < SESSION_CLEANUP_INTERVAL) {
+            return;
+        }
+        if (!sessionCleanupRunning.compareAndSet(false, true)) {
+            return;
+        }
+        long startedAt = System.currentTimeMillis();
+        int retentionDays = Math.max(1, settings.sessionRetentionDays.getAsInt());
+        Thread.ofVirtual().name("danaan-opencode-cleanup").start(() -> {
+            List<String> removed = new ArrayList<>();
+            boolean completed = false;
+            try {
+                List<SessionInfo> all = client.allSessions();
+                Set<String> active = Set.of();
+                try {
+                    active = client.activeSessions();
+                } catch (OpenCodeException ignored) {
+                    // Expired sessions should not be running; rely on the timestamp check.
+                }
+                long now = System.currentTimeMillis();
+                for (SessionInfo session : all) {
+                    if (!SessionRetention.isExpired(session, now, retentionDays) || active.contains(session.id())) {
+                        continue;
+                    }
+                    try {
+                        client.deleteSession(session.id());
+                        removed.add(session.id());
+                    } catch (OpenCodeException e) {
+                        if (e.status() == 404) {
+                            removed.add(session.id());
+                        } else if (e.isConnectionFailure()) {
+                            throw e;
+                        }
+                    }
+                }
+                completed = true;
+            } catch (OpenCodeException e) {
+                // Retry on the next connection or timer tick.
+            } finally {
+                List<String> deleted = List.copyOf(removed);
+                if (completed) {
+                    lastSessionCleanup = startedAt;
+                }
+                sessionCleanupRunning.set(false);
+                if (!deleted.isEmpty()) {
+                    SwingUtilities.invokeLater(() -> {
+                        if (!closed) {
+                            removeSessions(deleted);
+                        }
+                    });
+                }
+            }
+        });
     }
 
     private void refreshSessions() {
@@ -1637,15 +1711,26 @@ public final class OpenCodePanel extends JPanel {
     }
 
     private void removeSession(String sessionId) {
+        removeSessions(List.of(sessionId));
+    }
+
+    private void removeSessions(List<String> sessionIds) {
+        if (sessionIds == null || sessionIds.isEmpty()) {
+            return;
+        }
+        Set<String> removed = new HashSet<>(sessionIds);
         List<SessionInfo> updated = new ArrayList<>(sessions);
-        updated.removeIf(item -> item.id().equals(sessionId));
+        updated.removeIf(item -> removed.contains(item.id()));
         sessions = updated;
-        sessionById.remove(sessionId);
-        busySessions.remove(sessionId);
-        unreadSessions.remove(sessionId);
-        permissions.remove(sessionId);
-        forms.remove(sessionId);
-        if (sessionId.equals(activeSessionId)) {
+        for (String sessionId : removed) {
+            sessionById.remove(sessionId);
+            busySessions.remove(sessionId);
+            unreadSessions.remove(sessionId);
+            deletingSessions.remove(sessionId);
+            permissions.remove(sessionId);
+            forms.remove(sessionId);
+        }
+        if (activeSessionId != null && removed.contains(activeSessionId)) {
             clearActiveSession();
         }
         refreshUnread();

@@ -79,6 +79,7 @@ import tuatha.de.danaan.AppIcon;
 import tuatha.de.danaan.action.ActionId;
 import tuatha.de.danaan.action.DanaanActions;
 import tuatha.de.danaan.launcher.LauncherWindow;
+import tuatha.de.danaan.opencode.OpenCodeSettings;
 import tuatha.de.danaan.setting.AiEditSettings;
 import tuatha.de.danaan.setting.AppIconSettings;
 import tuatha.de.danaan.setting.ConsoleSettings;
@@ -159,6 +160,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     private static final String AI_EDIT = "aiEdit";
 
+    private static final String OPENCODE = "opencode";
+
     private static final String GIT_MANAGEMENT = "gitManagement";
 
     private static final String SYSTEM = "system";
@@ -227,6 +230,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         }
         librarySection();
         aiEditSection();
+        openCodeSection();
         gitManagementSection();
         notificationSection();
         settingsSyncSection();
@@ -683,6 +687,14 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 ARXSettingsPane.value("opencode auth login")));
         rows.addAll(PreferenceControls.rows(AiEditSettings.get()));
         section.addCard(rows);
+    }
+
+    /** The OpenCode section: how long conversations shared with the TUI are kept. */
+    private void openCodeSection() {
+        ARXSettingsPane.Section section = pane.addSection(OPENCODE, ARXSettingsPane.Text.of("OpenCode"), ARXSettingsPane.Text
+                .of("Keep OpenCode sessions for a set number of days and remove older ones automatically."),
+                Icons.of("mdi:code-tags", 16, Theme.MUTED));
+        section.addCard(PreferenceControls.rows(OpenCodeSettings.get(), Set.of("sessionRetentionDays")));
     }
 
     /** Lets the user choose the root folder that receives Danbooru downloads. */

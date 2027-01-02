@@ -11,6 +11,8 @@ package tuatha.de.danaan.opencode.ui;
 
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.ItemEvent;
@@ -59,6 +61,9 @@ final class FormCard extends JPanel {
     private record AnswerField(String key, ValueSource source) {
     }
 
+    /** Keeps the question tint while the picture shows through behind the conversation. */
+    private static final int BACKGROUND_ALPHA = 84;
+
     private static final class ValidationException extends Exception {
         private static final long serialVersionUID = 1L;
 
@@ -85,8 +90,7 @@ final class FormCard extends JPanel {
         super(new MigLayout("insets 12 14, gap 6, wrap 1, fillx, hideMode 3"));
         this.form = form;
         this.listener = listener;
-        setOpaque(true);
-        setBackground(Theme.mix(Theme.SURFACE, Theme.ACCENT, 0.08));
+        setOpaque(false);
         setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Theme.mix(Theme.BORDER, Theme.ACCENT, 0.45), 1, true),
                 BorderFactory.createEmptyBorder(1, 2, 1, 2)));
@@ -116,6 +120,19 @@ final class FormCard extends JPanel {
         buttons.add(cancel);
         buttons.add(submit);
         add(buttons);
+    }
+
+    @Override
+    protected void paintComponent(Graphics graphics) {
+        Graphics2D g = (Graphics2D) graphics.create();
+        try {
+            Color color = Theme.mix(Theme.SURFACE, Theme.ACCENT, 0.08);
+            g.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), BACKGROUND_ALPHA));
+            g.fillRect(0, 0, getWidth(), getHeight());
+        } finally {
+            g.dispose();
+        }
+        super.paintComponent(graphics);
     }
 
     private void buildField(Field field) {

@@ -23,6 +23,13 @@ public class OpenCodeSettings extends Preferences {
         return Preferences.of(OpenCodeSettings.class);
     }
 
+    /** Days to keep sessions after their last activity before they are removed automatically. */
+    public final IntPreference sessionRetentionDays = initialize(SessionRetention.DEFAULT_RETENTION_DAYS)
+            .requireBetween(1, 365)
+            .label("Session retention (days)")
+            .description("Sessions whose last activity is older than this are removed automatically.")
+            .keywords("opencode", "session", "retention", "days", "cleanup", "delete", "history");
+
     /** A JSON object mapping each normalized folder to its last selected session ID. */
     public final Preference<String> lastSessions = initialize("");
 

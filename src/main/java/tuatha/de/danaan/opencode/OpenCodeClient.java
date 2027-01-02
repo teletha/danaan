@@ -75,17 +75,33 @@ public final class OpenCodeClient {
 
     /** Sessions in the given folder (all folders when null), newest first. */
     public List<SessionInfo> sessions(Path directory, String search) throws OpenCodeException {
-        String query = query("limit", SESSION_PAGE_SIZE, "order", "desc", "parentID", "null", "archived", "false",
-                "directory", directory == null ? null : directory.toAbsolutePath().normalize().toString(),
-                "search", search == null || search.isBlank() ? null : search.strip());
-        Object response = call("GET", "/api/session", query, null);
+        return sessions(directory, search, Boolean.FALSE);
+    }
+
+    /** Every root session in every folder, including archived ones, across all pages. */
+    public List<SessionInfo> allSessions() throws OpenCodeException {
+        return sessions(null, null, null);
+    }
+
+    private List<SessionInfo> sessions(Path directory, String search, Boolean archived) throws OpenCodeException {
         List<SessionInfo> sessions = new ArrayList<>();
-        for (Object item : Json.list(response, "data")) {
-            SessionInfo info = SessionInfo.parse(item);
-            if (!info.isChild()) {
-                sessions.add(info);
+        String cursor = null;
+        do {
+            String query = cursor == null
+                    ? query("limit", SESSION_PAGE_SIZE, "order", "desc", "parentID", "null",
+                            "archived", archived == null ? null : String.valueOf(archived),
+                            "directory", directory == null ? null : directory.toAbsolutePath().normalize().toString(),
+                            "search", search == null || search.isBlank() ? null : search.strip())
+                    : query("cursor", cursor);
+            Object response = call("GET", "/api/session", query, null);
+            for (Object item : Json.list(response, "data")) {
+                SessionInfo info = SessionInfo.parse(item);
+                if (!info.isChild()) {
+                    sessions.add(info);
+                }
             }
-        }
+            cursor = Json.string(Json.map(Json.get(response, "cursor")), "next");
+        } while (cursor != null && !cursor.isBlank());
         return sessions;
     }
 
