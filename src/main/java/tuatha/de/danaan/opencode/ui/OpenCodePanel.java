@@ -14,6 +14,8 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -158,6 +160,8 @@ public final class OpenCodePanel extends JPanel {
     private final Set<String> busySessions = new LinkedHashSet<>();
 
     private final Set<String> unreadSessions = new HashSet<>();
+
+    private final Set<String> deletingSessions = new HashSet<>();
 
     private final Map<String, List<PermissionRequest>> permissions = new HashMap<>();
 
@@ -1608,12 +1612,26 @@ public final class OpenCodePanel extends JPanel {
         if (choice != JOptionPane.YES_OPTION) {
             return;
         }
+        deleteSessionNow(session);
+    }
+
+    /** Deletes a session without asking, used by the middle-click shortcut on a sidebar row. */
+    private void deleteSessionNow(SessionInfo session) {
+        if (session == null || !deletingSessions.add(session.id())) {
+            return;
+        }
         Thread.ofVirtual().name("danaan-opencode-delete").start(() -> {
             try {
                 client.deleteSession(session.id());
-                SwingUtilities.invokeLater(() -> removeSession(session.id()));
+                SwingUtilities.invokeLater(() -> {
+                    deletingSessions.remove(session.id());
+                    removeSession(session.id());
+                });
             } catch (OpenCodeException e) {
-                SwingUtilities.invokeLater(() -> reportError(e));
+                SwingUtilities.invokeLater(() -> {
+                    deletingSessions.remove(session.id());
+                    reportError(e);
+                });
             }
         });
     }
@@ -2004,6 +2022,14 @@ public final class OpenCodePanel extends JPanel {
             ARXNavList.Row row = sessionList.row(session.id());
             if (row == null) {
                 row = sessionList.add(session.id(), session.displayTitle(), iconFor(session));
+                row.addMouseListener(new MouseAdapter() {
+                    @Override
+                    public void mouseClicked(MouseEvent event) {
+                        if (SwingUtilities.isMiddleMouseButton(event)) {
+                            deleteSessionNow(sessionById.get(session.id()));
+                        }
+                    }
+                });
             }
             updateRow(row, session);
         }
