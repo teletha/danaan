@@ -37,12 +37,6 @@ public final class Archives {
     /** The type marker stored for archives. */
     public static final String PSYCHO = "PSYCHO";
 
-    /** Legacy markers which can still appear in an existing catalog. */
-    public static final String ZIP = "ZIP";
-
-    /** Legacy 7z marker which can still appear in an existing catalog. */
-    public static final String SEVEN_Z = "7Z";
-
     /** Archive suffixes removed from a container's display name, longest first. */
     private static final List<String> SUFFIXES = List.of(".tar.bz2", ".tar.gz", ".tar.xz", ".tar.lzma", ".tar.z",
             ".zip", ".7z", ".rar", ".jar", ".war", ".apk", ".tar", ".tgz", ".tbz2", ".tbz", ".txz", ".tlz", ".taz",
@@ -124,8 +118,7 @@ public final class Archives {
     }
 
     /**
-     * Reads one entry as bytes. The type marker is kept for callers reading it from the catalog;
-     * legacy ZIP/7Z markers use the same psychopath path as new archives.
+     * Reads one entry as bytes. The type marker is kept for callers reading it from the catalog.
      *
      * @param archive the archive file
      * @param type the marker stored with the catalog row, ignored for dispatch

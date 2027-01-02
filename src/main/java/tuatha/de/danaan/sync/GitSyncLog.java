@@ -9,7 +9,6 @@
  */
 package tuatha.de.danaan.sync;
 
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -98,7 +97,7 @@ public final class GitSyncLog {
         }
     }
 
-    /** Reads the runs, newest first. A legacy log or an unreadable file yields an empty list. */
+    /** Reads the runs, newest first. An unreadable file yields an empty list. */
     public List<Report> read() throws IOException {
         synchronized (LOCK) {
             if (!Files.isRegularFile(file)) {
@@ -132,20 +131,12 @@ public final class GitSyncLog {
 
     private void ensureFormat() throws IOException {
         Files.createDirectories(file.getParent());
-        if (Files.exists(file)) {
-            if (Files.size(file) > LIMIT || !hasCurrentVersion()) {
-                Files.move(file, file.resolveSibling(file.getFileName() + ".old"), StandardCopyOption.REPLACE_EXISTING);
-            }
+        if (Files.exists(file) && Files.size(file) > LIMIT) {
+            Files.move(file, file.resolveSibling(file.getFileName() + ".old"), StandardCopyOption.REPLACE_EXISTING);
         }
         if (!Files.exists(file) || Files.size(file) == 0) {
             Files.writeString(file, VERSION + System.lineSeparator(), StandardCharsets.UTF_8, StandardOpenOption.CREATE,
                     StandardOpenOption.APPEND);
-        }
-    }
-
-    private boolean hasCurrentVersion() throws IOException {
-        try (BufferedReader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-            return VERSION.equals(reader.readLine());
         }
     }
 

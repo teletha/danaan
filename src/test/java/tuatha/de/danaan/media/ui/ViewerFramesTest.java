@@ -49,7 +49,7 @@ class ViewerFramesTest {
         ByteArrayOutputStream encoded = new ByteArrayOutputStream();
         assertTrue(ImageIO.write(source, "jpeg", encoded));
         Photo rotated = new Photo(1, 1, "", Path.of("still.jpg"), "still.jpg", "jpg", encoded.size(), 0, 1600, 1200, 0,
-                null, null, null, null, null, null, null, 6, false, 0, null, 0, null, null, null);
+                null, null, null, null, null, null, null, 6, false, 0, null, 0, null, null, null, 0);
 
         var fit = ImageViewer.prepare(rotated, encoded.toByteArray(), new Viewport(400, 402, 1.5));
 

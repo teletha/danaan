@@ -11,7 +11,6 @@ package tuatha.de.danaan.sync;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
@@ -68,18 +67,5 @@ class GitSyncLogTest {
         assertEquals(2, loaded.size());
         assertEquals(newer, loaded.get(0).startedAt());
         assertEquals(older, loaded.get(1).startedAt());
-    }
-
-    @Test
-    void rotatesALegacyLogOnTheNextWrite(@TempDir Path directory) throws Exception {
-        Path file = directory.resolve("sync.log");
-        Files.writeString(file, "2026-01-01T00:00:00Z sync 1 updated, 0 up to date, 0 skipped, 0 failed\n");
-        GitSyncLog log = new GitSyncLog(file);
-
-        log.note("migrating");
-
-        assertTrue(Files.exists(directory.resolve("sync.log.old")));
-        assertTrue(log.read().isEmpty());
-        assertTrue(Files.readString(file).startsWith("V2"));
     }
 }

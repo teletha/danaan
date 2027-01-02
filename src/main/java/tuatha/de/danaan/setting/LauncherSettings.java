@@ -11,8 +11,6 @@
 package tuatha.de.danaan.setting;
 
 import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -20,7 +18,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Properties;
 import java.util.stream.Collectors;
 
 import kiss.Variable;
@@ -232,52 +229,6 @@ public final class LauncherSettings extends Preferences {
 
     public void locations(List<ScanLocation> roots) {
         scanLocations.set(encode(roots));
-    }
-
-    public static Path dianaDirectory() {
-        return Path.of(System.getProperty("user.home"), ".diana");
-    }
-
-    /** Import the standalone launcher's preferences once, before creating the settings UI. */
-    public static void migrateDiana() {
-        LauncherSettings settings = get();
-        if (Files.exists(settings.locate())) {
-            return;
-        }
-        Path diana = dianaDirectory();
-        Path config = diana.resolve("config.properties");
-        Path locations = diana.resolve("scanpaths.txt");
-        boolean imported = false;
-        if (Files.isRegularFile(config)) {
-            Properties old = new Properties();
-            try (var input = Files.newInputStream(config)) {
-                old.load(input);
-                settings.width.set(number(old.getProperty("window.width"), settings.width.get()));
-                settings.showFullPath.set(Boolean.parseBoolean(old.getProperty("list.fullPath", "true")));
-                settings.modifier.set(switch (number(old.getProperty("hotkey.modifier"), 0x10)) {
-                    case 0 -> Modifier.NONE;
-                    case 0x11 -> Modifier.CTRL;
-                    case 0x12 -> Modifier.ALT;
-                    default -> Modifier.SHIFT;
-                });
-                int key = Math.clamp(number(old.getProperty("hotkey.key"), 0x1C), 1, 254);
-                settings.key.set(Integer.toString(key));
-                imported = true;
-            } catch (IOException | IllegalArgumentException e) {
-                System.err.println("Diana config: " + e.getMessage());
-            }
-        }
-        if (Files.isRegularFile(locations)) {
-            try {
-                settings.scanLocations.set(Files.readString(locations));
-                imported = true;
-            } catch (IOException e) {
-                System.err.println("Diana scan locations: " + e.getMessage());
-            }
-        }
-        if (imported) {
-            settings.store();
-        }
     }
 
     private static ScanLocation parseLocation(String line) {

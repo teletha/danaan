@@ -272,9 +272,8 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         this.exit = exit;
         Path data = Preferences.directory().resolve("launcher");
         hotkeyMemory = data.resolve("hotkey-effective.txt");
-        Path legacy = LauncherSettings.dianaDirectory();
-        history = new LaunchHistory(data.resolve("history.txt"), legacy.resolve("history.txt"));
-        index = new ApplicationIndex(data.resolve("apps.txt"), legacy.resolve("apps.txt"), settings::locations, history);
+        history = new LaunchHistory(data.resolve("history.txt"));
+        index = new ApplicationIndex(data.resolve("apps.txt"), settings::locations, history);
 
         setUndecorated(true);
         setAlwaysOnTop(true);

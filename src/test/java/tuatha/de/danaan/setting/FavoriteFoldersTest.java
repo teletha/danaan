@@ -53,19 +53,4 @@ class FavoriteFoldersTest {
         }
     }
 
-    @Test
-    void readsLegacyTwoColumnLinesWithoutAlias(@TempDir Path root) {
-        FavoriteFolders settings = FavoriteFolders.get();
-        String original = settings.favorites.get();
-        try {
-            Path folder = root.resolve("legacy");
-            settings.favorites.set(folder + "\t3\n");
-
-            assertEquals(3, FavoriteFolders.shortcut(folder));
-            assertEquals("", FavoriteFolders.alias(folder));
-            assertEquals(List.of(folder), FavoriteFolders.folders());
-        } finally {
-            settings.favorites.set(original);
-        }
-    }
 }

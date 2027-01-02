@@ -1828,17 +1828,10 @@ public final class MainWindow extends JFrame {
     private void restoreViewSelection() {
         Sidebar.Mode saved = Sidebar.Mode.ALL;
         String modeName = WindowSettings.get().viewMode.get();
-        if (modeName.isBlank()) {
-            // A library saved before the mode existed always reopened the remembered folder.
-            if (!WindowSettings.get().selectedFolder.get().isBlank()) {
-                saved = Sidebar.Mode.FOLDER;
-            }
-        } else {
-            try {
-                saved = Sidebar.Mode.valueOf(modeName);
-            } catch (IllegalArgumentException e) {
-                saved = Sidebar.Mode.ALL;
-            }
+        try {
+            saved = Sidebar.Mode.valueOf(modeName);
+        } catch (IllegalArgumentException e) {
+            saved = Sidebar.Mode.ALL;
         }
         if (saved != Sidebar.Mode.FOLDER) {
             mode = saved;

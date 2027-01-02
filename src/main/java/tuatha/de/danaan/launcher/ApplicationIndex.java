@@ -62,8 +62,6 @@ final class ApplicationIndex implements AutoCloseable {
 
     private final Path cache;
 
-    private final Path legacyCache;
-
     private final Supplier<List<ScanLocation>> locations;
 
     private final LaunchHistory history;
@@ -72,22 +70,20 @@ final class ApplicationIndex implements AutoCloseable {
 
     private Future<?> pending;
 
-    ApplicationIndex(Path cache, Path legacyCache, Supplier<List<ScanLocation>> locations, LaunchHistory history) {
+    ApplicationIndex(Path cache, Supplier<List<ScanLocation>> locations, LaunchHistory history) {
         this.cache = cache;
-        this.legacyCache = legacyCache;
         this.locations = locations;
         this.history = history;
     }
 
     void start(Runnable onChange) {
         worker.execute(() -> {
-            Path source = Files.isRegularFile(cache) ? cache : legacyCache;
-            if (!Files.isRegularFile(source)) {
+            if (!Files.isRegularFile(cache)) {
                 return;
             }
             try {
                 List<ScanLocation> roots = locations.get();
-                items = Files.readAllLines(source).stream().map(ApplicationIndex::parsePath)
+                items = Files.readAllLines(cache).stream().map(ApplicationIndex::parsePath)
                         .filter(path -> path != null && searchable(path) && inRoots(path, roots))
                         .distinct().map(Entry::new).toList();
                 SwingUtilities.invokeLater(onChange);

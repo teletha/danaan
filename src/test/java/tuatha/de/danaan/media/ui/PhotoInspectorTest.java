@@ -64,7 +64,7 @@ class PhotoInspectorTest {
 
     private static Photo photo(String fileName) {
         return new Photo(1, 1, "C:\\Pictures", Path.of("C:\\Pictures", fileName), fileName, "jpg", 4096, 0, 0, 0, 0,
-                null, null, null, null, null, null, null, 0, false, 0, null, 0, null, null, null);
+                null, null, null, null, null, null, null, 0, false, 0, null, 0, null, null, null, 0);
     }
 
     @SuppressWarnings("unchecked")

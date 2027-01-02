@@ -34,24 +34,20 @@ final class LaunchHistory {
 
     private final Path file;
 
-    private final Path legacyFile;
-
     private volatile Map<String, Entry> entries = Map.of();
 
-    LaunchHistory(Path file, Path legacyFile) {
+    LaunchHistory(Path file) {
         this.file = file;
-        this.legacyFile = legacyFile;
     }
 
     /** Called on the same worker that records launches. */
     void load() {
-        Path source = Files.isRegularFile(file) ? file : legacyFile;
-        if (!Files.isRegularFile(source)) {
+        if (!Files.isRegularFile(file)) {
             return;
         }
         Map<String, Entry> loaded = new HashMap<>();
         try {
-            for (String line : Files.readAllLines(source)) {
+            for (String line : Files.readAllLines(file)) {
                 String[] fields = line.split("\t", 3);
                 if (fields.length == 3) {
                     try {
@@ -62,9 +58,6 @@ final class LaunchHistory {
                 }
             }
             entries = Map.copyOf(loaded);
-            if (source.equals(legacyFile)) {
-                save();
-            }
         } catch (IOException e) {
             System.err.println("Launcher history: " + e.getMessage());
         }

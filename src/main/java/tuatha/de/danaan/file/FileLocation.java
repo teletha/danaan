@@ -54,14 +54,13 @@ public sealed interface FileLocation {
         return new Folder(path);
     }
 
-    /** Reads a saved location, accepting plain paths written by earlier versions. */
+    /** Reads a saved location. */
     static FileLocation from(String key) {
-        if (key == null || key.isBlank() || Home.INSTANCE.key().equals(key)) {
+        if (key == null || key.isBlank() || Home.INSTANCE.key().equals(key) || !key.startsWith("folder:")) {
             return Home.INSTANCE;
         }
-        String value = key.startsWith("folder:") ? key.substring("folder:".length()) : key;
         try {
-            return new Folder(Path.of(value));
+            return new Folder(Path.of(key.substring("folder:".length())));
         } catch (InvalidPathException ignored) {
             return Home.INSTANCE;
         }

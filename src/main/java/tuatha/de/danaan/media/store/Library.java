@@ -58,14 +58,8 @@ public final class Library implements AutoCloseable {
     /** How far back the "recent" view reaches. */
     private static final long RECENT_WINDOW = 3L * 24 * 60 * 60 * 1000;
 
-    /** Extensions recognised as videos, shared by the migration and the video-only filter. */
+    /** Extensions recognised as videos by the video-only filter. */
     private static final String VIDEO_EXTENSIONS_SQL = "'mp4','m4v','mov','mkv','webm','avi','wmv','flv','mpg','mpeg','m2ts','ts','3gp','ogv','vob'";
-
-    /**
-     * Bumped whenever thumbnail generation changes. Rows below this revision are decoded again by
-     * the next scan, which is how existing libraries pick up a new thumbnail pipeline.
-     */
-    private static final int THUMBNAIL_REVISION = 9;
 
     /** A thumbnail stored in the database. */
     public record Thumbnail(byte[] data, int width, int height) {
@@ -226,9 +220,12 @@ public final class Library implements AutoCloseable {
                         favorite INTEGER NOT NULL DEFAULT 0,
                         rating INTEGER NOT NULL DEFAULT 0,
                         caption TEXT,
-                        thumbnail_revision INTEGER NOT NULL DEFAULT 9,
+                        thumbnail_ready INTEGER NOT NULL DEFAULT 1,
                         imported_at INTEGER NOT NULL,
-                        scan_token TEXT
+                        scan_token TEXT,
+                        archive_path TEXT,
+                        archive_type TEXT,
+                        entry_name TEXT
                     )
                     """);
             statement.execute("""
@@ -246,7 +243,6 @@ public final class Library implements AutoCloseable {
                     )
                     """);
             statement.execute("CREATE INDEX IF NOT EXISTS photo_hashes_value ON photo_hashes(hash)");
-            statement.execute("DROP TABLE IF EXISTS display_images");
             statement.execute("""
                     CREATE TABLE IF NOT EXISTS danbooru_posts (
                         photo_id INTEGER PRIMARY KEY REFERENCES photos(id) ON DELETE CASCADE,
@@ -286,146 +282,6 @@ public final class Library implements AutoCloseable {
             statement.execute("CREATE INDEX IF NOT EXISTS photos_captured ON photos(captured_at DESC)");
             statement.execute("CREATE INDEX IF NOT EXISTS photos_name ON photos(file_name COLLATE NOCASE)");
             statement.execute("CREATE INDEX IF NOT EXISTS photos_imported ON photos(imported_at DESC)");
-        }
-        ensureColumn("folders", "sort_order", "TEXT NOT NULL DEFAULT 'NAME'");
-        ensureColumn("folders", "explicit", "INTEGER NOT NULL DEFAULT 1");
-        ensureColumn("folders", "name", "TEXT NOT NULL DEFAULT ''");
-        ensureColumn("folders", "scan_enabled", "INTEGER NOT NULL DEFAULT 1");
-        ensureColumn("photos", "thumbnail_revision", "INTEGER NOT NULL DEFAULT 1");
-        // Entries indexed from ZIP/7z containers. A null archive_type marks a regular file.
-        ensureColumn("photos", "archive_path", "TEXT");
-        ensureColumn("photos", "archive_type", "TEXT");
-        ensureColumn("photos", "entry_name", "TEXT");
-        ensureColumn("photos", "duration_ms", "INTEGER NOT NULL DEFAULT 0");
-        ensureColumn("photos", "playback_position_ms", "INTEGER NOT NULL DEFAULT 0");
-        normalizeExistingTags();
-        backfillFolderNames();
-        migrateThumbnailRevision();
-        retryFailedVideos();
-    }
-
-    /** Converts tags stored with full-width names to the half-width spelling used now. */
-    private void normalizeExistingTags() throws SQLException {
-        List<Long> ids = new ArrayList<>();
-        List<String> names = new ArrayList<>();
-        try (Statement statement = connection.createStatement();
-                ResultSet results = statement.executeQuery("SELECT id, name FROM tags")) {
-            while (results.next()) {
-                ids.add(results.getLong("id"));
-                names.add(results.getString("name"));
-            }
-        }
-        for (int i = 0; i < ids.size(); i++) {
-            long id = ids.get(i);
-            String normalized = SmartTags.normalize(names.get(i));
-            if (normalized.isEmpty() || normalized.equals(names.get(i))) {
-                continue;
-            }
-            Long existing = null;
-            try (PreparedStatement statement = connection.prepareStatement("SELECT id FROM tags WHERE name=? AND id<>?")) {
-                statement.setString(1, normalized);
-                statement.setLong(2, id);
-                try (ResultSet results = statement.executeQuery()) {
-                    if (results.next()) {
-                        existing = results.getLong(1);
-                    }
-                }
-            }
-            if (existing == null) {
-                try (PreparedStatement statement = connection.prepareStatement("UPDATE tags SET name=? WHERE id=?")) {
-                    statement.setString(1, normalized);
-                    statement.setLong(2, id);
-                    statement.executeUpdate();
-                }
-            } else {
-                // Two spellings of the same tag: merge the assignments into the existing row.
-                try (PreparedStatement statement = connection.prepareStatement(
-                        "INSERT OR IGNORE INTO folder_tags(folder_id, tag_id) SELECT folder_id, ? FROM folder_tags WHERE tag_id=?")) {
-                    statement.setLong(1, existing);
-                    statement.setLong(2, id);
-                    statement.executeUpdate();
-                }
-                try (PreparedStatement statement = connection.prepareStatement("DELETE FROM tags WHERE id=?")) {
-                    statement.setLong(1, id);
-                    statement.executeUpdate();
-                }
-            }
-        }
-    }
-
-    /**
-     * Fills the folder name of libraries created before names were stored separately.
-     */
-    private void backfillFolderNames() throws SQLException {
-        List<Long> ids = new ArrayList<>();
-        List<String> names = new ArrayList<>();
-        try (Statement statement = connection.createStatement(); ResultSet results = statement.executeQuery("SELECT id, path FROM folders WHERE name IS NULL OR name=''")) {
-            while (results.next()) {
-                ids.add(results.getLong("id"));
-                names.add(PathUtil.folderName(Path.of(results.getString("path"))));
-            }
-        }
-        if (ids.isEmpty()) {
-            return;
-        }
-        try (PreparedStatement statement = connection.prepareStatement("UPDATE folders SET name=? WHERE id=?")) {
-            for (int i = 0; i < ids.size(); i++) {
-                statement.setString(1, names.get(i));
-                statement.setLong(2, ids.get(i));
-                statement.addBatch();
-            }
-            statement.executeBatch();
-        }
-        for (int i = 0; i < ids.size(); i++) {
-            applySmartTags(ids.get(i), names.get(i));
-        }
-    }
-
-    /**
-     * Drops thumbnails produced before the WebP thumbnail format was introduced. The next scan
-     * regenerates them.
-     */
-    private void migrateThumbnailRevision() throws SQLException {
-        try (Statement statement = connection.createStatement()) {
-            statement.executeUpdate("DELETE FROM thumbnails WHERE photo_id IN (SELECT id FROM photos WHERE thumbnail_revision < 4)");
-        }
-    }
-
-    /**
-     * Re-queues video rows whose first analysis failed before retries existed. This runs once, so a
-     * genuinely unplayable file is not re-analysed on every startup.
-     */
-    private void retryFailedVideos() throws SQLException {
-        try (Statement statement = connection.createStatement();
-                ResultSet results = statement.executeQuery("SELECT 1 FROM settings WHERE key='video_retry_migration'")) {
-            if (results.next()) {
-                return;
-            }
-        }
-        try (Statement statement = connection.createStatement()) {
-            statement.executeUpdate("UPDATE photos SET thumbnail_revision=0 WHERE width<=0 AND extension IN ("
-                    + VIDEO_EXTENSIONS_SQL + ")");
-            statement.executeUpdate("INSERT INTO settings(key, value) VALUES('video_retry_migration', '1')");
-        }
-    }
-
-    /**
-     * Adds a column to an existing table when an older library is opened.
-     *
-     * @param table the table name, which is a compile-time constant here
-     * @param column the column name
-     * @param definition the column definition
-     */
-    private void ensureColumn(String table, String column, String definition) throws SQLException {
-        try (Statement statement = connection.createStatement(); ResultSet results = statement.executeQuery("PRAGMA table_info(" + table + ")")) {
-            while (results.next()) {
-                if (column.equalsIgnoreCase(results.getString("name"))) {
-                    return;
-                }
-            }
-        }
-        try (Statement statement = connection.createStatement()) {
-            statement.execute("ALTER TABLE " + table + " ADD COLUMN " + column + " " + definition);
         }
     }
 
@@ -1717,11 +1573,10 @@ public final class Library implements AutoCloseable {
      */
     public synchronized boolean isCurrent(String key, long size, long modifiedAt) {
         assertOffUiThread();
-        try (PreparedStatement statement = connection.prepareStatement("SELECT 1 FROM photos WHERE path_key=? AND byte_size=? AND modified_at=? AND thumbnail_revision>=?")) {
+        try (PreparedStatement statement = connection.prepareStatement("SELECT 1 FROM photos WHERE path_key=? AND byte_size=? AND modified_at=? AND thumbnail_ready=1")) {
             statement.setString(1, key);
             statement.setLong(2, size);
             statement.setLong(3, modifiedAt);
-            statement.setInt(4, THUMBNAIL_REVISION);
             try (ResultSet results = statement.executeQuery()) {
                 return results.next();
             }
@@ -1742,12 +1597,11 @@ public final class Library implements AutoCloseable {
         String prefix = PathUtil.prefix(PathUtil.key(root));
         String sql = """
                 SELECT path_key, byte_size, modified_at FROM photos
-                WHERE thumbnail_revision >= ? AND path_key >= ? AND path_key < ?
+                WHERE thumbnail_ready=1 AND path_key >= ? AND path_key < ?
                 """;
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, THUMBNAIL_REVISION);
-            statement.setString(2, prefix);
-            statement.setString(3, upperBound(prefix));
+            statement.setString(1, prefix);
+            statement.setString(2, upperBound(prefix));
             Map<String, FileStamp> stamps = new HashMap<>();
             try (ResultSet results = statement.executeQuery()) {
                 while (results.next()) {
@@ -2011,9 +1865,9 @@ public final class Library implements AutoCloseable {
         int width = analyzed == null ? 0 : analyzed.width();
         int height = analyzed == null ? 0 : analyzed.height();
         long durationMillis = analyzed == null ? 0 : analyzed.durationMillis();
-        // A negative duration is the retry marker from VideoImporter.failed: leave the row below
-        // THUMBNAIL_REVISION so the next scan analyses it again instead of trusting the placeholder.
-        int revision = durationMillis < 0 ? 0 : THUMBNAIL_REVISION;
+        // A negative duration is the retry marker from VideoImporter.failed: leave the row not
+        // ready so the next scan analyses it again instead of trusting the placeholder.
+        int ready = durationMillis < 0 ? 0 : 1;
         if (durationMillis < 0) {
             durationMillis = 0;
         }
@@ -2030,12 +1884,12 @@ public final class Library implements AutoCloseable {
                 try (PreparedStatement insert = connection.prepareStatement("""
                         INSERT INTO photos(folder_id, path, path_key, file_name, extension, byte_size, modified_at,
                             width, height, captured_at, camera_make, camera_model, lens, exposure, aperture, iso,
-                            focal_length, orientation, thumbnail_revision, imported_at, scan_token,
+                            focal_length, orientation, thumbnail_ready, imported_at, scan_token,
                             archive_path, archive_type, entry_name, duration_ms)
                         VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                         """, Statement.RETURN_GENERATED_KEYS)) {
                     bindCommon(insert, folderId, normalized, key, size, modifiedAt, exif, capturedAt, width, height);
-                    insert.setInt(19, revision);
+                    insert.setInt(19, ready);
                     insert.setLong(20, now);
                     insert.setString(21, token);
                     insert.setString(22, save.archivePath());
@@ -2053,7 +1907,7 @@ public final class Library implements AutoCloseable {
                 try (PreparedStatement update = connection.prepareStatement("""
                         UPDATE photos SET folder_id=?, path=?, file_name=?, extension=?, byte_size=?, modified_at=?,
                             width=?, height=?, captured_at=?, camera_make=?, camera_model=?, lens=?, exposure=?,
-                            aperture=?, iso=?, focal_length=?, orientation=?, thumbnail_revision=?, scan_token=?,
+                            aperture=?, iso=?, focal_length=?, orientation=?, thumbnail_ready=?, scan_token=?,
                             archive_path=?, archive_type=?, entry_name=?, duration_ms=?
                         WHERE id=?
                         """)) {
@@ -2074,7 +1928,7 @@ public final class Library implements AutoCloseable {
                     setInteger(update, 15, exif.iso());
                     setDouble(update, 16, exif.focalLength());
                     update.setInt(17, exif.orientation());
-                    update.setInt(18, revision);
+                    update.setInt(18, ready);
                     update.setString(19, token);
                     update.setString(20, save.archivePath());
                     update.setString(21, save.archiveType());

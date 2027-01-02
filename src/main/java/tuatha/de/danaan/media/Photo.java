@@ -31,11 +31,6 @@ import tuatha.de.danaan.util.SizeFormat;
  */
 public record Photo(long id, long folderId, String folderPath, Path path, String fileName, String extension, long byteSize, long modifiedAt, int width, int height, long capturedAt, String cameraMake, String cameraModel, String lens, String exposure, Double aperture, Integer iso, Double focalLength, int orientation, boolean favorite, int rating, String caption, long importedAt, String archivePath, String archiveType, String entryName, long durationMillis) {
 
-    /** Rows created before video support have no duration. */
-    public Photo(long id, long folderId, String folderPath, Path path, String fileName, String extension, long byteSize, long modifiedAt, int width, int height, long capturedAt, String cameraMake, String cameraModel, String lens, String exposure, Double aperture, Integer iso, Double focalLength, int orientation, boolean favorite, int rating, String caption, long importedAt, String archivePath, String archiveType, String entryName) {
-        this(id, folderId, folderPath, path, fileName, extension, byteSize, modifiedAt, width, height, capturedAt, cameraMake, cameraModel, lens, exposure, aperture, iso, focalLength, orientation, favorite, rating, caption, importedAt, archivePath, archiveType, entryName, 0);
-    }
-
     private static volatile DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy年M月d日", Locale.JAPANESE);
 
     private static volatile DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy年M月d日 HH:mm", Locale.JAPANESE);

@@ -169,15 +169,14 @@ public class FavoriteFolders extends Preferences {
                 continue;
             }
             String[] fields = line.split("\t", -1);
-            if (fields.length < 2 || fields[0].isBlank()) {
+            if (fields.length != 3 || fields[0].isBlank()) {
                 continue;
             }
             try {
                 Path path = Path.of(fields[0]);
                 String key = fields[1];
                 int shortcut = key.isBlank() ? -1 : Integer.parseInt(key);
-                String alias = fields.length > 2 ? fields[2] : "";
-                items.add(new Favorite(path, shortcut >= 0 && shortcut <= 9 ? shortcut : -1, alias));
+                items.add(new Favorite(path, shortcut >= 0 && shortcut <= 9 ? shortcut : -1, fields[2]));
             } catch (InvalidPathException | NumberFormatException ignored) {
                 // A stale or platform-specific path is simply skipped.
             }

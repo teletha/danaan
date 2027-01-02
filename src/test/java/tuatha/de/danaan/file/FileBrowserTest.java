@@ -61,7 +61,6 @@ class FileBrowserTest {
             assertTrue(tab.forward());
             assertEquals(nested.path(), tab.current().path());
 
-            // The same two columns were written before the library migration.
             var columns = FileTabs.archiveColumns(nested.path());
             assertEquals(List.of(zip.toString(), "nested"), columns);
             var restored = FileTabs.restore("folder:" + nested.path(), savedFields(columns));

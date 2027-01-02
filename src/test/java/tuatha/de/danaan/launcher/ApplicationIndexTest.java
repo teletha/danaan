@@ -37,10 +37,10 @@ class ApplicationIndexTest {
         Path script = Files.createFile(root.resolve("maintenance.vbs"));
         Path cache = directory.resolve("apps.txt");
         Files.write(cache, List.of(convert.toString(), shortcut.toString(), nameMatch.toString(), script.toString()));
-        LaunchHistory history = new LaunchHistory(directory.resolve("history.txt"), directory.resolve("old-history.txt"));
+        LaunchHistory history = new LaunchHistory(directory.resolve("history.txt"));
         history.record(shortcut);
 
-        try (ApplicationIndex index = new ApplicationIndex(cache, directory.resolve("old-apps.txt"),
+        try (ApplicationIndex index = new ApplicationIndex(cache,
                 () -> List.of(new ScanLocation(root, 4)), history)) {
             CompletableFuture<Void> loaded = new CompletableFuture<>();
             index.start(() -> loaded.complete(null));

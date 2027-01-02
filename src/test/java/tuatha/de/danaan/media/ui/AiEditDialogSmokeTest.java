@@ -62,6 +62,6 @@ class AiEditDialogSmokeTest {
 
     private static Photo photo() {
         return new Photo(1, 1, "C:\\Pictures", Path.of("C:\\Pictures", "photo.jpg"), "photo.jpg", "jpg", 4096, 0, 640, 480, 0,
-                null, null, null, null, null, null, null, 1, false, 0, null, 0, null, null, null);
+                null, null, null, null, null, null, null, 1, false, 0, null, 0, null, null, null, 0);
     }
 }
