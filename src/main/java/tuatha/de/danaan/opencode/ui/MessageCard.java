@@ -80,6 +80,12 @@ final class MessageCard extends JPanel {
 
     private ARXLabel activitySummary;
 
+    private ARXLabel noticeSummary;
+
+    private JPanel noticeDetails;
+
+    private boolean noticeExpanded;
+
     private ARXLabel activitySpinner;
 
     private Timer activitySpinnerTimer;
@@ -185,6 +191,10 @@ final class MessageCard extends JPanel {
         if (notice == null || notice.isBlank()) {
             notice = "(無題)";
         }
+        if ("system".equals(message.type) && (notice.length() > 200 || notice.indexOf('\n') >= 0)) {
+            buildCollapsibleNotice(notice);
+            return;
+        }
         ARXWrapLabel label = new ARXWrapLabel().text(notice)
                 .font(shell ? new Font(TerminalFonts.font().getFamily(), Font.PLAIN, Theme.scale(12))
                         : console(Font.PLAIN, 12))
@@ -193,6 +203,74 @@ final class MessageCard extends JPanel {
                         : Theme.MUTED);
         label.setOpaque(false);
         add(label, "growx, wmin 0");
+    }
+
+    private void buildCollapsibleNotice(String notice) {
+        noticeExpanded = false;
+        noticeSummary = new ARXLabel();
+        noticeSummary.font(console(Font.PLAIN, 12)).color(Theme.MUTED);
+        noticeSummary.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        noticeSummary.setOpaque(false);
+
+        noticeDetails = new JPanel(new MigLayout("insets 4 18 4 0, fillx", "[grow,fill]", "[]"));
+        noticeDetails.setOpaque(false);
+        ARXWrapLabel body = new ARXWrapLabel().text(notice).font(console(Font.PLAIN, 12)).color(Theme.MUTED);
+        body.setOpaque(false);
+        noticeDetails.add(body, "growx, wmin 0");
+        noticeDetails.setVisible(false);
+
+        MouseAdapter toggle = new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent event) {
+                noticeExpanded = !noticeExpanded;
+                applyNoticeExpansion();
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent event) {
+                noticeSummary.color(Theme.TEXT);
+            }
+
+            @Override
+            public void mouseExited(MouseEvent event) {
+                noticeSummary.color(Theme.MUTED);
+            }
+        };
+        noticeSummary.addMouseListener(toggle);
+        add(noticeSummary, "growx, wmin 0");
+        add(noticeDetails, "growx, wmin 0");
+        applyNoticeExpansion();
+    }
+
+    private void applyNoticeExpansion() {
+        if (noticeSummary == null || noticeDetails == null) {
+            return;
+        }
+        noticeSummary.setText((noticeExpanded ? "▼ " : "▶ ") + "システムメッセージ: " + noticeTitle());
+        noticeDetails.setVisible(noticeExpanded);
+        revalidate();
+        repaint();
+    }
+
+    private String noticeTitle() {
+        if (messages.isEmpty()) {
+            return "";
+        }
+        String notice = messages.get(0).noticeText();
+        if (notice == null) {
+            return "";
+        }
+        for (String line : notice.split("\\R")) {
+            String trimmed = line.strip();
+            if (trimmed.isEmpty() || trimmed.equals("System message from the application, not from the user:")) {
+                continue;
+            }
+            if (trimmed.length() > 90) {
+                trimmed = trimmed.substring(0, 90).stripTrailing() + "…";
+            }
+            return trimmed;
+        }
+        return "";
     }
 
     /** Whether this card currently draws the given single message instance. */

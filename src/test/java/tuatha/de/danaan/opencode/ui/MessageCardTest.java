@@ -15,8 +15,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import java.awt.event.MouseListener;
 
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -116,6 +119,51 @@ class MessageCardTest {
                     toggleMethod.invoke(view);
                     assertTrue(detail.isVisible());
                     assertEquals("▼ 詳細", toggle.getText());
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+            });
+        } finally {
+            SwingUtilities.invokeAndWait(() -> {
+                try {
+                    UIManager.setLookAndFeel(previous);
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+            });
+        }
+    }
+
+    @Test
+    void longSystemNoticeIsCollapsedUntilClicked() throws Exception {
+        javax.swing.LookAndFeel previous = UIManager.getLookAndFeel();
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                try {
+                    UIManager.setLookAndFeel(new FlatLightLaf());
+                    Theme.install();
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+                try {
+                    Map<String, Object> raw = new HashMap<>();
+                    raw.put("id", "sys1");
+                    raw.put("type", "system");
+                    raw.put("text", "Code Mode catalog updated. This catalog replaces the previous one:\n\n# Code Mode\n\n"
+                            + "Everything below and `search` is a JS API for `execute`, not a direct tool.");
+                    ChatMessage message = ChatMessage.parse(raw);
+                    MessageCard card = new MessageCard(List.of(message));
+                    JLabel summary = (JLabel) field(card, "noticeSummary");
+                    JPanel details = (JPanel) field(card, "noticeDetails");
+                    assertTrue(summary.getText().startsWith("▶ システムメッセージ: Code Mode catalog updated"));
+                    assertFalse(details.isVisible(), "long system message body is collapsed by default");
+
+                    ((MouseListener) summary.getMouseListeners()[0]).mouseClicked(null);
+                    assertTrue(summary.getText().startsWith("▼ システムメッセージ: Code Mode catalog updated"));
+                    assertTrue(details.isVisible(), "clicking expands the system message body");
+
+                    ((MouseListener) summary.getMouseListeners()[0]).mouseClicked(null);
+                    assertFalse(details.isVisible(), "clicking again collapses the system message body");
                 } catch (Exception e) {
                     throw new AssertionError(e);
                 }
